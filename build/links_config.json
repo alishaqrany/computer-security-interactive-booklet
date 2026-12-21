@@ -15,7 +15,7 @@
     { "page": 8, "hash": "#page=8&lab=incident", "label": "محاكي الاستجابة NIST وتقويم ٢", "qrFile": "qr_p08.png" },
     { "page": 10, "hash": "#page=10&lab=phishing", "label": "مختبر التصيد (٥ نقاط) وتقويم ٣", "qrFile": "qr_p10.png" },
     { "page": 11, "hash": "#page=11&lab=entropy", "label": "حاسبة إنتروبيا كلمة المرور", "qrFile": "qr_p11.png" },
-    { "page": 12, "hash": "#page=12&lab=backup321", "label": "مدقّق قاعدة النسخ الاحتياطي 3-2-1", "qrFile": "qr_p12.png" },
+    { "page": 12, "hash": "#page=12&lab=backup321", "label": "مدقّق قاعدة النسخ الاحتياطي (Backup 3-2-1)", "qrFile": "qr_p12.png" },
     { "page": 13, "hash": "#page=13&quiz=u4", "label": "نشاط ٤ والتقويم البنائي ٤", "qrFile": "qr_p13.png" },
     { "page": 14, "hash": "#page=14&quiz=final", "label": "التقويم الشامل ودراسة الحالة", "qrFile": "qr_p14.png" }
   ]

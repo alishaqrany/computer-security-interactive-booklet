@@ -144,6 +144,11 @@ body {
   min-block-size: 620px;
 }
 
+[data-lab-id],
+[data-quiz-id] {
+  scroll-margin-top: calc(var(--header-h) + 14px);
+}
+
 .book-page[data-active="true"] {
   display: block;
 }
@@ -377,7 +382,7 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   .toc-sidebar {
     display: block;
   }
-  .toc-trigger {
+  .app-header .toc-trigger {
     display: none;
   }
   .progress-inline {

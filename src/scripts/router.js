@@ -39,8 +39,9 @@
       }
     });
 
+    const toAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
     const pagerInfo = document.getElementById('pager-info');
-    if (pagerInfo) pagerInfo.textContent = `صفحة ${page} من ${TOTAL}`;
+    if (pagerInfo) pagerInfo.textContent = `صفحة ${toAr(page)} من ${toAr(TOTAL)}`;
 
     const prevBtn = document.getElementById('btn-prev-page');
     const nextBtn = document.getElementById('btn-next-page');

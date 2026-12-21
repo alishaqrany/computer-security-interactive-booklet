@@ -294,6 +294,11 @@
   color: var(--brand-navy);
   font-weight: 700;
   background: inherit;
+  white-space: nowrap;
+}
+
+.data-table tbody td:last-child {
+  white-space: normal;
 }
 
 @container (width < 560px) {
@@ -318,6 +323,7 @@
   .data-table tbody th {
     background: var(--bg-tint);
     border-block-end: 1px solid var(--border);
+    white-space: normal;
   }
   .data-table tbody td {
     border-block-end: 0;
@@ -372,6 +378,11 @@
   font-family: var(--font-mono);
   direction: ltr;
   unicode-bidi: isolate;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.hash-box.mono-ltr {
   word-break: break-all;
 }
 

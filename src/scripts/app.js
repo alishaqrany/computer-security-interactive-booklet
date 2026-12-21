@@ -429,7 +429,12 @@
   function setupThemeControl() {
     const meta = document.querySelector('meta[name="color-scheme"]');
     let saved = null;
-    try { saved = window.localStorage.getItem('color-scheme'); } catch (_) {}
+    try {
+      saved = window.localStorage.getItem('color-scheme');
+    } catch (_err) {
+      /* Keep system color scheme when localStorage is inaccessible */
+      saved = null;
+    }
     const initial = saved === 'light' || saved === 'dark' ? saved : 'system';
     const radio = document.querySelector(`input[name="theme-mode"][value="${initial}"]`);
     if (radio) radio.checked = true;

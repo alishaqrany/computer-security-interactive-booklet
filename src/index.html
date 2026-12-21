@@ -8,7 +8,11 @@
     try {
       document.querySelector('meta[name="color-scheme"]').content =
         localStorage.getItem('color-scheme') ?? 'light dark';
-    } catch (_) {}
+    } catch (_err) {
+      /* Keep default light dark scheme when localStorage is blocked */
+      const metaEl = document.querySelector('meta[name="color-scheme"]');
+      if (metaEl) metaEl.content = 'light dark';
+    }
   </script>
   <title>أمن الحاسب — الكتيب الإلكتروني التفاعلي</title>
   <link rel="stylesheet" href="./styles/tokens.css" />
@@ -52,7 +56,7 @@
 
       <nav class="pager-bar" aria-label="التنقل بين الصفحات">
         <button type="button" id="btn-prev-page" class="btn">→ الصفحة السابقة</button>
-        <span id="pager-info" class="pager-info" aria-live="polite">صفحة 1 من 15</span>
+        <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
         <button type="button" id="btn-next-page" class="btn btn-primary">الصفحة التالية ←</button>
       </nav>
     </main>
