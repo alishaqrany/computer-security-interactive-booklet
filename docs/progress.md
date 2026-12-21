@@ -22,7 +22,7 @@ Execution mode: Native (`superpowers:executing-plans`), with TDD (`unittest` + `
 - [x] Task 3: Unit 1 & 2 interactive labs (CIA, SHA-256, Storyboard, Malware, NIST Incident Drill) (3/3 Playwright tests passed)
 - [x] Task 4: Unit 3 & 4 interactive labs (Phishing hotspots, Vishing sim, Password Entropy, Firewall/EDR, 3-2-1 validator) (3/3 Playwright tests passed)
 - [x] Task 5: Activities, formative/final quizzes, progress persistence, feedback key, print CSS (2/2 Playwright tests passed; full suite 17/17 green)
-- [ ] Task 6: Single-file offline HTML5 bundle + pure-Python QR generator
+- [x] Task 6: Single-file offline HTML5 bundle + pure-Python QR generator (3/3 Playwright/bundle tests passed; 1254.9 KB offline bundle, 0 console errors, 12 ISO 18004 QR PNGs)
 - [ ] Task 7: Companion 15-page Interactive PDF (LINK_GOTO + AcroForm + QR + LINK_URI)
 - [ ] Task 8: Quality gate (anti-slop, WCAG 2.1, 25-criterion self-eval, final review)
 - [ ] Task 9: Deferred Phase 2 (Guardrailed AI Study Assistant spec documented)
