@@ -1,0 +1,28 @@
+# Execution Ledger — Interactive e-Booklet: Computer Security («أمن الحاسب»)
+
+Plan: `docs/2026-12-21-interactive-booklet-production-plan.md`
+Spec: `docs/DESIGN.md`
+Execution mode: Native (`superpowers:executing-plans`), with TDD (`unittest` + `Playwright`) per task.
+
+## Pre-flight Interface Scan
+- Task 1 (`booklet_content.js`, `links_config.json`) -> Tasks 2, 3, 4, 5, 6, 7: `window.BOOKLET_DATA` (`meta`, `objectives[8]`, `pages[15]`, `units`, `activities`, `quizzes`, `feedbackKey`, `references[7]`) and `build/links_config.json` (`mode`, `baseUrl`, `pdfFileName`, `routes[]`). Aligned.
+- Task 2 (`storage.js`, `router.js`, `app.js`) -> Tasks 3, 4, 5: `loadState()`, `saveState(patch)`, `parseHash()`, `goToPage(num, opts)`, `window.BOOKLET_HOOKS.registerAssistant(fn)`. Aligned.
+- Tasks 3 & 4 (`labs_u1_u2.js`, `labs_u3_u4.js`) -> Task 5 & `app.js`: `mountCiaExplorer`, `mountSha256Lab`, `mountUnit1Storyboard`, `mountMalwareExplorer`, `mountIncidentDrill`, `mountPhishingLab`, `mountVishingSimulator`, `mountPasswordLab`, `mountFirewallEdrToggle`, `mountBackup321Validator`. Aligned.
+- Task 6 (`qr_gen.py`, `bundle_html.py`) -> Task 7 (`build_interactive_pdf.py`): single-file HTML5 bundle + `assets/qr/*.png` + `build/links_config.json`. Aligned.
+
+## Rulings
+- Ruling: Initialize local git repo inside `إنتاج الكتيب التفاعلي/` with `.gitignore` — gives clean task-by-task commits and easy rollback without touching parent college folders or pushing remotely — cost if wrong: none (purely local `.git`).
+- Ruling: Use Python stdlib `unittest` instead of `pytest` — `pytest` is not installed and global installs require explicit user consent — cost if wrong: slightly more verbose assertions.
+- Ruling: Keep `links_config.json` set to `mode: "local"` with `baseUrl: ""` until user signs in to Cloudflare Pages or GitHub Pages — no external publish without explicit auth/consent — QR codes use a clear deep-link placeholder URL (`https://booklet.example.invalid/#page=N&lab=ID`)? Wait: NO fabricated domains! Instead when `baseUrl` is empty, generate QR encoding a safe RFC 2606-compliant placeholder OR informative offline text payload (`BOOKLET:AMN-ALHASEB#page=N&lab=ID`) + clear caption explaining it switches to live HTTPS URL instantly upon setting `baseUrl` and re-running `build/qr_gen.py` + `build/build_interactive_pdf.py`. Cost if wrong: phone camera shows booklet route code text rather than opening a live URL until deployed; avoids dead 404 domains.
+- Ruling: Recommend Cloudflare Pages (with Functions for Phase 2 AI tutor secret isolation) over GitHub Pages; keep Phase 1 static HTML5 compatible with both. Defer Phase 2 AI assistant (Task 9) with clean `window.BOOKLET_HOOKS.registerAssistant` extension hook and zero fake UI buttons.
+
+## Progress
+- [x] Task 1: Data schema & links config (5/5 unittest passed)
+- [ ] Task 2: RTL HTML5 shell, router, theme, drawer, responsive tables
+- [ ] Task 3: Unit 1 & 2 interactive labs (CIA, SHA-256, Storyboard, Malware, NIST Incident Drill)
+- [ ] Task 4: Unit 3 & 4 interactive labs (Phishing hotspots, Vishing sim, Password Entropy, Firewall/EDR, 3-2-1 validator)
+- [ ] Task 5: Activities, formative/final quizzes, progress persistence, feedback key, print CSS
+- [ ] Task 6: Single-file offline HTML5 bundle + pure-Python QR generator
+- [ ] Task 7: Companion 15-page Interactive PDF (LINK_GOTO + AcroForm + QR + LINK_URI)
+- [ ] Task 8: Quality gate (anti-slop, WCAG 2.1, 25-criterion self-eval, final review)
+- [ ] Task 9: Deferred Phase 2 (Guardrailed AI Study Assistant spec documented)

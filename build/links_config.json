@@ -1,0 +1,22 @@
+{
+  "mode": "local",
+  "recommendedHost": "cloudflare_pages",
+  "baseUrl": "",
+  "offlineCodePrefix": "BOOKLET:AMN-ALHASEB",
+  "pdfFileName": "الكتيب-التفاعلي-أمن-الحاسب.pdf",
+  "htmlFileName": "الكتيب-التفاعلي-أمن-الحاسب.html",
+  "routes": [
+    { "page": 1, "hash": "#page=1", "label": "فتح الكتيب التفاعلي الكامل", "qrFile": "qr_p01.png" },
+    { "page": 2, "hash": "#page=2", "label": "الفهرس وإرشادات الاستخدام التفاعلية", "qrFile": "qr_p02.png" },
+    { "page": 4, "hash": "#page=4&lab=cia", "label": "مستكشف مثلث الحماية (CIA)", "qrFile": "qr_p04.png" },
+    { "page": 5, "hash": "#page=5&lab=sha256", "label": "محاكي SHA-256 الحي", "qrFile": "qr_p05.png" },
+    { "page": 6, "hash": "#page=6&quiz=u1", "label": "نشاط ١ والتقويم البنائي ١", "qrFile": "qr_p06.png" },
+    { "page": 7, "hash": "#page=7&lab=malware", "label": "مستكشف البرمجيات الخبيثة السبع", "qrFile": "qr_p07.png" },
+    { "page": 8, "hash": "#page=8&lab=incident", "label": "محاكي الاستجابة NIST وتقويم ٢", "qrFile": "qr_p08.png" },
+    { "page": 10, "hash": "#page=10&lab=phishing", "label": "مختبر التصيد (٥ نقاط) وتقويم ٣", "qrFile": "qr_p10.png" },
+    { "page": 11, "hash": "#page=11&lab=entropy", "label": "حاسبة إنتروبيا كلمة المرور", "qrFile": "qr_p11.png" },
+    { "page": 12, "hash": "#page=12&lab=backup321", "label": "مدقّق قاعدة النسخ الاحتياطي 3-2-1", "qrFile": "qr_p12.png" },
+    { "page": 13, "hash": "#page=13&quiz=u4", "label": "نشاط ٤ والتقويم البنائي ٤", "qrFile": "qr_p13.png" },
+    { "page": 14, "hash": "#page=14&quiz=final", "label": "التقويم الشامل ودراسة الحالة", "qrFile": "qr_p14.png" }
+  ]
+}
