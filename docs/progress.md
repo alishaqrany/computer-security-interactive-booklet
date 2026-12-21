@@ -20,8 +20,8 @@ Execution mode: Native (`superpowers:executing-plans`), with TDD (`unittest` + `
 - [x] Task 1: Data schema & links config (5/5 unittest passed)
 - [x] Task 2: RTL HTML5 shell, router, theme, drawer, responsive tables (4/4 Playwright tests passed; Ruling: synchronous currentPage + skipTransition avoids race on rapid ArrowLeft/ArrowRight)
 - [x] Task 3: Unit 1 & 2 interactive labs (CIA, SHA-256, Storyboard, Malware, NIST Incident Drill) (3/3 Playwright tests passed)
-- [ ] Task 4: Unit 3 & 4 interactive labs (Phishing hotspots, Vishing sim, Password Entropy, Firewall/EDR, 3-2-1 validator)
-- [ ] Task 5: Activities, formative/final quizzes, progress persistence, feedback key, print CSS
+- [x] Task 4: Unit 3 & 4 interactive labs (Phishing hotspots, Vishing sim, Password Entropy, Firewall/EDR, 3-2-1 validator) (3/3 Playwright tests passed)
+- [x] Task 5: Activities, formative/final quizzes, progress persistence, feedback key, print CSS (2/2 Playwright tests passed; full suite 17/17 green)
 - [ ] Task 6: Single-file offline HTML5 bundle + pure-Python QR generator
 - [ ] Task 7: Companion 15-page Interactive PDF (LINK_GOTO + AcroForm + QR + LINK_URI)
 - [ ] Task 8: Quality gate (anti-slop, WCAG 2.1, 25-criterion self-eval, final review)

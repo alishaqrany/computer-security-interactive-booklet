@@ -1,0 +1,198 @@
+/* Print / Companion Interactive PDF stylesheet — exact 15 A4 portrait sheets */
+@page {
+  size: A4 portrait;
+  margin: 10mm 11mm;
+}
+
+@media print {
+  :root,
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: light !important;
+    --bg-page: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-tint: #f4f7f5 !important;
+    --bg-media: #eef4fa !important;
+    --bg-activity: #fbf8ee !important;
+    --bg-warn: #fdf4f2 !important;
+    --border: #c0cec6 !important;
+    --text-main: #1f1f1f !important;
+    --text-muted: #4a5753 !important;
+    --brand-pine: #133a2e !important;
+    --brand-pine-fg: #ffffff !important;
+    --brand-navy: #1b365d !important;
+    --brand-navy-fg: #ffffff !important;
+    --brand-emerald: #0f5e48 !important;
+    --brand-emerald-fg: #ffffff !important;
+    --brand-terra: #b44328 !important;
+    --brand-terra-fg: #ffffff !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    font-size: 82% !important;
+    background: #ffffff !important;
+    color: #1f1f1f !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.42 !important;
+  }
+
+  .app-header,
+  .toc-sidebar,
+  .pager-bar,
+  .Drawer,
+  .settings-dialog,
+  .skip-link,
+  .cover-actions,
+  #sb-speak-btn,
+  #vishing-play-btn,
+  #incident-reset,
+  #phishing-reset,
+  [data-quiz-submit],
+  [data-quiz-reset],
+  #case-reveal-btn,
+  [id^="act-check-"],
+  [id^="act-reveal-"],
+  [id^="act-model-"],
+  [data-ai-assistant-slot] {
+    display: none !important;
+  }
+
+  .app-shell,
+  .reader-column,
+  .book-stage {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-inline-size: none !important;
+    inline-size: 100% !important;
+  }
+
+  /* Every booklet section occupies exactly ONE A4 page */
+  .book-page {
+    display: flex !important;
+    flex-direction: column !important;
+    border: 1px solid #d5dfd9 !important;
+    border-radius: 0 !important;
+    padding: 8mm 9mm !important;
+    margin: 0 !important;
+    block-size: 274mm !important;
+    max-block-size: 274mm !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    break-inside: avoid !important;
+  }
+
+  .book-page:last-of-type {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  .page-banner {
+    margin-block-end: 0.55rem !important;
+    padding-block-end: 0.35rem !important;
+  }
+
+  .page-title {
+    font-size: 1.32rem !important;
+  }
+
+  .subhead {
+    margin: 0.55rem 0 0.28rem !important;
+    font-size: 0.98rem !important;
+  }
+
+  .prose,
+  .clean-list li {
+    font-size: 0.88rem !important;
+    margin-block-end: 0.28rem !important;
+  }
+
+  .panel {
+    margin-block: 0.42rem !important;
+  }
+
+  .panel-head {
+    padding: 0.32rem 0.65rem !important;
+    font-size: 0.86rem !important;
+  }
+
+  .panel-body {
+    padding: 0.45rem 0.65rem !important;
+  }
+
+  .table-wrapper {
+    margin-block: 0.38rem 0.5rem !important;
+    overflow: visible !important;
+  }
+
+  .data-table {
+    font-size: 0.82rem !important;
+  }
+
+  .data-table thead th,
+  .data-table tbody th,
+  .data-table tbody td {
+    padding: 0.34rem 0.5rem !important;
+    line-height: 1.32 !important;
+  }
+
+  .figure-block {
+    margin: 0.45rem 0 !important;
+  }
+
+  .figure-block img {
+    max-block-size: 90mm !important;
+    inline-size: auto !important;
+    max-inline-size: 100% !important;
+    margin-inline: auto !important;
+  }
+
+  /* Compact quiz/activity blocks for single-page A4 fit */
+  .quiz-item {
+    padding: 0.36rem 0.55rem !important;
+    margin-block-end: 0.32rem !important;
+  }
+
+  .quiz-stem {
+    font-size: 0.84rem !important;
+    margin-block-end: 0.2rem !important;
+  }
+
+  .quiz-options {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 0.25rem 0.9rem !important;
+  }
+
+  .quiz-opt {
+    font-size: 0.8rem !important;
+  }
+
+  .lab-textarea {
+    min-block-size: 36px !important;
+  }
+
+  /* Hide web-only quiz/lab feedback if unlocked in browser during print of blank exam */
+  .page-footer-note {
+    margin-block-start: auto !important;
+    padding-block-start: 0.35rem !important;
+    font-size: 0.76rem !important;
+  }
+
+  /* Cover tweaks */
+  .cover-hero {
+    margin-block: 1rem !important;
+    padding: 1.6rem 1rem !important;
+  }
+  .cover-title {
+    font-size: 2.6rem !important;
+  }
+}
