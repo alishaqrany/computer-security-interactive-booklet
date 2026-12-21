@@ -94,6 +94,7 @@ def measure_and_print(bundle_html, raw_pdf_path):
           if (r.width > 0 && r.height > 0 && r.bottom <= sr.bottom + 2) {
             fields.push({
               name: el.id || `p${pageNum}_f${idx}`,
+              kind: el.tagName === 'SELECT' ? 'select' : (el.tagName === 'TEXTAREA' ? 'textarea' : 'text'),
               multiline: el.tagName === 'TEXTAREA',
               rx: (r.left - sr.left) / sr.width,
               ry: (r.top - sr.top) / sr.height,
@@ -207,7 +208,7 @@ def main():
 
             if base_url:
                 uri = f"{base_url}/{route['hash']}"
-                page.insert_link({'kind': pymupdf.LINK_URI, 'from': qr_rect | r_cap, 'uri': uri})
+                page.insert_link({'kind': pymupdf.LINK_URI, 'from': qr_rect | r_cap | r_sub, 'uri': uri})
 
         # Inject internal LINK_GOTO links over measured [data-goto] buttons
         info = layout_by_page.get(page_num, {'gotos': [], 'fields': []})
@@ -229,10 +230,14 @@ def main():
             widget = pymupdf.Widget()
             widget.rect = pymupdf.Rect(fx0, fy0, min(fx1, box_x0 + box_w - 6), min(fy1, strip_top - 4))
             widget.field_name = f_info['name']
-            widget.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
-            widget.field_flags = pymupdf.PDF_TX_FIELD_IS_MULTILINE if f_info['multiline'] else 0
+            if f_info.get('kind') == 'select':
+                widget.field_type = pymupdf.PDF_WIDGET_TYPE_COMBOBOX
+                widget.choice_values = ['', 'C - Confidentiality', 'I - Integrity', 'A - Availability']
+            else:
+                widget.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+                widget.field_flags = pymupdf.PDF_TX_FIELD_IS_MULTILINE if f_info['multiline'] else 0
             widget.text_font = 'Helv'
-            widget.text_fontsize = 9.5
+            widget.text_fontsize = 9.0
             widget.fill_color = (0.985, 0.99, 0.985)
             widget.border_color = (0.55, 0.65, 0.60)
             widget.border_width = 0.6

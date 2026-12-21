@@ -16,39 +16,97 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  const VALID_SCALES = new Set(['90', '100', '115', '130']);
+
+  function isPlainObject(v) {
+    return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function sanitizeState(raw) {
+    const clean = safeClone(DEFAULT_STATE);
+    if (!isPlainObject(raw)) return clean;
+    if (Array.isArray(raw.visited)) {
+      const nums = raw.visited.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 15);
+      if (nums.length) clean.visited = Array.from(new Set(nums)).sort((a, b) => a - b);
+    }
+    if (VALID_SCALES.has(String(raw.fontScale))) {
+      clean.fontScale = String(raw.fontScale);
+    }
+    if (isPlainObject(raw.quizzes)) {
+      Object.keys(raw.quizzes).forEach((k) => {
+        const q = raw.quizzes[k];
+        if (!isPlainObject(q)) return;
+        clean.quizzes[k] = {
+          score: Number.isFinite(Number(q.score)) ? Number(q.score) : 0,
+          total: Number.isFinite(Number(q.total)) ? Number(q.total) : 0,
+          pct: Number.isFinite(Number(q.pct)) ? Number(q.pct) : 0,
+          answers: isPlainObject(q.answers) ? q.answers : {},
+          caseText: typeof q.caseText === 'string' ? q.caseText : '',
+        };
+      });
+    }
+    if (isPlainObject(raw.activities)) {
+      clean.activities = raw.activities;
+    }
+    if (Array.isArray(raw.phishingFound)) {
+      clean.phishingFound = raw.phishingFound.filter((x) => typeof x === 'string');
+    }
+    if (typeof raw.incidentDone === 'boolean') {
+      clean.incidentDone = raw.incidentDone;
+    }
+    const step = Number(raw.storyboardStep);
+    if (Number.isInteger(step) && step >= 1 && step <= 4) {
+      clean.storyboardStep = step;
+    }
+    if (isPlainObject(raw.backupPlan)) {
+      clean.backupPlan = {
+        copies: Number.isFinite(Number(raw.backupPlan.copies)) ? Number(raw.backupPlan.copies) : 1,
+        media: Number.isFinite(Number(raw.backupPlan.media)) ? Number(raw.backupPlan.media) : 1,
+        offsite: Boolean(raw.backupPlan.offsite),
+      };
+    }
+    return clean;
+  }
+
   let memoryState = safeClone(DEFAULT_STATE);
+  let storageWriteFailed = false;
 
   function loadState() {
+    if (storageWriteFailed) return memoryState;
     try {
       const raw = window.localStorage.getItem(KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        memoryState = Object.assign(safeClone(DEFAULT_STATE), parsed);
+        memoryState = sanitizeState(JSON.parse(raw));
       }
-    } catch (_) {
-      /* Storage blocked (e.g., strict file:// sandbox) — fall back to memory */
+    } catch (_err) {
+      /* Storage blocked or corrupted JSON (e.g., strict file:// sandbox) — fall back to memory */
+      memoryState = sanitizeState(memoryState);
     }
     return memoryState;
   }
 
   function saveState(patch) {
     const current = loadState();
-    const next = Object.assign({}, current, patch);
+    const next = sanitizeState(Object.assign({}, current, patch));
     memoryState = next;
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next));
-    } catch (_) {
-      /* Continue cleanly in memory */
+      storageWriteFailed = false;
+    } catch (_err) {
+      /* Keep updated progress in memory when quota exceeded or storage blocked */
+      storageWriteFailed = true;
     }
     return next;
   }
 
   function resetAllProgress() {
     memoryState = safeClone(DEFAULT_STATE);
+    storageWriteFailed = false;
     try {
       window.localStorage.removeItem(KEY);
-    } catch (_) {
-      /* Ignore */
+    } catch (_err) {
+      /* Ignore storage removal error when blocked */
+      storageWriteFailed = false;
     }
     return memoryState;
   }

@@ -59,17 +59,24 @@
       }
     }
 
+    const escAttr = (val) =>
+      window.CSS && typeof window.CSS.escape === 'function'
+        ? window.CSS.escape(String(val))
+        : String(val).replace(/["\\]/g, '\\$&');
     const activeEl = document.querySelector(`[data-book-page="${page}"]`);
     if (activeEl) {
       if (opts && opts.lab) {
-        const labEl = activeEl.querySelector(`[data-lab-id="${opts.lab}"]`);
+        const labEl = activeEl.querySelector(`[data-lab-id="${escAttr(opts.lab)}"]`);
         if (labEl) labEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (opts && opts.quiz) {
-        const quizEl = activeEl.querySelector(`[data-quiz-id="${opts.quiz}"]`);
+        const quizEl = activeEl.querySelector(`[data-quiz-id="${escAttr(opts.quiz)}"]`);
         if (quizEl) quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
+    }
+    if (page === 15 && window.BookletAssessments && typeof window.BookletAssessments.mountFeedbackKey === 'function') {
+      window.BookletAssessments.mountFeedbackKey(document.getElementById('feedback-report'));
     }
   }
 
@@ -78,7 +85,12 @@
     const direction = page >= currentPage ? 'forward' : 'backward';
     const nextHash = buildHash(page, opts);
     if (window.location.hash !== nextHash) {
-      window.history.replaceState(null, '', nextHash);
+      try {
+        window.history.replaceState(null, '', nextHash);
+      } catch (_err) {
+        /* Fallback when replaceState is restricted in sandboxed file:// WebViews */
+        window.location.hash = nextHash;
+      }
     }
 
     const update = () => {

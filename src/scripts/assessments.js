@@ -5,7 +5,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
   const AR_NUM = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
@@ -81,8 +82,8 @@
               <div class="quiz-item">
                 <p class="quiz-stem">الحالة ${AR_NUM(idx + 1)}: ${esc(it.scenario)}</p>
                 <div class="lab-grid-2">
-                  <input class="lab-input" type="text" data-diag="${it.id}-type" value="${esc(saved[`${it.id}-type`] || '')}" placeholder="البرمجية المرجّحة..." />
-                  <input class="lab-input" type="text" data-diag="${it.id}-act" value="${esc(saved[`${it.id}-act`] || '')}" placeholder="أول إجراء وقائي..." />
+                  <input id="act-${activityId}-${it.id}-type" class="lab-input" type="text" data-diag="${it.id}-type" aria-label="الحالة ${AR_NUM(idx + 1)}: البرمجية المرجّحة" value="${esc(saved[`${it.id}-type`] || '')}" placeholder="البرمجية المرجّحة..." />
+                  <input id="act-${activityId}-${it.id}-act" class="lab-input" type="text" data-diag="${it.id}-act" aria-label="الحالة ${AR_NUM(idx + 1)}: أول إجراء وقائي" value="${esc(saved[`${it.id}-act`] || '')}" placeholder="أول إجراء وقائي..." />
                 </div>
                 <div class="diag-model feedback-note" style="display:none; margin-block-start:0.45rem;">
                   <strong>الإجابة النموذجية:</strong> ${esc(it.modelType)} — <strong>أول إجراء:</strong> ${esc(it.modelAction)}
@@ -236,15 +237,32 @@
       container.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
       container.querySelectorAll('.quiz-fb-slot').forEach((s) => { s.innerHTML = ''; });
       container.querySelector(`#quiz-${quizId}-summary`).textContent = '';
+      const caseInp = container.querySelector('#case-study-input');
+      if (caseInp) caseInp.value = '';
+      const caseBox = container.querySelector('#case-model-box');
+      if (caseBox) caseBox.style.display = 'none';
       const stateQ = Object.assign({}, window.BookletStorage.loadState().quizzes);
       delete stateQ[quizId];
       window.BookletStorage.saveState({ quizzes: stateQ });
       mountFeedbackKey(document.getElementById('feedback-report'));
     });
 
+    const saveCaseDraft = () => {
+      const caseInp = container.querySelector('#case-study-input');
+      if (!caseInp) return;
+      const stateQ = Object.assign({}, window.BookletStorage.loadState().quizzes);
+      const prev = stateQ[quizId] || { score: 0, total: quiz.items.length, pct: 0, answers: {} };
+      stateQ[quizId] = Object.assign({}, prev, { caseText: caseInp.value });
+      window.BookletStorage.saveState({ quizzes: stateQ });
+    };
+    const caseInput = container.querySelector('#case-study-input');
+    if (caseInput) {
+      caseInput.addEventListener('input', saveCaseDraft);
+    }
     const caseBtn = container.querySelector('#case-reveal-btn');
     if (caseBtn) {
       caseBtn.addEventListener('click', () => {
+        saveCaseDraft();
         container.querySelector('#case-model-box').style.display = 'block';
       });
     }
@@ -260,9 +278,13 @@
     const chips = keys
       .map((k) => {
         const q = qs[k];
-        if (q) { got += q.score; total += q.total; }
+        const hasAnswers = q && q.total > 0 && Object.keys(q.answers || {}).length > 0;
+        const sc = hasAnswers ? Math.max(0, Number(q.score) || 0) : 0;
+        const tot = hasAnswers ? Math.max(0, Number(q.total) || 0) : 0;
+        const pctVal = hasAnswers ? Math.max(0, Number(q.pct) || 0) : 0;
+        if (hasAnswers) { got += sc; total += tot; }
         const label = k === 'final' ? 'الشامل' : `وحدة ${k.slice(1)}`;
-        return `<span class="step-card" style="font-size:0.86rem;"><strong>${label}:</strong> ${q ? `${q.score}/${q.total} (${q.pct}%)` : 'لم يُحَل بعد'}</span>`;
+        return `<span class="step-card" style="font-size:0.86rem;"><strong>${esc(label)}:</strong> ${hasAnswers ? `${esc(sc)}/${esc(tot)} (${esc(pctVal)}%)` : 'لم يُحَل بعد'}</span>`;
       })
       .join('');
 

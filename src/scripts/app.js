@@ -230,7 +230,7 @@
         </ul>
         <figure class="figure-block">
           <figcaption>شكل (٢): خريطة تصنيف البرمجيات الخبيثة وبروتوكول الاستجابة الفورية (<bdi dir="ltr">NIST</bdi>)</figcaption>
-          <img data-asset="diag_malware" src="../assets/diagrams/diag_malware_map.png" alt="مخطط يعرض ست فئات للبرمجيات الخبيثة متبوعة بأربع خطوات للاستجابة الفورية: عزل الشبكة، عدم الدفع وتوثيق الأثر، الفحص بالوضع الآمن، والاستعادة وتغيير الأسرار." />
+          <img data-asset="diag_malware" src="../assets/diagrams/diag_malware_map.png" alt="مخطط يعرض البرمجيات الخبيثة في ست بطاقات (تدمج البطاقة السادسة بين Adware وRootkits) متبوعة بأربع خطوات للاستجابة الفورية: عزل الشبكة، عدم الدفع وتوثيق الأثر، الفحص بالوضع الآمن، والاستعادة وتغيير الأسرار." />
         </figure>
         <div data-lab-id="malware" id="lab-malware-explorer"></div>
         ${makeTable(
@@ -280,7 +280,9 @@
           ['موضع الفحص', 'مؤشر الخطر', 'الممارسة الآمنة'],
           D.phishingRedFlags.map((f) => [
             esc(f.label),
-            `<span class="mono-ltr">${esc(f.snippet)}</span>`,
+            /^[\x00-\x7F]+$/.test(f.snippet)
+              ? `<span class="mono-ltr">${esc(f.snippet)}</span>`
+              : `<span dir="rtl">${esc(f.snippet)}</span>`,
             esc(f.note),
           ])
         )}
@@ -458,22 +460,24 @@
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'color-scheme') {
-        meta.content = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark';
-        const v = e.newValue || 'system';
-        const r = document.querySelector(`input[name="theme-mode"][value="${v}"]`);
+        const mode = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'system';
+        meta.content = mode === 'system' ? 'light dark' : mode;
+        const r = document.querySelector(`input[name="theme-mode"][value="${mode}"]`);
         if (r) r.checked = true;
       }
     });
   }
 
   function setupFontScale() {
+    const allowed = new Set(['90', '100', '115', '130']);
     const st = window.BookletStorage.loadState();
     const applyScale = (val) => {
-      document.documentElement.style.fontSize = `${val}%`;
+      const safeVal = allowed.has(String(val)) ? String(val) : '100';
+      document.documentElement.style.fontSize = `${safeVal}%`;
       document.querySelectorAll('button[data-font-scale]').forEach((b) => {
-        b.setAttribute('aria-pressed', b.dataset.fontScale === String(val) ? 'true' : 'false');
+        b.setAttribute('aria-pressed', b.dataset.fontScale === safeVal ? 'true' : 'false');
       });
-      window.BookletStorage.saveState({ fontScale: String(val) });
+      window.BookletStorage.saveState({ fontScale: safeVal });
     };
     applyScale(st.fontScale || '100');
     document.querySelectorAll('button[data-font-scale]').forEach((btn) => {
@@ -622,6 +626,7 @@
 
     /* RTL book keyboard shortcuts: ArrowLeft = Next, ArrowRight = Prev */
     document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowLeft') {
