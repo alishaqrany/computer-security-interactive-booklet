@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <title>أمن الحاسب — الكتيب الإلكتروني التفاعلي</title>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/print.css" media="print" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">تخطَّ إلى المحتوى</a>
+
+  <header class="app-header">
+    <div class="header-group">
+      <button type="button" id="drawer-open" class="btn btn-sm toc-trigger" aria-expanded="false" aria-controls="toc-drawer">
+        الفهرس
+      </button>
+      <div class="brand-mark">
+        <span class="brand-title">أمن الحاسب — الكتيب التفاعلي</span>
+        <span class="brand-sub">جامعة المنيا · كلية التربية النوعية · الفرقة الرابعة حاسب آلي</span>
+      </div>
+    </div>
+
+    <div class="header-group">
+      <div class="progress-inline" aria-label="تقدم الإتقان">
+        <progress id="progress-bar" max="15" value="1">1</progress>
+        <span id="progress-text">١/١٥ (٧٪)</span>
+      </div>
+      <button type="button" id="settings-open" class="btn btn-sm" aria-haspopup="dialog" aria-controls="settings-dialog">
+        إعدادات القراءة
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="toc-sidebar" aria-label="فهرس الكتيب">
+      <strong style="color: var(--brand-pine); font-size: 0.98rem;">خارطة الكتيب (١٥ صفحة)</strong>
+      <nav id="toc-desktop" aria-label="روابط الصفحات"></nav>
+    </aside>
+
+    <main id="main-content" class="reader-column">
+      <div id="book-stage" class="book-stage"></div>
+
+      <nav class="pager-bar" aria-label="التنقل بين الصفحات">
+        <button type="button" id="btn-prev-page" class="btn">→ الصفحة السابقة</button>
+        <span id="pager-info" class="pager-info" aria-live="polite">صفحة 1 من 15</span>
+        <button type="button" id="btn-next-page" class="btn btn-primary">الصفحة التالية ←</button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog class="Drawer" id="toc-drawer" aria-label="فهرس الكتيب التفاعلي">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="صفحات الكتيب">
+        <div class="Drawer-head">
+          <strong style="color: var(--brand-pine);">فهرس الكتيب (١٥ صفحة)</strong>
+          <button type="button" id="drawer-close" class="btn btn-sm" aria-label="إغلاق الفهرس" autofocus>إغلاق</button>
+        </div>
+        <div id="toc-mobile"></div>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Reader Settings Modal -->
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-block-end:0.6rem;">
+      <h2 id="settings-title" style="margin:0; font-size:1.15rem; color:var(--brand-pine);">إعدادات القراءة</h2>
+      <button type="button" id="settings-close" class="btn btn-sm">إغلاق</button>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">المظهر اللوني</span>
+      <div class="radio-row" role="radiogroup" aria-label="المظهر اللوني">
+        <label class="radio-pill"><input type="radio" name="theme-mode" value="system" checked /> <span>النظام</span></label>
+        <label class="radio-pill"><input type="radio" name="theme-mode" value="light" /> <span>فاتح</span></label>
+        <label class="radio-pill"><input type="radio" name="theme-mode" value="dark" /> <span>داكن</span></label>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">حجم الخط</span>
+      <div class="scale-row" role="group" aria-label="حجم الخط">
+        <button type="button" class="tab-chip" data-font-scale="90" aria-pressed="false">٩٠٪</button>
+        <button type="button" class="tab-chip" data-font-scale="100" aria-pressed="true">١٠٠٪</button>
+        <button type="button" class="tab-chip" data-font-scale="115" aria-pressed="false">١١٥٪</button>
+        <button type="button" class="tab-chip" data-font-scale="130" aria-pressed="false">١٣٠٪</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">النسخة المطبوعة المصاحبة</span>
+      <button type="button" id="settings-print-btn" class="btn btn-primary" style="inline-size:100%;">
+        تصدير / طباعة نسخة PDF التفاعلية
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Reserved mount anchor for deferred Phase 2 AI Study Assistant (hidden while empty) -->
+  <div data-ai-assistant-slot></div>
+
+  <script src="./data/booklet_content.js"></script>
+  <script src="./scripts/crypto_sha256.js"></script>
+  <script src="./scripts/storage.js"></script>
+  <script src="./scripts/router.js"></script>
+  <script src="./scripts/labs_u1_u2.js"></script>
+  <script src="./scripts/labs_u3_u4.js"></script>
+  <script src="./scripts/assessments.js"></script>
+  <script src="./scripts/app.js"></script>
+</body>
+</html>

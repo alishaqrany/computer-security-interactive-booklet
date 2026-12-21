@@ -18,7 +18,7 @@ Execution mode: Native (`superpowers:executing-plans`), with TDD (`unittest` + `
 
 ## Progress
 - [x] Task 1: Data schema & links config (5/5 unittest passed)
-- [ ] Task 2: RTL HTML5 shell, router, theme, drawer, responsive tables
+- [x] Task 2: RTL HTML5 shell, router, theme, drawer, responsive tables (4/4 Playwright tests passed; Ruling: synchronous currentPage + skipTransition avoids race on rapid ArrowLeft/ArrowRight)
 - [ ] Task 3: Unit 1 & 2 interactive labs (CIA, SHA-256, Storyboard, Malware, NIST Incident Drill)
 - [ ] Task 4: Unit 3 & 4 interactive labs (Phishing hotspots, Vishing sim, Password Entropy, Firewall/EDR, 3-2-1 validator)
 - [ ] Task 5: Activities, formative/final quizzes, progress persistence, feedback key, print CSS

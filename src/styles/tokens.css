@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light dark;
+
+  --raw-bg-page-light: #faf8f5;
+  --raw-bg-page-dark: #111816;
+  --raw-surface-light: #ffffff;
+  --raw-surface-dark: #192420;
+  --raw-tint-light: #f2f6f4;
+  --raw-tint-dark: #20302a;
+  --raw-media-light: #eef4fa;
+  --raw-media-dark: #1a2636;
+  --raw-activity-light: #fbf8ee;
+  --raw-activity-dark: #2b2618;
+  --raw-warn-light: #fdf4f2;
+  --raw-warn-dark: #311e1a;
+  --raw-border-light: #cbd6ce;
+  --raw-border-dark: #344740;
+  --raw-text-light: #1f1f1f;
+  --raw-text-dark: #eef2f0;
+  --raw-muted-light: #4a5753;
+  --raw-muted-dark: #b2c1bc;
+
+  --raw-pine-light: #133a2e;
+  --raw-pine-dark: #74c6a8;
+  --raw-pine-fg-light: #ffffff;
+  --raw-pine-fg-dark: #0e261f;
+
+  --raw-navy-light: #1b365d;
+  --raw-navy-dark: #94b8ed;
+  --raw-navy-fg-light: #ffffff;
+  --raw-navy-fg-dark: #102038;
+
+  --raw-emerald-light: #0f5e48;
+  --raw-emerald-dark: #63c9a7;
+  --raw-emerald-fg-light: #ffffff;
+  --raw-emerald-fg-dark: #0d271f;
+
+  --raw-terra-light: #b44328;
+  --raw-terra-dark: #ef9179;
+  --raw-terra-fg-light: #ffffff;
+  --raw-terra-fg-dark: #2d120c;
+
+  /* Baseline fallback defaults (light) */
+  --bg-page: var(--raw-bg-page-light);
+  --bg-surface: var(--raw-surface-light);
+  --bg-tint: var(--raw-tint-light);
+  --bg-media: var(--raw-media-light);
+  --bg-activity: var(--raw-activity-light);
+  --bg-warn: var(--raw-warn-light);
+  --border: var(--raw-border-light);
+  --text-main: var(--raw-text-light);
+  --text-muted: var(--raw-muted-light);
+  --brand-pine: var(--raw-pine-light);
+  --brand-pine-fg: var(--raw-pine-fg-light);
+  --brand-navy: var(--raw-navy-light);
+  --brand-navy-fg: var(--raw-navy-fg-light);
+  --brand-emerald: var(--raw-emerald-light);
+  --brand-emerald-fg: var(--raw-emerald-fg-light);
+  --brand-terra: var(--raw-terra-light);
+  --brand-terra-fg: var(--raw-terra-fg-light);
+
+  --font-ar: 'Dubai', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --sidebar-w: 276px;
+  --header-h: 58px;
+
+  accent-color: var(--brand-pine);
+  scrollbar-color: var(--text-muted) var(--bg-tint);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: var(--raw-bg-page-dark);
+    --bg-surface: var(--raw-surface-dark);
+    --bg-tint: var(--raw-tint-dark);
+    --bg-media: var(--raw-media-dark);
+    --bg-activity: var(--raw-activity-dark);
+    --bg-warn: var(--raw-warn-dark);
+    --border: var(--raw-border-dark);
+    --text-main: var(--raw-text-dark);
+    --text-muted: var(--raw-muted-dark);
+    --brand-pine: var(--raw-pine-dark);
+    --brand-pine-fg: var(--raw-pine-fg-dark);
+    --brand-navy: var(--raw-navy-dark);
+    --brand-navy-fg: var(--raw-navy-fg-dark);
+    --brand-emerald: var(--raw-emerald-dark);
+    --brand-emerald-fg: var(--raw-emerald-fg-dark);
+    --brand-terra: var(--raw-terra-dark);
+    --brand-terra-fg: var(--raw-terra-fg-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-page: light-dark(var(--raw-bg-page-light), var(--raw-bg-page-dark));
+    --bg-surface: light-dark(var(--raw-surface-light), var(--raw-surface-dark));
+    --bg-tint: light-dark(var(--raw-tint-light), var(--raw-tint-dark));
+    --bg-media: light-dark(var(--raw-media-light), var(--raw-media-dark));
+    --bg-activity: light-dark(var(--raw-activity-light), var(--raw-activity-dark));
+    --bg-warn: light-dark(var(--raw-warn-light), var(--raw-warn-dark));
+    --border: light-dark(var(--raw-border-light), var(--raw-border-dark));
+    --text-main: light-dark(var(--raw-text-light), var(--raw-text-dark));
+    --text-muted: light-dark(var(--raw-muted-light), var(--raw-muted-dark));
+    --brand-pine: light-dark(var(--raw-pine-light), var(--raw-pine-dark));
+    --brand-pine-fg: light-dark(var(--raw-pine-fg-light), var(--raw-pine-fg-dark));
+    --brand-navy: light-dark(var(--raw-navy-light), var(--raw-navy-dark));
+    --brand-navy-fg: light-dark(var(--raw-navy-fg-light), var(--raw-navy-fg-dark));
+    --brand-emerald: light-dark(var(--raw-emerald-light), var(--raw-emerald-dark));
+    --brand-emerald-fg: light-dark(var(--raw-emerald-fg-light), var(--raw-emerald-fg-dark));
+    --brand-terra: light-dark(var(--raw-terra-light), var(--raw-terra-dark));
+    --brand-terra-fg: light-dark(var(--raw-terra-fg-light), var(--raw-terra-fg-dark));
+  }
+}

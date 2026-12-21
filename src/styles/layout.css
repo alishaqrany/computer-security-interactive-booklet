@@ -1,0 +1,386 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ar);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-start: -4rem;
+  z-index: 200;
+  padding: 0.5rem 1rem;
+  background: var(--brand-pine);
+  color: var(--brand-pine-fg);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  inset-block-start: 0.75rem;
+}
+
+/* Compact top chrome */
+.app-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  min-block-size: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+  padding-block: 0.45rem;
+  background-color: var(--bg-surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.header-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.brand-mark {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.25;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--brand-pine);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-inline {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.progress-inline progress {
+  inline-size: 88px;
+  block-size: 8px;
+}
+
+/* Main workspace grid */
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: calc(100dvh - var(--header-h));
+}
+
+.toc-sidebar {
+  display: none;
+  background: var(--bg-surface);
+  border-inline-end: 1px solid var(--border);
+  padding: 1rem;
+  position: sticky;
+  inset-block-start: var(--header-h);
+  block-size: calc(100dvh - var(--header-h));
+  overflow-y: auto;
+}
+
+.toc-trigger {
+  display: inline-flex;
+}
+
+.reader-column {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding-inline: clamp(0.65rem, 2.5vw, 2rem);
+  padding-block: 1.15rem 2rem;
+}
+
+.book-stage {
+  inline-size: 100%;
+  max-inline-size: 880px;
+  margin-inline: auto;
+  flex: 1;
+}
+
+/* Page sheets */
+.book-page {
+  display: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding-inline: clamp(1rem, 3vw, 2.4rem);
+  padding-block: clamp(1.15rem, 2.8vw, 2rem);
+  min-block-size: 620px;
+}
+
+.book-page[data-active="true"] {
+  display: block;
+}
+
+/* Bottom pagination bar */
+.pager-bar {
+  inline-size: 100%;
+  max-inline-size: 880px;
+  margin-inline: auto;
+  margin-block-start: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.pager-info {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--brand-pine);
+  font-variant-numeric: tabular-nums;
+}
+
+/* TOC list shared between sidebar and mobile drawer */
+.toc-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.toc-group-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-navy);
+  margin-block: 0.75rem 0.2rem;
+  padding-inline: 0.45rem;
+}
+
+.toc-link {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: start;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.toc-link:hover {
+  background: var(--bg-tint);
+}
+
+.toc-link[aria-current="page"] {
+  background: var(--bg-tint);
+  border-color: var(--brand-pine);
+  color: var(--brand-pine);
+  font-weight: 700;
+}
+
+.toc-num {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Mobile Navigation Drawer (<dialog> with scroll-snap per modern-web-guidance) */
+.Drawer {
+  --drawer-width: min(20rem, 84dvw, calc(100dvw - 24px));
+  --drawer-backdrop: 0;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: #000;
+  opacity: calc(var(--drawer-backdrop) / 2);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer-scroller::after {
+  content: '';
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  block-size: 100svh;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: thin;
+  padding: 1rem;
+  border-inline-end: 1px solid var(--border);
+}
+
+.Drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block-end: 0.65rem;
+  border-block-end: 1px solid var(--border);
+}
+
+@supports (animation-timeline: scroll()) {
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+  @property --drawer-backdrop {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+  @keyframes fade-drawer-backdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
+}
+
+/* Settings Modal Dialog */
+.settings-dialog {
+  inline-size: min(92vw, 430px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Directional RTL View Transitions (Arabic book turns: forward slides old RIGHT, new from LEFT) */
+@keyframes slide-to-right {
+  to { transform: translateX(36%); opacity: 0; }
+}
+@keyframes slide-from-left {
+  from { transform: translateX(-36%); opacity: 0; }
+}
+@keyframes slide-to-left {
+  to { transform: translateX(-36%); opacity: 0; }
+}
+@keyframes slide-from-right {
+  from { transform: translateX(36%); opacity: 0; }
+}
+
+::view-transition-group(book-stage) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease-in-out;
+}
+
+.book-stage {
+  view-transition-name: book-stage;
+}
+
+html:active-view-transition-type(forward)::view-transition-old(book-stage) {
+  animation-name: slide-to-right;
+}
+html:active-view-transition-type(forward)::view-transition-new(book-stage) {
+  animation-name: slide-from-left;
+}
+html:active-view-transition-type(backward)::view-transition-old(book-stage) {
+  animation-name: slide-to-left;
+}
+html:active-view-transition-type(backward)::view-transition-new(book-stage) {
+  animation-name: slide-from-right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(book-stage),
+  ::view-transition-old(book-stage),
+  ::view-transition-new(book-stage) {
+    animation: none !important;
+  }
+}
+
+/* Desktop breakpoint */
+@media (min-width: 1024px) {
+  .app-shell {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  }
+  .toc-sidebar {
+    display: block;
+  }
+  .toc-trigger {
+    display: none;
+  }
+  .progress-inline {
+    display: flex;
+  }
+}
