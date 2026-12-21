@@ -3266,6 +3266,7 @@ window.BOOKLET_DATA = {
     if (page === 15 && window.BookletAssessments && typeof window.BookletAssessments.mountFeedbackKey === 'function') {
       window.BookletAssessments.mountFeedbackKey(document.getElementById('feedback-report'));
     }
+    window.dispatchEvent(new CustomEvent('booklet:pagechange', { detail: { page } }));
   }
 
   function goToPage(target, opts) {
@@ -3558,6 +3559,7 @@ window.BOOKLET_DATA = {
       else if (e.key === 'End') next = tabs.length - 1;
       if (next >= 0) {
         e.preventDefault();
+        e.stopPropagation();
         tabs[next].focus();
         onSelect(tabs[next]);
       }
@@ -3578,8 +3580,8 @@ window.BOOKLET_DATA = {
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.42rem 0; border-block-end:1px solid var(--border);">
               <span style="font-size:0.88rem; flex:1 1 260px;">${esc(q.question)}</span>
               <div style="display:flex; gap:0.35rem;">
-                <button type="button" class="btn btn-sm ${saved[q.id] === 'yes' ? 'btn-emerald' : ''}" data-pd="${q.id}" data-val="yes">نعم</button>
-                <button type="button" class="btn btn-sm ${saved[q.id] === 'no' ? 'btn-crimson' : ''}" data-pd="${q.id}" data-val="no">لا / غير متأكد</button>
+                <button type="button" class="btn btn-sm ${saved[q.id] === 'yes' ? 'btn-emerald' : ''}" data-pd="${q.id}" data-val="yes" aria-pressed="${saved[q.id] === 'yes' ? 'true' : 'false'}">نعم</button>
+                <button type="button" class="btn btn-sm ${saved[q.id] === 'no' ? 'btn-crimson' : ''}" data-pd="${q.id}" data-val="no" aria-pressed="${saved[q.id] === 'no' ? 'true' : 'false'}">لا / غير متأكد</button>
               </div>
             </div>`).join('')}
           <div id="pd-status" class="feedback-note" style="font-size:0.84rem;" aria-live="polite"></div>
@@ -3599,6 +3601,7 @@ window.BOOKLET_DATA = {
       }
       container.querySelectorAll('[data-pd]').forEach((b) => {
         const active = cur[b.dataset.pd] === b.dataset.val;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
         b.classList.toggle('btn-emerald', active && b.dataset.val === 'yes');
         b.classList.toggle('btn-crimson', active && b.dataset.val === 'no');
       });
@@ -3660,6 +3663,9 @@ window.BOOKLET_DATA = {
       });
     };
 
+    container.querySelectorAll('[data-cia-panel]').forEach((pan) => {
+      pan.addEventListener('beforematch', () => selectPillar(pan.dataset.ciaPanel));
+    });
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-cia]');
       if (btn) selectPillar(btn.dataset.cia);
@@ -3743,9 +3749,9 @@ window.BOOKLET_DATA = {
           <p class="prose" style="font-size:0.86rem;">اسحب كل بطاقة موقف إلى الضلع المنتهك (أو انقر البطاقة ثم انقر المربع المناسب لها):</p>
           <div id="dm-pool" class="dnd-pool"></div>
           <div class="dnd-zones">
-            <button type="button" class="dnd-zone" data-zone="C"><span class="dnd-zone-title">السرية (C)</span><div class="dnd-dropped" data-dropped="C"></div></button>
-            <button type="button" class="dnd-zone" data-zone="I"><span class="dnd-zone-title">السلامة (I)</span><div class="dnd-dropped" data-dropped="I"></div></button>
-            <button type="button" class="dnd-zone" data-zone="A"><span class="dnd-zone-title">التوافر (A)</span><div class="dnd-dropped" data-dropped="A"></div></button>
+            <div class="dnd-zone" role="button" tabindex="0" data-zone="C" aria-label="تصنيف ضمن السرية C"><span class="dnd-zone-title">السرية (C)</span><div class="dnd-dropped" data-dropped="C"></div></div>
+            <div class="dnd-zone" role="button" tabindex="0" data-zone="I" aria-label="تصنيف ضمن السلامة I"><span class="dnd-zone-title">السلامة (I)</span><div class="dnd-dropped" data-dropped="I"></div></div>
+            <div class="dnd-zone" role="button" tabindex="0" data-zone="A" aria-label="تصنيف ضمن التوافر A"><span class="dnd-zone-title">التوافر (A)</span><div class="dnd-dropped" data-dropped="A"></div></div>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-block-start:0.55rem;">
             <div id="dm-feedback" class="feedback-note" style="margin:0; flex:1;" aria-live="polite">ابدأ بمطابقة المواقف الخمسة.</div>
@@ -3786,7 +3792,7 @@ window.BOOKLET_DATA = {
       const remaining = items.filter((x) => saved[x.id] !== x.pillar);
       pool.innerHTML = remaining.length
         ? remaining.map((it) => `
-            <div class="dnd-card" draggable="true" tabindex="0" role="button" data-dm-card="${it.id}" data-selected="${selectedId === it.id ? 'true' : 'false'}">
+            <div class="dnd-card" draggable="true" tabindex="0" role="button" data-dm-card="${it.id}" data-selected="${selectedId === it.id ? 'true' : 'false'}" aria-pressed="${selectedId === it.id ? 'true' : 'false'}">
               <span>${esc(it.text)}</span>
               <span style="font-size:0.75rem; color:var(--brand-primary); font-weight:700; flex-shrink:0;">${selectedId === it.id ? 'اختر الضلع ←' : 'اسحب / اختر'}</span>
             </div>`).join('')
@@ -3830,6 +3836,12 @@ window.BOOKLET_DATA = {
       });
       zoneEl.addEventListener('click', () => {
         if (selectedId) assign(selectedId, zoneEl.dataset.zone);
+      });
+      zoneEl.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && selectedId) {
+          e.preventDefault();
+          assign(selectedId, zoneEl.dataset.zone);
+        }
       });
     });
 
@@ -3981,7 +3993,9 @@ window.BOOKLET_DATA = {
     });
     container.querySelector('#sb-speak-btn').addEventListener('click', () => {
       if (!('speechSynthesis' in window)) {
-        stage.insertAdjacentHTML('beforeend', '<p class="prose" style="color:var(--brand-amber);font-size:0.8rem;margin:0.25rem 0 0;">متصفحك لا يدعم القراءة الصوتية المدمجة.</p>');
+        if (!stage.querySelector('.tts-warn')) {
+          stage.insertAdjacentHTML('beforeend', '<p class="prose tts-warn" style="color:var(--brand-amber);font-size:0.8rem;margin:0.25rem 0 0;">متصفحك لا يدعم القراءة الصوتية المدمجة.</p>');
+        }
         return;
       }
       window.speechSynthesis.cancel();
@@ -3989,11 +4003,19 @@ window.BOOKLET_DATA = {
       utt.lang = 'ar-EG';
       stopSpeakBtn.style.display = 'inline-flex';
       utt.onend = () => { stopSpeakBtn.style.display = 'none'; };
+      utt.onerror = () => { stopSpeakBtn.style.display = 'none'; };
       window.speechSynthesis.speak(utt);
     });
     stopSpeakBtn.addEventListener('click', () => {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       stopSpeakBtn.style.display = 'none';
+    });
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page !== 5) {
+        stopAuto();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        stopSpeakBtn.style.display = 'none';
+      }
     });
     render();
   }
@@ -4043,6 +4065,9 @@ window.BOOKLET_DATA = {
         }
       });
     };
+    container.querySelectorAll('[data-mw-panel]').forEach((pan) => {
+      pan.addEventListener('beforematch', () => selectMw(pan.dataset.mwPanel));
+    });
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-malware]');
       if (btn) selectMw(btn.dataset.malware);
@@ -4143,7 +4168,7 @@ window.BOOKLET_DATA = {
       const show = () => {
         const s = steps[simIdx];
         fb.className = 'feedback-note feedback-ok';
-        fb.textContent = `[${s.duration}] خطوة (${s.order}): ${s.title} — ${s.detail}`;
+        fb.textContent = `(${s.duration}) خطوة ${s.order}: ${s.title} — ${s.detail}`;
       };
       show();
       simTimer = setInterval(() => {
@@ -4151,6 +4176,9 @@ window.BOOKLET_DATA = {
         if (simIdx >= steps.length) stopSim();
         else show();
       }, 2800);
+    });
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page !== 8) stopSim();
     });
 
     container.addEventListener('click', (e) => {
@@ -4338,25 +4366,31 @@ window.BOOKLET_DATA = {
     const fb = container.querySelector('#vishing-feedback');
     const wave = container.querySelector('#vishing-wave');
     const stopBtn = container.querySelector('#vishing-stop-btn');
+    let fallbackTimer = null;
     const stopAudio = () => {
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
       wave.classList.remove('playing');
       stopBtn.style.display = 'none';
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     };
     container.querySelector('#vishing-play-btn').addEventListener('click', () => {
+      stopAudio();
       wave.classList.add('playing');
       stopBtn.style.display = 'inline-flex';
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(script[0].text + ' ' + script[1].text);
         u.lang = 'ar-EG';
         u.onend = stopAudio;
+        u.onerror = stopAudio;
         window.speechSynthesis.speak(u);
       } else {
-        setTimeout(stopAudio, 4000);
+        fallbackTimer = setTimeout(stopAudio, 4000);
       }
     });
     stopBtn.addEventListener('click', stopAudio);
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page !== 10) stopAudio();
+    });
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vchoice]');
       if (!btn) return;
@@ -4464,7 +4498,7 @@ window.BOOKLET_DATA = {
       <div class="panel">
         <div class="panel-head">${I('shield')} محاكي تشخيصي: أي خط دفاع يوقف التهديد؟</div>
         <div class="panel-body">
-          <div class="tab-strip">
+          <div class="tab-strip" role="group" aria-label="سيناريوهات الدفاع بين Firewall وEDR">
             <button type="button" class="tab-chip" data-threat="portscan" aria-pressed="true">فحص منافذ خارجي</button>
             <button type="button" class="tab-chip" data-threat="usb_malware" aria-pressed="false">ملف مصاب من USB</button>
             <button type="button" class="tab-chip" data-threat="exfil" aria-pressed="false">تسريب بيانات لخادم غريب</button>
@@ -4491,6 +4525,7 @@ window.BOOKLET_DATA = {
     if (!container || !window.BOOKLET_DATA) return;
     const W = window.BOOKLET_DATA.unit4Walkthrough;
     let totpTimer = null;
+    let activeTab = 'totp';
     let secLeft = 30;
     let code = '482 917';
     let fwBlocked = { '3389': true, '445': true, '443': false };
@@ -4501,24 +4536,49 @@ window.BOOKLET_DATA = {
       return `${a} ${b}`;
     };
 
+    const stopTotp = () => {
+      if (totpTimer) { clearInterval(totpTimer); totpTimer = null; }
+    };
+
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
         <div class="panel-head">${I('video')} ${esc(W.title)}</div>
         <div class="panel-body">
           <p class="print-media-summary">جولة تطبيقية عملية من ٣ محاور (١٢٠ ثانية): مولّد رمز TOTP متغير كل ٣٠ ثانية، ومفتش شهادة HTTPS/TLS، ومبدّل قواعد جدار الحماية للمنافذ 3389/445/443 — متاحة عبر رمز QR.</p>
           <div class="tab-strip" role="tablist" aria-label="خطوات الجولة التطبيقية">
-            <button type="button" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true">${esc(W.totp.label)}</button>
-            <button type="button" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false">${esc(W.tls.label)}</button>
-            <button type="button" class="tab-chip" role="tab" data-wtab="fw" aria-selected="false">${esc(W.fw.label)}</button>
+            <button type="button" id="u4w-tab-totp" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true" tabindex="0">${esc(W.totp.label)}</button>
+            <button type="button" id="u4w-tab-tls" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false" tabindex="-1">${esc(W.tls.label)}</button>
+            <button type="button" id="u4w-tab-fw" class="tab-chip" role="tab" data-wtab="fw" aria-selected="false" tabindex="-1">${esc(W.fw.label)}</button>
           </div>
-          <div id="u4w-body" class="step-card"></div>
+          <div id="u4w-body" class="step-card" role="tabpanel" aria-labelledby="u4w-tab-totp"></div>
         </div>
       </div>`;
 
     const body = container.querySelector('#u4w-body');
+    const startTotpIfVisible = () => {
+      stopTotp();
+      if (activeTab !== 'totp') return;
+      if (window.BookletRouter && window.BookletRouter.getCurrentPage() !== 12) return;
+      const tick = () => {
+        secLeft--;
+        if (secLeft <= 0) { secLeft = 30; code = randCode(); }
+        const v = body.querySelector('#totp-val');
+        const s = body.querySelector('#totp-sec');
+        if (v) v.textContent = code;
+        if (s) s.textContent = String(secLeft);
+      };
+      totpTimer = setInterval(tick, 1000);
+    };
+
     const renderTab = (tab) => {
-      if (totpTimer) { clearInterval(totpTimer); totpTimer = null; }
-      container.querySelectorAll('[data-wtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.wtab === tab ? 'true' : 'false'));
+      activeTab = tab;
+      stopTotp();
+      container.querySelectorAll('[data-wtab]').forEach((b) => {
+        const active = b.dataset.wtab === tab;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.setAttribute('tabindex', active ? '0' : '-1');
+      });
+      body.setAttribute('aria-labelledby', `u4w-tab-${tab}`);
       if (tab === 'totp') {
         body.innerHTML = `
           <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.totp.note)}</p>
@@ -4532,20 +4592,12 @@ window.BOOKLET_DATA = {
               <button type="button" class="btn btn-sm btn-teal" id="totp-refresh" style="margin-block-start:0.25rem;">توليد رمز جديد</button>
             </div>
           </div>`;
-        const tick = () => {
-          secLeft--;
-          if (secLeft <= 0) { secLeft = 30; code = randCode(); }
-          const v = body.querySelector('#totp-val');
-          const s = body.querySelector('#totp-sec');
-          if (v) v.textContent = code;
-          if (s) s.textContent = String(secLeft);
-        };
-        totpTimer = setInterval(tick, 1000);
         body.querySelector('#totp-refresh').addEventListener('click', () => {
           secLeft = 30; code = randCode();
           body.querySelector('#totp-val').textContent = code;
           body.querySelector('#totp-sec').textContent = '30';
         });
+        startTotpIfVisible();
       } else if (tab === 'tls') {
         body.innerHTML = `
           <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.tls.note)}</p>
@@ -4586,6 +4638,29 @@ window.BOOKLET_DATA = {
     container.addEventListener('click', (e) => {
       const t = e.target.closest('[data-wtab]');
       if (t) renderTab(t.dataset.wtab);
+    });
+    const tablist = container.querySelector('[role="tablist"]');
+    if (tablist) {
+      tablist.addEventListener('keydown', (e) => {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const i = tabs.indexOf(document.activeElement);
+        if (i === -1) return;
+        let next = -1;
+        if (e.key === 'ArrowLeft') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowRight') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          tabs[next].focus();
+          renderTab(tabs[next].dataset.wtab);
+        }
+      });
+    }
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page === 12) startTotpIfVisible();
+      else stopTotp();
     });
     renderTab('totp');
   }
@@ -5792,7 +5867,7 @@ window.BOOKLET_DATA = {
 
     /* RTL book keyboard shortcuts: ArrowLeft = Next, ArrowRight = Prev */
     document.addEventListener('keydown', (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowLeft') {

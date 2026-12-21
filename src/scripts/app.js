@@ -716,7 +716,7 @@
 
     /* RTL book keyboard shortcuts: ArrowLeft = Next, ArrowRight = Prev */
     document.addEventListener('keydown', (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowLeft') {

@@ -91,6 +91,40 @@ class TestV2Redesign(unittest.TestCase):
         finally:
             page.close()
 
+    def test_tab_arrow_keys_do_not_flip_pages_and_aria_state(self):
+        page = self.browser.new_page(viewport={'width': 1440, 'height': 900})
+        try:
+            # Pressing ArrowLeft inside focused CIA tab moves tab without flipping page 4 -> 5
+            page.goto(file_url(INDEX_HTML, '#page=4'))
+            page.locator('#cia-tab-c').focus()
+            page.keyboard.press('ArrowLeft')
+            self.assertEqual(page.locator('[data-book-page][data-active="true"]').get_attribute('data-book-page'), '4')
+            self.assertEqual(page.locator('#cia-tab-i').get_attribute('aria-selected'), 'true')
+
+            # Page 3 preDiagnostic buttons expose aria-pressed
+            page.goto(file_url(INDEX_HTML, '#page=3'))
+            btn = page.locator('[data-pd="pd1"][data-val="yes"]')
+            self.assertEqual(btn.get_attribute('aria-pressed'), 'false')
+            btn.click()
+            self.assertEqual(btn.get_attribute('aria-pressed'), 'true')
+
+            # Page 8 incident simulation output has no literal [...] brackets
+            page.goto(file_url(INDEX_HTML, '#page=8'))
+            page.locator('#incident-sim-btn').click()
+            txt = page.locator('#incident-feedback').inner_text()
+            self.assertNotIn('[', txt)
+            self.assertNotIn(']', txt)
+
+            # Page 12 walkthrough tablist has proper tabpanel & arrow-key isolation
+            page.goto(file_url(INDEX_HTML, '#page=12'))
+            self.assertEqual(page.locator('#u4w-body').get_attribute('role'), 'tabpanel')
+            page.locator('#u4w-tab-totp').focus()
+            page.keyboard.press('ArrowLeft')
+            self.assertEqual(page.locator('[data-book-page][data-active="true"]').get_attribute('data-book-page'), '12')
+            self.assertEqual(page.locator('#u4w-tab-tls').get_attribute('aria-selected'), 'true')
+        finally:
+            page.close()
+
 
 if __name__ == '__main__':
     unittest.main()

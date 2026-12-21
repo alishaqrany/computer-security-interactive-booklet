@@ -140,25 +140,31 @@
     const fb = container.querySelector('#vishing-feedback');
     const wave = container.querySelector('#vishing-wave');
     const stopBtn = container.querySelector('#vishing-stop-btn');
+    let fallbackTimer = null;
     const stopAudio = () => {
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
       wave.classList.remove('playing');
       stopBtn.style.display = 'none';
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     };
     container.querySelector('#vishing-play-btn').addEventListener('click', () => {
+      stopAudio();
       wave.classList.add('playing');
       stopBtn.style.display = 'inline-flex';
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(script[0].text + ' ' + script[1].text);
         u.lang = 'ar-EG';
         u.onend = stopAudio;
+        u.onerror = stopAudio;
         window.speechSynthesis.speak(u);
       } else {
-        setTimeout(stopAudio, 4000);
+        fallbackTimer = setTimeout(stopAudio, 4000);
       }
     });
     stopBtn.addEventListener('click', stopAudio);
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page !== 10) stopAudio();
+    });
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vchoice]');
       if (!btn) return;
@@ -266,7 +272,7 @@
       <div class="panel">
         <div class="panel-head">${I('shield')} محاكي تشخيصي: أي خط دفاع يوقف التهديد؟</div>
         <div class="panel-body">
-          <div class="tab-strip">
+          <div class="tab-strip" role="group" aria-label="سيناريوهات الدفاع بين Firewall وEDR">
             <button type="button" class="tab-chip" data-threat="portscan" aria-pressed="true">فحص منافذ خارجي</button>
             <button type="button" class="tab-chip" data-threat="usb_malware" aria-pressed="false">ملف مصاب من USB</button>
             <button type="button" class="tab-chip" data-threat="exfil" aria-pressed="false">تسريب بيانات لخادم غريب</button>
@@ -293,6 +299,7 @@
     if (!container || !window.BOOKLET_DATA) return;
     const W = window.BOOKLET_DATA.unit4Walkthrough;
     let totpTimer = null;
+    let activeTab = 'totp';
     let secLeft = 30;
     let code = '482 917';
     let fwBlocked = { '3389': true, '445': true, '443': false };
@@ -303,24 +310,49 @@
       return `${a} ${b}`;
     };
 
+    const stopTotp = () => {
+      if (totpTimer) { clearInterval(totpTimer); totpTimer = null; }
+    };
+
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
         <div class="panel-head">${I('video')} ${esc(W.title)}</div>
         <div class="panel-body">
           <p class="print-media-summary">جولة تطبيقية عملية من ٣ محاور (١٢٠ ثانية): مولّد رمز TOTP متغير كل ٣٠ ثانية، ومفتش شهادة HTTPS/TLS، ومبدّل قواعد جدار الحماية للمنافذ 3389/445/443 — متاحة عبر رمز QR.</p>
           <div class="tab-strip" role="tablist" aria-label="خطوات الجولة التطبيقية">
-            <button type="button" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true">${esc(W.totp.label)}</button>
-            <button type="button" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false">${esc(W.tls.label)}</button>
-            <button type="button" class="tab-chip" role="tab" data-wtab="fw" aria-selected="false">${esc(W.fw.label)}</button>
+            <button type="button" id="u4w-tab-totp" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true" tabindex="0">${esc(W.totp.label)}</button>
+            <button type="button" id="u4w-tab-tls" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false" tabindex="-1">${esc(W.tls.label)}</button>
+            <button type="button" id="u4w-tab-fw" class="tab-chip" role="tab" data-wtab="fw" aria-selected="false" tabindex="-1">${esc(W.fw.label)}</button>
           </div>
-          <div id="u4w-body" class="step-card"></div>
+          <div id="u4w-body" class="step-card" role="tabpanel" aria-labelledby="u4w-tab-totp"></div>
         </div>
       </div>`;
 
     const body = container.querySelector('#u4w-body');
+    const startTotpIfVisible = () => {
+      stopTotp();
+      if (activeTab !== 'totp') return;
+      if (window.BookletRouter && window.BookletRouter.getCurrentPage() !== 12) return;
+      const tick = () => {
+        secLeft--;
+        if (secLeft <= 0) { secLeft = 30; code = randCode(); }
+        const v = body.querySelector('#totp-val');
+        const s = body.querySelector('#totp-sec');
+        if (v) v.textContent = code;
+        if (s) s.textContent = String(secLeft);
+      };
+      totpTimer = setInterval(tick, 1000);
+    };
+
     const renderTab = (tab) => {
-      if (totpTimer) { clearInterval(totpTimer); totpTimer = null; }
-      container.querySelectorAll('[data-wtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.wtab === tab ? 'true' : 'false'));
+      activeTab = tab;
+      stopTotp();
+      container.querySelectorAll('[data-wtab]').forEach((b) => {
+        const active = b.dataset.wtab === tab;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.setAttribute('tabindex', active ? '0' : '-1');
+      });
+      body.setAttribute('aria-labelledby', `u4w-tab-${tab}`);
       if (tab === 'totp') {
         body.innerHTML = `
           <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.totp.note)}</p>
@@ -334,20 +366,12 @@
               <button type="button" class="btn btn-sm btn-teal" id="totp-refresh" style="margin-block-start:0.25rem;">توليد رمز جديد</button>
             </div>
           </div>`;
-        const tick = () => {
-          secLeft--;
-          if (secLeft <= 0) { secLeft = 30; code = randCode(); }
-          const v = body.querySelector('#totp-val');
-          const s = body.querySelector('#totp-sec');
-          if (v) v.textContent = code;
-          if (s) s.textContent = String(secLeft);
-        };
-        totpTimer = setInterval(tick, 1000);
         body.querySelector('#totp-refresh').addEventListener('click', () => {
           secLeft = 30; code = randCode();
           body.querySelector('#totp-val').textContent = code;
           body.querySelector('#totp-sec').textContent = '30';
         });
+        startTotpIfVisible();
       } else if (tab === 'tls') {
         body.innerHTML = `
           <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.tls.note)}</p>
@@ -388,6 +412,29 @@
     container.addEventListener('click', (e) => {
       const t = e.target.closest('[data-wtab]');
       if (t) renderTab(t.dataset.wtab);
+    });
+    const tablist = container.querySelector('[role="tablist"]');
+    if (tablist) {
+      tablist.addEventListener('keydown', (e) => {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const i = tabs.indexOf(document.activeElement);
+        if (i === -1) return;
+        let next = -1;
+        if (e.key === 'ArrowLeft') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowRight') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          tabs[next].focus();
+          renderTab(tabs[next].dataset.wtab);
+        }
+      });
+    }
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page === 12) startTotpIfVisible();
+      else stopTotp();
     });
     renderTab('totp');
   }

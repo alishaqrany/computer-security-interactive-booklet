@@ -132,11 +132,11 @@ def main():
     layout = measure_and_print(bundle_html, RAW_PDF)
     layout_by_page = {item['pageNum']: item for item in layout}
 
-    # Print overflow diagnostic for every page
+    # Mandatory zero-overflow print assertion across all 15 sheets
     overflows = [(it['pageNum'], it['overflowPx']) for it in layout if it['overflowPx'] > 4]
     print('PRINT_OVERFLOW_CHECK:', [(it['pageNum'], it['overflowPx']) for it in layout])
     if overflows:
-        print(f'WARNING_OVERFLOW_PAGES: {overflows}')
+        raise RuntimeError(f'Print overflow detected on pages (page, px): {overflows}')
 
     doc = pymupdf.open(RAW_PDF)
     if len(doc) != 15:

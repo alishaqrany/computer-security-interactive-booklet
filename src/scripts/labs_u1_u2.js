@@ -28,6 +28,7 @@
       else if (e.key === 'End') next = tabs.length - 1;
       if (next >= 0) {
         e.preventDefault();
+        e.stopPropagation();
         tabs[next].focus();
         onSelect(tabs[next]);
       }
@@ -48,8 +49,8 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.42rem 0; border-block-end:1px solid var(--border);">
               <span style="font-size:0.88rem; flex:1 1 260px;">${esc(q.question)}</span>
               <div style="display:flex; gap:0.35rem;">
-                <button type="button" class="btn btn-sm ${saved[q.id] === 'yes' ? 'btn-emerald' : ''}" data-pd="${q.id}" data-val="yes">نعم</button>
-                <button type="button" class="btn btn-sm ${saved[q.id] === 'no' ? 'btn-crimson' : ''}" data-pd="${q.id}" data-val="no">لا / غير متأكد</button>
+                <button type="button" class="btn btn-sm ${saved[q.id] === 'yes' ? 'btn-emerald' : ''}" data-pd="${q.id}" data-val="yes" aria-pressed="${saved[q.id] === 'yes' ? 'true' : 'false'}">نعم</button>
+                <button type="button" class="btn btn-sm ${saved[q.id] === 'no' ? 'btn-crimson' : ''}" data-pd="${q.id}" data-val="no" aria-pressed="${saved[q.id] === 'no' ? 'true' : 'false'}">لا / غير متأكد</button>
               </div>
             </div>`).join('')}
           <div id="pd-status" class="feedback-note" style="font-size:0.84rem;" aria-live="polite"></div>
@@ -69,6 +70,7 @@
       }
       container.querySelectorAll('[data-pd]').forEach((b) => {
         const active = cur[b.dataset.pd] === b.dataset.val;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
         b.classList.toggle('btn-emerald', active && b.dataset.val === 'yes');
         b.classList.toggle('btn-crimson', active && b.dataset.val === 'no');
       });
@@ -130,6 +132,9 @@
       });
     };
 
+    container.querySelectorAll('[data-cia-panel]').forEach((pan) => {
+      pan.addEventListener('beforematch', () => selectPillar(pan.dataset.ciaPanel));
+    });
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-cia]');
       if (btn) selectPillar(btn.dataset.cia);
@@ -213,9 +218,9 @@
           <p class="prose" style="font-size:0.86rem;">اسحب كل بطاقة موقف إلى الضلع المنتهك (أو انقر البطاقة ثم انقر المربع المناسب لها):</p>
           <div id="dm-pool" class="dnd-pool"></div>
           <div class="dnd-zones">
-            <button type="button" class="dnd-zone" data-zone="C"><span class="dnd-zone-title">السرية (C)</span><div class="dnd-dropped" data-dropped="C"></div></button>
-            <button type="button" class="dnd-zone" data-zone="I"><span class="dnd-zone-title">السلامة (I)</span><div class="dnd-dropped" data-dropped="I"></div></button>
-            <button type="button" class="dnd-zone" data-zone="A"><span class="dnd-zone-title">التوافر (A)</span><div class="dnd-dropped" data-dropped="A"></div></button>
+            <div class="dnd-zone" role="button" tabindex="0" data-zone="C" aria-label="تصنيف ضمن السرية C"><span class="dnd-zone-title">السرية (C)</span><div class="dnd-dropped" data-dropped="C"></div></div>
+            <div class="dnd-zone" role="button" tabindex="0" data-zone="I" aria-label="تصنيف ضمن السلامة I"><span class="dnd-zone-title">السلامة (I)</span><div class="dnd-dropped" data-dropped="I"></div></div>
+            <div class="dnd-zone" role="button" tabindex="0" data-zone="A" aria-label="تصنيف ضمن التوافر A"><span class="dnd-zone-title">التوافر (A)</span><div class="dnd-dropped" data-dropped="A"></div></div>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-block-start:0.55rem;">
             <div id="dm-feedback" class="feedback-note" style="margin:0; flex:1;" aria-live="polite">ابدأ بمطابقة المواقف الخمسة.</div>
@@ -256,7 +261,7 @@
       const remaining = items.filter((x) => saved[x.id] !== x.pillar);
       pool.innerHTML = remaining.length
         ? remaining.map((it) => `
-            <div class="dnd-card" draggable="true" tabindex="0" role="button" data-dm-card="${it.id}" data-selected="${selectedId === it.id ? 'true' : 'false'}">
+            <div class="dnd-card" draggable="true" tabindex="0" role="button" data-dm-card="${it.id}" data-selected="${selectedId === it.id ? 'true' : 'false'}" aria-pressed="${selectedId === it.id ? 'true' : 'false'}">
               <span>${esc(it.text)}</span>
               <span style="font-size:0.75rem; color:var(--brand-primary); font-weight:700; flex-shrink:0;">${selectedId === it.id ? 'اختر الضلع ←' : 'اسحب / اختر'}</span>
             </div>`).join('')
@@ -300,6 +305,12 @@
       });
       zoneEl.addEventListener('click', () => {
         if (selectedId) assign(selectedId, zoneEl.dataset.zone);
+      });
+      zoneEl.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && selectedId) {
+          e.preventDefault();
+          assign(selectedId, zoneEl.dataset.zone);
+        }
       });
     });
 
@@ -451,7 +462,9 @@
     });
     container.querySelector('#sb-speak-btn').addEventListener('click', () => {
       if (!('speechSynthesis' in window)) {
-        stage.insertAdjacentHTML('beforeend', '<p class="prose" style="color:var(--brand-amber);font-size:0.8rem;margin:0.25rem 0 0;">متصفحك لا يدعم القراءة الصوتية المدمجة.</p>');
+        if (!stage.querySelector('.tts-warn')) {
+          stage.insertAdjacentHTML('beforeend', '<p class="prose tts-warn" style="color:var(--brand-amber);font-size:0.8rem;margin:0.25rem 0 0;">متصفحك لا يدعم القراءة الصوتية المدمجة.</p>');
+        }
         return;
       }
       window.speechSynthesis.cancel();
@@ -459,11 +472,19 @@
       utt.lang = 'ar-EG';
       stopSpeakBtn.style.display = 'inline-flex';
       utt.onend = () => { stopSpeakBtn.style.display = 'none'; };
+      utt.onerror = () => { stopSpeakBtn.style.display = 'none'; };
       window.speechSynthesis.speak(utt);
     });
     stopSpeakBtn.addEventListener('click', () => {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       stopSpeakBtn.style.display = 'none';
+    });
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page !== 5) {
+        stopAuto();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        stopSpeakBtn.style.display = 'none';
+      }
     });
     render();
   }
@@ -513,6 +534,9 @@
         }
       });
     };
+    container.querySelectorAll('[data-mw-panel]').forEach((pan) => {
+      pan.addEventListener('beforematch', () => selectMw(pan.dataset.mwPanel));
+    });
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-malware]');
       if (btn) selectMw(btn.dataset.malware);
@@ -613,7 +637,7 @@
       const show = () => {
         const s = steps[simIdx];
         fb.className = 'feedback-note feedback-ok';
-        fb.textContent = `[${s.duration}] خطوة (${s.order}): ${s.title} — ${s.detail}`;
+        fb.textContent = `(${s.duration}) خطوة ${s.order}: ${s.title} — ${s.detail}`;
       };
       show();
       simTimer = setInterval(() => {
@@ -621,6 +645,9 @@
         if (simIdx >= steps.length) stopSim();
         else show();
       }, 2800);
+    });
+    window.addEventListener('booklet:pagechange', (e) => {
+      if (e.detail && e.detail.page !== 8) stopSim();
     });
 
     container.addEventListener('click', (e) => {

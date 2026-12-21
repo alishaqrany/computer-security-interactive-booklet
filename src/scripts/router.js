@@ -78,6 +78,7 @@
     if (page === 15 && window.BookletAssessments && typeof window.BookletAssessments.mountFeedbackKey === 'function') {
       window.BookletAssessments.mountFeedbackKey(document.getElementById('feedback-report'));
     }
+    window.dispatchEvent(new CustomEvent('booklet:pagechange', { detail: { page } }));
   }
 
   function goToPage(target, opts) {
