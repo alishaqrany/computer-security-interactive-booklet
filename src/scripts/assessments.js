@@ -1,4 +1,4 @@
-/* Activities, auto-graded formative/final quizzes, feedback report, and PDF bridge */
+/* Activities (with dual Activity 1 requirements), auto-graded quizzes + restored analytical Q4s, feedback dashboard */
 (function () {
   const esc = (s) =>
     String(s ?? '')
@@ -7,7 +7,7 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-
+  const I = (name, sz) => (window.BookletIcons ? window.BookletIcons.icon(name, sz) : '');
   const AR_NUM = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
   function openPdfOrPrint() {
@@ -21,26 +21,36 @@
     const saved = (window.BookletStorage.loadState().activities || {})[activityId] || {};
 
     if (act.kind === 'match') {
+      const defOpts = act.defenseOptions || [];
       container.innerHTML = `
-        <div class="panel panel-activity">
-          <div class="panel-head">${esc(act.title)}</div>
+        <div class="panel panel-amber">
+          <div class="panel-head">${I('activity')} ${esc(act.title)}</div>
           <div class="panel-body">
             <p class="prose">${esc(act.prompt)}</p>
             ${act.items.map((it) => `
               <div class="quiz-item">
                 <p class="quiz-stem">${esc(it.label)}</p>
-                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
-                  <label for="act-${it.id}" class="sr-only">الضلع المنتهك</label>
-                  <select id="act-${it.id}" class="lab-select" data-match-id="${it.id}" style="max-inline-size:220px;">
-                    <option value="">اختر الضلع...</option>
-                    <option value="C" ${saved[it.id] === 'C' ? 'selected' : ''}>السرية (Confidentiality)</option>
-                    <option value="I" ${saved[it.id] === 'I' ? 'selected' : ''}>السلامة (Integrity)</option>
-                    <option value="A" ${saved[it.id] === 'A' ? 'selected' : ''}>التوافر (Availability)</option>
-                  </select>
-                  <span class="match-fb" id="match-fb-${it.id}" style="font-size:0.88rem;"></span>
+                <div class="lab-grid-2">
+                  <div>
+                    <label for="act-${it.id}" style="display:block;font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-block-end:0.18rem;">(١) الضلع المنتهك</label>
+                    <select id="act-${it.id}" class="lab-select" data-match-id="${it.id}">
+                      <option value="">اختر الضلع...</option>
+                      <option value="C" ${saved[it.id] === 'C' ? 'selected' : ''}>السرية (Confidentiality)</option>
+                      <option value="I" ${saved[it.id] === 'I' ? 'selected' : ''}>السلامة (Integrity)</option>
+                      <option value="A" ${saved[it.id] === 'A' ? 'selected' : ''}>التوافر (Availability)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="act-${it.id}-def" style="display:block;font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-block-end:0.18rem;">(٢) الآلية الدفاعية الموصى بها</label>
+                    <select id="act-${it.id}-def" class="lab-select" data-match-def="${it.id}">
+                      <option value="">اختر الآلية...</option>
+                      ${defOpts.map((d) => `<option value="${esc(d.key)}" ${saved[`${it.id}-def`] === d.key ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}
+                    </select>
+                  </div>
                 </div>
+                <span class="match-fb" id="match-fb-${it.id}" style="display:block;font-size:0.84rem;margin-block-start:0.3rem;"></span>
               </div>`).join('')}
-            <button type="button" class="btn btn-terra btn-sm" id="act-check-${activityId}">تحقق من المطابقة</button>
+            <button type="button" class="btn btn-amber btn-sm" id="act-check-${activityId}">تحقق من الإجابات</button>
             <div id="act-summary-${activityId}" class="feedback-note" aria-live="polite" style="display:none;"></div>
           </div>
         </div>`;
@@ -48,17 +58,21 @@
       container.querySelector(`#act-check-${activityId}`).addEventListener('click', () => {
         const answers = {};
         let score = 0;
+        const labelMap = { C: 'السرية', I: 'السلامة', A: 'التوافر' };
         act.items.forEach((it) => {
           const val = container.querySelector(`#act-${it.id}`).value;
+          const defVal = container.querySelector(`#act-${it.id}-def`).value;
           answers[it.id] = val;
+          answers[`${it.id}-def`] = defVal;
           const fb = container.querySelector(`#match-fb-${it.id}`);
-          if (val === it.answer) {
+          const okPillar = val === it.answer;
+          const okDef = defVal === it.defenseKey;
+          if (okPillar && okDef) {
             score++;
             fb.style.color = 'var(--brand-emerald)';
-            fb.textContent = `✓ صحيح — الآلية: ${it.defense}`;
+            fb.textContent = `✓ ممتاز — الضلع: ${labelMap[it.answer]} | الآلية: ${it.defense}`;
           } else {
-            fb.style.color = 'var(--brand-terra)';
-            const labelMap = { C: 'السرية', I: 'السلامة', A: 'التوافر' };
+            fb.style.color = 'var(--brand-crimson)';
             fb.textContent = `✗ الصحيح: ${labelMap[it.answer]} — الآلية: ${it.defense}`;
           }
         });
@@ -67,15 +81,15 @@
         const sum = container.querySelector(`#act-summary-${activityId}`);
         sum.style.display = 'block';
         sum.className = score === act.items.length ? 'feedback-note feedback-ok' : 'feedback-note feedback-err';
-        sum.textContent = `النتيجة: ${score} / ${act.items.length}`;
+        sum.textContent = `النتيجة الكاملة (الضلع + الآلية): ${score} / ${act.items.length}`;
       });
       return;
     }
 
     if (act.kind === 'diagnosis') {
       container.innerHTML = `
-        <div class="panel panel-activity">
-          <div class="panel-head">${esc(act.title)}</div>
+        <div class="panel panel-amber">
+          <div class="panel-head">${I('activity')} ${esc(act.title)}</div>
           <div class="panel-body">
             <p class="prose">${esc(act.prompt)}</p>
             ${act.items.map((it, idx) => `
@@ -85,11 +99,11 @@
                   <input id="act-${activityId}-${it.id}-type" class="lab-input" type="text" data-diag="${it.id}-type" aria-label="الحالة ${AR_NUM(idx + 1)}: البرمجية المرجّحة" value="${esc(saved[`${it.id}-type`] || '')}" placeholder="البرمجية المرجّحة..." />
                   <input id="act-${activityId}-${it.id}-act" class="lab-input" type="text" data-diag="${it.id}-act" aria-label="الحالة ${AR_NUM(idx + 1)}: أول إجراء وقائي" value="${esc(saved[`${it.id}-act`] || '')}" placeholder="أول إجراء وقائي..." />
                 </div>
-                <div class="diag-model feedback-note" style="display:none; margin-block-start:0.45rem;">
+                <div class="diag-model feedback-note" style="display:none; margin-block-start:0.4rem;">
                   <strong>الإجابة النموذجية:</strong> ${esc(it.modelType)} — <strong>أول إجراء:</strong> ${esc(it.modelAction)}
                 </div>
               </div>`).join('')}
-            <button type="button" class="btn btn-terra btn-sm" id="act-reveal-${activityId}">حفظ إجاباتي وعرض نموذج التحليل</button>
+            <button type="button" class="btn btn-amber btn-sm" id="act-reveal-${activityId}">حفظ إجاباتي وعرض نموذج التحليل</button>
           </div>
         </div>`;
 
@@ -107,17 +121,18 @@
     }
 
     /* reflection activity */
+    const safeBidi = (s) => esc(s).replace(/3-2-1/g, '<bdi dir="ltr" style="white-space:nowrap;">3&#8209;2&#8209;1</bdi>');
     container.innerHTML = `
-      <div class="panel panel-activity">
-        <div class="panel-head">${esc(act.title)}</div>
+      <div class="panel panel-amber">
+        <div class="panel-head">${I('activity')} ${safeBidi(act.title)}</div>
         <div class="panel-body">
-          <p class="prose">${esc(act.prompt)}</p>
+          <p class="prose">${safeBidi(act.prompt)}</p>
           ${act.fields.map((f) => `
-            <div style="margin-block-end:0.6rem;">
-              <label for="act-${activityId}-${f.id}" style="display:block;font-weight:700;margin-block-end:0.25rem;font-size:0.92rem;">${esc(f.label)}</label>
+            <div style="margin-block-end:0.5rem;">
+              <label for="act-${activityId}-${f.id}" style="display:block;font-weight:700;margin-block-end:0.2rem;font-size:0.88rem;">${safeBidi(f.label)}</label>
               <textarea id="act-${activityId}-${f.id}" class="lab-textarea" data-ref="${f.id}" placeholder="${esc(f.placeholder)}">${esc(saved[f.id] || '')}</textarea>
             </div>`).join('')}
-          <button type="button" class="btn btn-terra btn-sm" id="act-model-${activityId}">حفظ إجابتي وعرض نموذج الحل</button>
+          <button type="button" class="btn btn-amber btn-sm" id="act-model-${activityId}">حفظ إجابتي وعرض نموذج الحل</button>
           <div id="act-model-box-${activityId}" class="feedback-note feedback-ok" style="display:none;">
             <strong>نموذج الحل:</strong> ${esc(act.modelAnswer)}
           </div>
@@ -140,7 +155,9 @@
     if (!container || !window.BOOKLET_DATA) return;
     const quiz = window.BOOKLET_DATA.quizzes[quizId];
     if (!quiz) return;
-    const savedQuiz = (window.BookletStorage.loadState().quizzes || {})[quizId] || null;
+    const st = window.BookletStorage.loadState();
+    const savedQuiz = (st.quizzes || {})[quizId] || null;
+    const savedShort = st.shortAnswers || {};
 
     const itemsHtml = quiz.items
       .map((item) => {
@@ -163,14 +180,27 @@
       })
       .join('');
 
+    const shortHtml = (quiz.shortItems || [])
+      .map((sh) => `
+        <div class="quiz-item">
+          <label for="short-${sh.id}" class="quiz-stem" style="display:block;">${esc(sh.stem)}</label>
+          <textarea id="short-${sh.id}" class="lab-textarea" data-short="${sh.id}" placeholder="اكتب إجابتك التحليلية هنا...">${esc(savedShort[sh.id] || '')}</textarea>
+          <button type="button" class="btn btn-sm btn-soft short-reveal-btn" data-short-reveal="${sh.id}" style="margin-block-start:0.35rem;">عرض نموذج الإجابة</button>
+          <div id="short-fb-${sh.id}" class="feedback-note feedback-ok" style="display:none;">
+            <strong>نموذج الإجابة:</strong> ${esc(sh.model)}
+            <button type="button" class="inline-link-btn" data-goto="${sh.reviewPage}" style="margin-inline-start:0.4rem;">مراجعة ص ${AR_NUM(sh.reviewPage)}</button>
+          </div>
+        </div>`)
+      .join('');
+
     const caseHtml = quiz.caseStudy
-      ? `<div class="panel panel-warn" style="margin-block-start:0.8rem;">
-          <div class="panel-head">دراسة حالة تطبيقية شاملة (الهدف الإجرائي ٨)</div>
+      ? `<div class="panel panel-amber" style="margin-block-start:0.75rem;">
+          <div class="panel-head">${I('example')} دراسة حالة تطبيقية شاملة (الهدف الإجرائي ٨)</div>
           <div class="panel-body">
             <p class="prose">${esc(quiz.caseStudy.scenario)}</p>
-            <label for="case-study-input" style="display:block;font-weight:700;margin-block-end:0.3rem;">اذكر ٣ أخطاء أمنية و٣ إجراءات وقائية متكاملة:</label>
+            <label for="case-study-input" style="display:block;font-weight:700;margin-block-end:0.25rem;">اذكر ٣ أخطاء أمنية و٣ إجراءات وقائية متكاملة:</label>
             <textarea id="case-study-input" class="lab-textarea" placeholder="اكتب تحليلك هنا...">${esc((savedQuiz && savedQuiz.caseText) || '')}</textarea>
-            <button type="button" class="btn btn-terra btn-sm" id="case-reveal-btn" style="margin-block-start:0.5rem;">عرض نموذج تحليل دراسة الحالة</button>
+            <button type="button" class="btn btn-amber btn-sm" id="case-reveal-btn" style="margin-block-start:0.45rem;">عرض نموذج تحليل دراسة الحالة</button>
             <div id="case-model-box" class="feedback-note feedback-ok" style="display:none;">
               <strong>نموذج التحليل:</strong> ${esc(quiz.caseStudy.modelAnswer)}
             </div>
@@ -179,15 +209,16 @@
       : '';
 
     container.innerHTML = `
-      <div class="panel panel-quiz">
-        <div class="panel-head">${esc(quiz.title)}</div>
+      <div class="panel panel-emerald">
+        <div class="panel-head">${I('quiz')} ${esc(quiz.title)}</div>
         <div class="panel-body">
           ${itemsHtml}
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem; margin-block-start:0.6rem;">
-            <button type="button" class="btn btn-emerald" data-quiz-submit="${quizId}">تحقق من الإجابة</button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.55rem; margin-block-start:0.55rem;">
+            <button type="button" class="btn btn-emerald btn-sm" data-quiz-submit="${quizId}">تحقق من الإجابة</button>
             <button type="button" class="btn btn-sm" data-quiz-reset="${quizId}">إعادة المحاولة</button>
-            <span id="quiz-${quizId}-summary" style="font-weight:700; color:var(--brand-pine);" aria-live="polite"></span>
+            <span id="quiz-${quizId}-summary" style="font-weight:700; color:var(--brand-sapphire); font-size:0.9rem;" aria-live="polite"></span>
           </div>
+          ${shortHtml ? `<div style="margin-block-start:0.65rem;">${shortHtml}</div>` : ''}
           ${caseHtml}
         </div>
       </div>`;
@@ -196,7 +227,7 @@
       let score = 0;
       quiz.items.forEach((item) => {
         const chosen = answers[item.id];
-        const expected = item.type === 'tf' ? String(item.answer) : String(item.answer);
+        const expected = String(item.answer);
         const ok = chosen === expected;
         if (ok) score++;
         const slot = container.querySelector(`#fb-${item.id}`);
@@ -220,7 +251,7 @@
       }
     };
 
-    if (savedQuiz && savedQuiz.answers) {
+    if (savedQuiz && savedQuiz.answers && Object.keys(savedQuiz.answers).length > 0) {
       evaluateAndRender(savedQuiz.answers, false);
     }
 
@@ -247,6 +278,20 @@
       mountFeedbackKey(document.getElementById('feedback-report'));
     });
 
+    container.querySelectorAll('[data-short]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        const cur = Object.assign({}, window.BookletStorage.loadState().shortAnswers);
+        cur[ta.dataset.short] = ta.value;
+        window.BookletStorage.saveState({ shortAnswers: cur });
+      });
+    });
+    container.querySelectorAll('[data-short-reveal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const box = container.querySelector(`#short-fb-${btn.dataset.shortReveal}`);
+        if (box) box.style.display = 'block';
+      });
+    });
+
     const saveCaseDraft = () => {
       const caseInp = container.querySelector('#case-study-input');
       if (!caseInp) return;
@@ -256,9 +301,7 @@
       window.BookletStorage.saveState({ quizzes: stateQ });
     };
     const caseInput = container.querySelector('#case-study-input');
-    if (caseInput) {
-      caseInput.addEventListener('input', saveCaseDraft);
-    }
+    if (caseInput) caseInput.addEventListener('input', saveCaseDraft);
     const caseBtn = container.querySelector('#case-reveal-btn');
     if (caseBtn) {
       caseBtn.addEventListener('click', () => {
@@ -284,18 +327,24 @@
         const pctVal = hasAnswers ? Math.max(0, Number(q.pct) || 0) : 0;
         if (hasAnswers) { got += sc; total += tot; }
         const label = k === 'final' ? 'الشامل' : `وحدة ${k.slice(1)}`;
-        return `<span class="step-card" style="font-size:0.86rem;"><strong>${esc(label)}:</strong> ${hasAnswers ? `${esc(sc)}/${esc(tot)} (${esc(pctVal)}%)` : 'لم يُحَل بعد'}</span>`;
+        return `<span class="step-card" style="font-size:0.84rem;"><strong>${esc(label)}:</strong> ${hasAnswers ? `${esc(sc)}/${esc(tot)} (${esc(pctVal)}%)` : 'لم يُحَل بعد'}</span>`;
       })
       .join('');
 
+    const pd = st.preDiagnostic || {};
+    const pdCount = ['pd1', 'pd2', 'pd3'].filter((id) => pd[id] === 'yes').length;
+    const pdLine = Object.keys(pd).length
+      ? ` · التشخيص التمهيدي (ص ٣): ${AR_NUM(pdCount)}/٣ ممارسات مفعّلة`
+      : '';
     const overallPct = total > 0 ? Math.round((got / total) * 100) : 0;
     container.innerHTML = `
-      <div class="panel panel-pine">
-        <div class="panel-head">تقرير الإتقان الذاتي للمتعلم</div>
+      <div class="panel">
+        <div class="panel-head">${I('shield')} لوحة متابعة الإتقان الذاتي للمتعلم</div>
         <div class="panel-body">
-          <div class="lab-grid-2" style="margin-block-end:0.65rem;">${chips}</div>
-          <p class="prose" style="margin:0; font-weight:700;">
-            ${total > 0 ? `المجموع المحسوب حتى الآن: ${got} / ${total} (${overallPct}%) — تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة.` : 'ابدأ بحل التقويمات المرحلية في نهاية كل وحدة والتقويم الشامل في ص ١٤ ليظهر تقرير إتقانك هنا تلقائياً.'}
+          <div class="lab-grid-2" style="margin-block-end:0.55rem;">${chips}</div>
+          <progress class="meter-bar" max="100" value="${overallPct}" aria-label="نسبة الإتقان الكلية" style="margin-block-end:0.45rem;"></progress>
+          <p class="prose" style="margin:0; font-weight:700; font-size:0.88rem;">
+            ${total > 0 ? `المجموع المحسوب: ${got} / ${total} (${overallPct}%) — تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.` : `ابدأ بحل التقويمات المرحلية والتقويم الشامل في ص ١٤ ليظهر تقرير إتقانك هنا تلقائياً — تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.`}
           </p>
         </div>
       </div>`;

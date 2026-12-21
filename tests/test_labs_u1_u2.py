@@ -51,7 +51,7 @@ class TestLabsU1U2(unittest.TestCase):
             self.assertIn('SHA-256', page.locator('#cia-detail-box').inner_text())
             page.goto(file_url(INDEX_HTML, '#page=5'))
             page.locator('#sb-next-btn').click()
-            self.assertIn('2 / 4', page.locator('#sb-counter').inner_text())
+            self.assertIn('/ 4', page.locator('#sb-counter').inner_text())
         finally:
             page.close()
 

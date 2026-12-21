@@ -1,44 +1,58 @@
-/* Unit 3 & Unit 4 interactive multimedia labs */
+/* Unit 3 & Unit 4 interactive labs: Phishing w/ URL tooltip, Smartphone Vishing, Entropy, FW/EDR, 120s Walkthrough, 3-2-1, Checklist */
 (function () {
   const esc = (s) =>
     String(s ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  const I = (name, sz) => (window.BookletIcons ? window.BookletIcons.icon(name, sz) : '');
+  const sfx = (kind) => {
+    if (!window.BookletSound) return;
+    if (kind === 'ok') window.BookletSound.playCorrect();
+    else if (kind === 'err') window.BookletSound.playWrong();
+    else if (kind === 'done') window.BookletSound.playComplete();
+  };
 
+  /* Page 10: Phishing Lab with native popover="hint" URL preview tooltip */
   function mountPhishingLab(container) {
     if (!container || !window.BOOKLET_DATA) return;
     const flags = window.BOOKLET_DATA.phishingRedFlags;
     const found = new Set(window.BookletStorage ? window.BookletStorage.loadState().phishingFound || [] : []);
 
     container.innerHTML = `
-      <div class="panel panel-warn">
-        <div class="panel-head">[مختبر تفاعلي] اكتشف العلامات الحمراء الخمس داخل البريد المزيف</div>
+      <div class="panel panel-crimson">
+        <div class="panel-head">${I('mail')} مختبر كشف التصيد: اكتشف العلامات الحمراء الخمس داخل البريد المزيف</div>
         <div class="panel-body">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-block-end:0.6rem;">
-            <span style="font-size:0.92rem;">انقر على المواضع المشبوهة الخمسة داخل الرسالة التالية لتفعيل التفسير التقني:</span>
-            <strong id="phishing-score" class="mono-ltr" style="color:var(--brand-pine);">0/5</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-block-end:0.5rem;">
+            <span style="font-size:0.86rem;">انقر على المواضع المشبوهة الخمسة (ومرّر المؤشر فوق الرابط لمعاينة الوجهة الحقيقية):</span>
+            <strong id="phishing-score" class="mono-ltr" style="color:var(--brand-primary);">0/5</strong>
           </div>
           <div class="email-mock">
+            <div class="email-chrome">
+              <span>صندوق الوارد — رسالة مشبوهة للمعاينة</span>
+              <span class="mono-ltr" style="color:var(--brand-crimson);">Unverified Sender</span>
+            </div>
             <div class="email-row">
               <strong>من:</strong> «الدعم التقني للجامعة»
               <button type="button" class="hotspot-btn mono-ltr" data-flag="sender">&lt;helpdesk@minia-edu-reset.xyz&gt;</button>
             </div>
             <div class="email-row"><strong>الموضوع:</strong> عاجل: تجميد بريدك الجامعي اليوم!</div>
-            <div class="email-row" style="border-block-end:0; padding-block-start:0.55rem; line-height:1.9;">
+            <div class="email-row" style="border-block-end:0; padding-block-start:0.5rem; line-height:1.9;">
               <button type="button" class="hotspot-btn" data-flag="greeting">عزيزي الطالب</button>،
               نظراً لترقية الخوادم،
               <button type="button" class="hotspot-btn" data-flag="urgency">سيتم تجميد حسابك نهائياً خلال ٣ ساعات!</button>
               لتجنب حذف بياناتك، افتح الرابط التالي فوراً:
-              <button type="button" class="hotspot-btn mono-ltr" data-flag="url">https://edu-portal-check.net/verify</button>
+              <button type="button" class="hotspot-btn mono-ltr" data-flag="url" popovertarget="url-real-tip" popovertargetaction="show" interestfor="url-real-tip" title="معاينة الرابط: https://edu-portal-check.net/verify">https://edu-portal-check.net/verify</button>
+              <span id="url-real-tip" class="url-tooltip" popover="hint" role="tooltip">الوجهة الحقيقية: <strong class="mono-ltr">edu-portal-check.net</strong> — نطاق خارجي لا يطابق نطاق الجامعة الرسمي!</span>
               ثم
               <button type="button" class="hotspot-btn" data-flag="secret">أدخل كلمة المرور ورمز OTP</button>
               لتأكيد هويتك.
             </div>
           </div>
           <div id="phishing-feedback" class="feedback-note" aria-live="polite">انقر على أول موضع مشبوه لعرض سبب الخطورة.</div>
-          <button type="button" class="btn btn-sm" id="phishing-reset" style="margin-block-start:0.55rem;">إعادة تعيين المختبر</button>
+          <button type="button" class="btn btn-sm" id="phishing-reset" style="margin-block-start:0.48rem;">إعادة تعيين المختبر</button>
         </div>
       </div>`;
 
@@ -69,9 +83,12 @@
       const btn = e.target.closest('[data-flag]');
       if (!btn) return;
       const key = btn.dataset.flag;
+      const isNew = !found.has(key);
       found.add(key);
       if (window.BookletStorage) window.BookletStorage.saveState({ phishingFound: Array.from(found) });
       const info = flags.find((f) => f.id === key);
+      if (found.size === 5 && isNew) sfx('done');
+      else if (isNew) sfx('ok');
       syncUI(info);
     });
     container.querySelector('#phishing-reset').addEventListener('click', () => {
@@ -81,46 +98,76 @@
     });
   }
 
+  /* Page 10: Realistic Smartphone Vishing Simulator */
   function mountVishingSimulator(container) {
     if (!container || !window.BOOKLET_DATA) return;
     const script = window.BOOKLET_DATA.vishingScript;
     const decision = script[2];
     container.innerHTML = `
-      <div class="panel panel-media">
-        <div class="panel-head">[محاكاة توعوية] مكالمة تصيد صوتي (Vishing) — كيف تتصرف؟</div>
+      <div class="panel" data-print-compact="true">
+        <div class="panel-head">${I('phone')} محاكاة مكالمة تصيد صوتي (Vishing — ٤٥ ثانية) — كيف تتصرف؟</div>
         <div class="panel-body">
-          <div class="step-card" style="margin-block-end:0.65rem;">
-            <p class="prose" style="margin-block:0.15rem;"><strong>${esc(script[0].speaker)}:</strong> «${esc(script[0].text)}»</p>
-            <p class="prose" style="margin-block:0.15rem;"><strong>${esc(script[1].speaker)}:</strong> «${esc(script[1].text)}»</p>
-            <button type="button" class="btn btn-sm" id="vishing-play-btn" style="margin-block-start:0.35rem;">استماع للنص (إن توافر صوت عربي)</button>
+          <p class="print-media-summary">محاكاة تفاعلية لمكالمة تصيد صوتي يطلب فيها المتصل رمز التحقق OTP مع موجة صوتية وخيارات تصرف آمن — متاحة عبر رمز QR.</p>
+          <div class="phone-sim">
+            <div class="phone-top">
+              <div class="caller-info">
+                <span class="caller-avatar">${I('phone', 18)}</span>
+                <div style="line-height:1.2;">
+                  <strong style="font-size:0.9rem; color:var(--brand-sapphire);">متصل غير موثّق («الدعم الفني»)</strong>
+                  <div class="mono-ltr" style="font-size:0.74rem; color:var(--brand-crimson);">Spoofed Caller ID · 00:45</div>
+                </div>
+              </div>
+              <div class="waveform" id="vishing-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+            <div class="call-bubble"><strong>${esc(script[0].speaker)}:</strong> «${esc(script[0].text)}»</div>
+            <div class="call-bubble"><strong>${esc(script[1].speaker)}:</strong> «${esc(script[1].text)}»</div>
+            <div style="display:flex; gap:0.4rem; margin-block:0.45rem;">
+              <button type="button" class="btn btn-sm btn-soft" id="vishing-play-btn">${I('volume', 14)} تشغيل المحاكاة الصوتية</button>
+              <button type="button" class="btn btn-sm" id="vishing-stop-btn" style="display:none;">${I('stop', 13)} إيقاف</button>
+            </div>
+            <p class="prose" style="font-weight:700; margin-block:0.4rem 0.35rem; font-size:0.9rem;">${esc(decision.text)}</p>
+            <div style="display:flex; flex-direction:column; gap:0.38rem;">
+              ${decision.choices.map((c) => `
+                <button type="button" class="btn btn-sm" data-vchoice="${c.id}" style="justify-content:flex-start; text-align:start; padding:0.48rem 0.7rem;">
+                  ${esc(c.text)}
+                </button>`).join('')}
+            </div>
+            <div id="vishing-feedback" class="feedback-note" aria-live="polite" style="display:none;"></div>
           </div>
-          <p class="prose" style="font-weight:700; margin-block-end:0.4rem;">${esc(decision.text)}</p>
-          <div style="display:flex; flex-direction:column; gap:0.4rem;">
-            ${decision.choices.map((c) => `
-              <button type="button" class="btn" data-vchoice="${c.id}" style="justify-content:flex-start; text-align:start;">
-                ${esc(c.text)}
-              </button>`).join('')}
-          </div>
-          <div id="vishing-feedback" class="feedback-note" aria-live="polite" style="display:none;"></div>
         </div>
       </div>`;
 
     const fb = container.querySelector('#vishing-feedback');
+    const wave = container.querySelector('#vishing-wave');
+    const stopBtn = container.querySelector('#vishing-stop-btn');
+    const stopAudio = () => {
+      wave.classList.remove('playing');
+      stopBtn.style.display = 'none';
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
     container.querySelector('#vishing-play-btn').addEventListener('click', () => {
+      wave.classList.add('playing');
+      stopBtn.style.display = 'inline-flex';
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(script[0].text + ' ' + script[1].text);
         u.lang = 'ar-EG';
+        u.onend = stopAudio;
         window.speechSynthesis.speak(u);
+      } else {
+        setTimeout(stopAudio, 4000);
       }
     });
+    stopBtn.addEventListener('click', stopAudio);
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vchoice]');
       if (!btn) return;
+      stopAudio();
       const choice = decision.choices.find((c) => c.id === btn.dataset.vchoice);
       fb.style.display = 'block';
       fb.className = choice.correct ? 'feedback-note feedback-ok' : 'feedback-note feedback-err';
       fb.textContent = (choice.correct ? '✓ ' : '✗ ') + choice.feedback;
+      sfx(choice.correct ? 'ok' : 'err');
     });
   }
 
@@ -146,7 +193,8 @@
     if (/[a-z]/.test(pw)) pool += 26;
     if (/[A-Z]/.test(pw)) pool += 26;
     if (/[0-9]/.test(pw)) pool += 10;
-    if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
+    if (/[!-/:-@[-`{-~]/.test(pw)) pool += 32;
+    if (/[^\x00-\x7F]/.test(pw)) pool += 38;
 
     const lower = pw.toLowerCase();
     let effectiveBits = pw.length * Math.log2(Math.max(pool, 1));
@@ -155,13 +203,15 @@
     if (/^(123456|12345678|password|qwerty|111111|admin)/.test(lower) || /^(0123456789)+$/.test(pw)) {
       effectiveBits = Math.min(effectiveBits, 18);
       tips.push('تجنب الكلمات الشائعة والتسلسلات الرقمية المتوقعة.');
+    } else if (/^[a-z]{2,10}(19|20)\d{2}$/.test(lower)) {
+      effectiveBits = Math.min(effectiveBits, 26);
+      tips.push('الاسم المتبوع بسنة ميلاد سهل التخمين جداً في هجمات القاموس.');
     }
     if (pw.length < 12) tips.push('ارفع الطول إلى ١٤ خانة فأكثر لمقاومة هجمات التخمين.');
     if (!/[^A-Za-z0-9]/.test(pw)) tips.push('أضف رموزاً خاصة لتوسيع مساحة البحث (Character Pool).');
     if (!/[A-Z]/.test(pw) || !/[a-z]/.test(pw)) tips.push('امزج بين الأحرف الكبيرة والصغيرة.');
 
     const bits = Math.round(effectiveBits * 10) / 10;
-    // Offline fast GPU hash estimate: 10^10 guesses/second
     const avgGuesses = Math.pow(2, Math.max(0, bits - 1));
     const seconds = avgGuesses / 1e10;
 
@@ -174,15 +224,16 @@
     return { bits, poolSize: pool, label, crackTimeAr: formatCrackTimeAr(seconds), tips };
   }
 
+  /* Page 11: Password Entropy Calculator */
   function mountPasswordLab(container) {
     if (!container) return;
     container.innerHTML = `
-      <div class="panel panel-media">
-        <div class="panel-head">[مختبر تفاعلي حي] حاسبة إنتروبيا كلمة المرور وزمن التخمين (Offline GPU)</div>
+      <div class="panel panel-teal">
+        <div class="panel-head">${I('key')} حاسبة إنتروبيا كلمة المرور وزمن التخمين (Offline GPU)</div>
         <div class="panel-body">
-          <label for="pw-input" style="display:block;font-weight:700;margin-block-end:0.35rem;">جرّب عبارة مرور افتراضية (تُحسب محلياً ولا تُرسل لأي خادم):</label>
+          <label for="pw-input" style="display:block;font-weight:700;margin-block-end:0.3rem;font-size:0.88rem;">جرّب عبارة مرور افتراضية (تُحسب محلياً ولا تُرسل لأي خادم):</label>
           <input id="pw-input" class="lab-input mono-ltr" type="text" value="12345678" autocomplete="off" />
-          <progress id="pw-meter" class="meter-bar" max="100" value="15" style="margin-block:0.55rem;">15</progress>
+          <progress id="pw-meter" class="meter-bar" max="100" value="15" style="margin-block:0.5rem;"></progress>
           <div id="pw-result" class="feedback-note" aria-live="polite"></div>
         </div>
       </div>`;
@@ -197,12 +248,13 @@
       const isStrong = r.bits >= 60;
       out.className = isStrong ? 'feedback-note feedback-ok' : 'feedback-note feedback-err';
       const tipsHtml = r.tips.length ? `<br><small>تحسين مقترح: ${esc(r.tips[0])}</small>` : '';
-      out.innerHTML = `${isStrong ? '✓' : '✗'} التقييم: <strong>${esc(r.label)}</strong> · الإنتروبيا: <bdi dir="ltr">${r.bits} bits</bdi> · حجم المجموعة: <bdi dir="ltr">${r.poolSize}</bdi> · زمن التخمين التقديري (GPU): <strong>${esc(r.crackTimeAr)}</strong>${tipsHtml}`;
+      out.innerHTML = `${isStrong ? '✓' : '✗'} التقييم: <strong>${esc(r.label)}</strong> · الإنتروبيا: <bdi dir="ltr">${r.bits} bits</bdi> · حجم المجموعة: <bdi dir="ltr">${r.poolSize}</bdi> · زمن التخمين التقديري (<bdi dir="ltr">GPU</bdi>): <strong>${esc(r.crackTimeAr)}</strong>${tipsHtml}`;
     };
     input.addEventListener('input', update);
     update();
   }
 
+  /* Page 11: Firewall vs EDR Diagnostic Toggle */
   function mountFirewallEdrToggle(container) {
     if (!container) return;
     const cases = {
@@ -211,8 +263,8 @@
       exfil: { label: 'برنامج مجهول يحاول إرسال بيانات لخادم غريب', owner: 'التكامل معاً (Firewall + EDR)', reason: 'يكشف EDR العملية الخبيثة داخلياً بينما يقطع جدار الحماية الاتصال الشبكي الصادر.' },
     };
     container.innerHTML = `
-      <div class="panel panel-pine">
-        <div class="panel-head">[محاكي تشخيصي] أي خط دفاع يوقف التهديد؟</div>
+      <div class="panel">
+        <div class="panel-head">${I('shield')} محاكي تشخيصي: أي خط دفاع يوقف التهديد؟</div>
         <div class="panel-body">
           <div class="tab-strip">
             <button type="button" class="tab-chip" data-threat="portscan" aria-pressed="true">فحص منافذ خارجي</button>
@@ -226,10 +278,8 @@
     const res = container.querySelector('#fw-edr-result');
     const render = (key) => {
       const c = cases[key];
-      container.querySelectorAll('[data-threat]').forEach((b) => {
-        b.setAttribute('aria-pressed', b.dataset.threat === key ? 'true' : 'false');
-      });
-      res.innerHTML = `<strong>الحالة:</strong> ${esc(c.label)}<br><strong>خط الدفاع المسؤول:</strong> <span style="color:var(--brand-pine); font-weight:700;">${esc(c.owner)}</span><br>${esc(c.reason)}`;
+      container.querySelectorAll('[data-threat]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.threat === key ? 'true' : 'false'));
+      res.innerHTML = `<strong>الحالة:</strong> ${esc(c.label)}<br><strong>خط الدفاع المسؤول:</strong> <span style="color:var(--brand-primary); font-weight:700;">${esc(c.owner)}</span><br>${esc(c.reason)}`;
     };
     render('portscan');
     container.addEventListener('click', (e) => {
@@ -238,16 +288,121 @@
     });
   }
 
+  /* Page 12: Restored 120s Practical Walkthrough (Live TOTP + HTTPS Inspector + Firewall Ports) */
+  function mountUnit4Walkthrough(container) {
+    if (!container || !window.BOOKLET_DATA) return;
+    const W = window.BOOKLET_DATA.unit4Walkthrough;
+    let totpTimer = null;
+    let secLeft = 30;
+    let code = '482 917';
+    let fwBlocked = { '3389': true, '445': true, '443': false };
+
+    const randCode = () => {
+      const a = String(Math.floor(100 + Math.random() * 900));
+      const b = String(Math.floor(100 + Math.random() * 900));
+      return `${a} ${b}`;
+    };
+
+    container.innerHTML = `
+      <div class="panel" data-print-compact="true">
+        <div class="panel-head">${I('video')} ${esc(W.title)}</div>
+        <div class="panel-body">
+          <p class="print-media-summary">جولة تطبيقية عملية من ٣ محاور (١٢٠ ثانية): مولّد رمز TOTP متغير كل ٣٠ ثانية، ومفتش شهادة HTTPS/TLS، ومبدّل قواعد جدار الحماية للمنافذ 3389/445/443 — متاحة عبر رمز QR.</p>
+          <div class="tab-strip" role="tablist" aria-label="خطوات الجولة التطبيقية">
+            <button type="button" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true">${esc(W.totp.label)}</button>
+            <button type="button" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false">${esc(W.tls.label)}</button>
+            <button type="button" class="tab-chip" role="tab" data-wtab="fw" aria-selected="false">${esc(W.fw.label)}</button>
+          </div>
+          <div id="u4w-body" class="step-card"></div>
+        </div>
+      </div>`;
+
+    const body = container.querySelector('#u4w-body');
+    const renderTab = (tab) => {
+      if (totpTimer) { clearInterval(totpTimer); totpTimer = null; }
+      container.querySelectorAll('[data-wtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.wtab === tab ? 'true' : 'false'));
+      if (tab === 'totp') {
+        body.innerHTML = `
+          <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.totp.note)}</p>
+          <div class="totp-display">
+            <div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">رمز التحقق المؤقت (محاكاة تعليمية)</div>
+              <div class="totp-code" id="totp-val">${code}</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:0.82rem; font-weight:700; color:var(--brand-sapphire);">يتجدد خلال <span id="totp-sec">${secLeft}</span> ث</div>
+              <button type="button" class="btn btn-sm btn-teal" id="totp-refresh" style="margin-block-start:0.25rem;">توليد رمز جديد</button>
+            </div>
+          </div>`;
+        const tick = () => {
+          secLeft--;
+          if (secLeft <= 0) { secLeft = 30; code = randCode(); }
+          const v = body.querySelector('#totp-val');
+          const s = body.querySelector('#totp-sec');
+          if (v) v.textContent = code;
+          if (s) s.textContent = String(secLeft);
+        };
+        totpTimer = setInterval(tick, 1000);
+        body.querySelector('#totp-refresh').addEventListener('click', () => {
+          secLeft = 30; code = randCode();
+          body.querySelector('#totp-val').textContent = code;
+          body.querySelector('#totp-sec').textContent = '30';
+        });
+      } else if (tab === 'tls') {
+        body.innerHTML = `
+          <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.tls.note)}</p>
+          <div class="lab-grid-2">
+            <div class="feedback-note feedback-ok" style="margin:0;">
+              <strong class="mono-ltr">https://portal.minia.edu.eg</strong><br>
+              <small>✓ قناة مشفّرة (TLS 1.3) — شهادة موثّقة تمنع التنصت وتعديل البيانات.</small>
+            </div>
+            <div class="feedback-note feedback-err" style="margin:0;">
+              <strong class="mono-ltr">http://free-wifi-login.local</strong><br>
+              <small>✗ غير مشفّر — تظهر كلمات المرور كنص واضح لمن يتنصت على الشبكة.</small>
+            </div>
+          </div>`;
+      } else {
+        const ports = [
+          { num: '3389', name: 'RDP (سطح المكتب البعيد)', advice: 'يفضّل إغلاقه أمام الإنترنت العام.' },
+          { num: '445', name: 'SMB (مشاركة الملفات)', advice: 'يُحجب خارجياً لمنع انتشار برمجيات الفدية.' },
+          { num: '443', name: 'HTTPS (ويب مشفّر)', advice: 'يبقى مفتوحاً للاتصال الآمن بالخدمات.' },
+        ];
+        body.innerHTML = `
+          <p class="prose" style="font-size:0.86rem; margin-block-end:0.45rem;">${esc(W.fw.note)}</p>
+          ${ports.map((p) => `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.4rem 0; border-block-end:1px solid var(--border);">
+              <div><strong class="mono-ltr">Port ${p.num}</strong> — ${esc(p.name)} <small style="color:var(--text-muted);">(${esc(p.advice)})</small></div>
+              <button type="button" class="btn btn-sm ${fwBlocked[p.num] ? 'btn-emerald' : 'btn-crimson'}" data-port="${p.num}">
+                ${fwBlocked[p.num] ? '✓ محجوب (Blocked)' : 'مفتوح (Allowed)'}
+              </button>
+            </div>`).join('')}`;
+        body.querySelectorAll('[data-port]').forEach((b) => {
+          b.addEventListener('click', () => {
+            fwBlocked[b.dataset.port] = !fwBlocked[b.dataset.port];
+            renderTab('fw');
+          });
+        });
+      }
+    };
+
+    container.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-wtab]');
+      if (t) renderTab(t.dataset.wtab);
+    });
+    renderTab('totp');
+  }
+
+  /* Page 12: 3-2-1 Backup Validator (syncs SVG Shape 3 live!) */
   function mountBackup321Validator(container) {
     if (!container) return;
     const saved = window.BookletStorage ? window.BookletStorage.loadState().backupPlan || {} : {};
     container.innerHTML = `
-      <div class="panel panel-media">
-        <div class="panel-head">[مدقق تفاعلي] اختبر خطة النسخ الاحتياطي وفق قاعدة (3-2-1)</div>
+      <div class="panel panel-teal">
+        <div class="panel-head">${I('cloud')} مدقق خطة النسخ الاحتياطي وفق قاعدة (<bdi dir="ltr">3-2-1</bdi>)</div>
         <div class="panel-body">
           <div class="lab-grid-2">
             <div>
-              <label for="bk-copies" style="display:block;font-weight:700;margin-block-end:0.3rem;">عدد النسخ الإجمالية:</label>
+              <label for="bk-copies" style="display:block;font-weight:700;margin-block-end:0.25rem;font-size:0.86rem;">عدد النسخ الإجمالية:</label>
               <select id="bk-copies" class="lab-select">
                 <option value="1">نسخة واحدة (الجهاز فقط)</option>
                 <option value="2">نسختان</option>
@@ -255,14 +410,14 @@
               </select>
             </div>
             <div>
-              <label for="bk-media" style="display:block;font-weight:700;margin-block-end:0.3rem;">عدد أنواع الوسائط المختلفة:</label>
+              <label for="bk-media" style="display:block;font-weight:700;margin-block-end:0.25rem;font-size:0.86rem;">عدد أنواع الوسائط المختلفة:</label>
               <select id="bk-media" class="lab-select">
                 <option value="1">وسيط واحد</option>
                 <option value="2">وسيطان مختلفان (مثل SSD + قرص خارجي)</option>
               </select>
             </div>
           </div>
-          <label style="display:flex; align-items:center; gap:0.45rem; margin-block:0.65rem; cursor:pointer; font-weight:700;">
+          <label style="display:flex; align-items:center; gap:0.45rem; margin-block:0.55rem; cursor:pointer; font-weight:700; font-size:0.88rem;">
             <input type="checkbox" id="bk-offsite" />
             <span>توجد نسخة واحدة مشفّرة خارج الموقع (تخزين سحابي موثوق أو مفصول جغرافياً)</span>
           </label>
@@ -285,6 +440,14 @@
       const offsite = offChk.checked;
       if (window.BookletStorage) window.BookletStorage.saveState({ backupPlan: { copies, media, offsite } });
 
+      if (window.BookletSvg) {
+        window.BookletSvg.mountBackup321Svg(document.getElementById('svg-backup-wrap'), {
+          ok3: copies >= 3,
+          ok2: media >= 2,
+          ok1: offsite,
+        });
+      }
+
       const missing = [];
       if (copies < 3) missing.push('تحتاج ٣ نسخ على الأقل (الأصلية + نسختان احتياطيتان).');
       if (media < 2) missing.push('احفظ النسخ على وسيطين تخزين مختلفين على الأقل.');
@@ -292,7 +455,7 @@
 
       if (missing.length === 0) {
         out.className = 'feedback-note feedback-ok';
-        out.textContent = '✓ خطتك مكتملة ومتوافقة تماماً مع قاعدة النسخ الاحتياطي الذهبية (3-2-1). تذكّر اختبار الاسترجاع شهرياً!';
+        out.innerHTML = '✓ خطتك مكتملة ومتوافقة تماماً مع قاعدة النسخ الاحتياطي الذهبية (<bdi dir="ltr">3-2-1</bdi>). تذكّر اختبار الاسترجاع شهرياً!';
       } else {
         out.className = 'feedback-note feedback-err';
         out.innerHTML = '✗ خطتك غير مكتملة بعد:<br>• ' + missing.map(esc).join('<br>• ');
@@ -302,12 +465,49 @@
     evaluate();
   }
 
+  /* Page 13: Interactive Readiness Checklist before Final Exam */
+  function mountReadinessChecklist(container) {
+    if (!container || !window.BOOKLET_DATA) return;
+    const list = window.BOOKLET_DATA.readinessChecklist;
+    const checked = new Set(window.BookletStorage ? window.BookletStorage.loadState().readinessChecks || [] : []);
+    container.innerHTML = `
+      <div class="panel panel-emerald">
+        <div class="panel-head">${I('checkSquare')} قائمة تحقق تفاعلية قبل التقويم البنائي الشامل (ص ١٤)</div>
+        <div class="panel-body">
+          ${list.map((it) => `
+            <label class="checklist-row">
+              <input type="checkbox" data-rc="${it.id}" ${checked.has(it.id) ? 'checked' : ''} />
+              <span>${esc(it.text)}</span>
+            </label>`).join('')}
+          <div id="rc-status" class="feedback-note" style="font-size:0.84rem;" aria-live="polite"></div>
+        </div>
+      </div>`;
+    const stEl = container.querySelector('#rc-status');
+    const sync = () => {
+      stEl.className = checked.size === list.length ? 'feedback-note feedback-ok' : 'feedback-note';
+      stEl.textContent = checked.size === list.length
+        ? '✓ أنت مستعد تماماً للانتقال إلى التقويم الشامل ودراسة الحالة في ص ١٤!'
+        : `تحققت من ${checked.size} من ${list.length} مهارات.`;
+    };
+    sync();
+    container.addEventListener('change', (e) => {
+      const inp = e.target.closest('[data-rc]');
+      if (!inp) return;
+      if (inp.checked) checked.add(inp.dataset.rc);
+      else checked.delete(inp.dataset.rc);
+      if (window.BookletStorage) window.BookletStorage.saveState({ readinessChecks: Array.from(checked) });
+      sync();
+    });
+  }
+
   window.BookletLabsU3U4 = {
     mountPhishingLab,
     mountVishingSimulator,
     calculateEntropy,
     mountPasswordLab,
     mountFirewallEdrToggle,
+    mountUnit4Walkthrough,
     mountBackup321Validator,
+    mountReadinessChecklist,
   };
 })();

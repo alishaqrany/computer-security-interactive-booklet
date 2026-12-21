@@ -1,74 +1,112 @@
+/* Luminous Academic Cobalt & Cyber Teal Token System (Light + Dark via light-dark()) */
 :root {
   color-scheme: light dark;
 
-  --raw-bg-page-light: #faf8f5;
-  --raw-bg-page-dark: #111816;
+  --raw-bg-page-light: #f1f5fa;
+  --raw-bg-page-dark: #0b1220;
   --raw-surface-light: #ffffff;
-  --raw-surface-dark: #192420;
-  --raw-tint-light: #f2f6f4;
-  --raw-tint-dark: #20302a;
-  --raw-media-light: #eef4fa;
-  --raw-media-dark: #1a2636;
-  --raw-activity-light: #fbf8ee;
-  --raw-activity-dark: #2b2618;
-  --raw-warn-light: #fdf4f2;
-  --raw-warn-dark: #311e1a;
-  --raw-border-light: #cbd6ce;
-  --raw-border-dark: #344740;
-  --raw-text-light: #1f1f1f;
-  --raw-text-dark: #eef2f0;
-  --raw-muted-light: #4a5753;
-  --raw-muted-dark: #b2c1bc;
+  --raw-surface-dark: #111c2e;
+  --raw-subtle-light: #f8fafc;
+  --raw-subtle-dark: #18263c;
 
-  --raw-pine-light: #133a2e;
-  --raw-pine-dark: #74c6a8;
-  --raw-pine-fg-light: #ffffff;
-  --raw-pine-fg-dark: #0e261f;
+  --raw-tint-blue-light: #eff6ff;
+  --raw-tint-blue-dark: #15253e;
+  --raw-tint-teal-light: #f0fdfa;
+  --raw-tint-teal-dark: #102b2b;
+  --raw-tint-amber-light: #fffbeb;
+  --raw-tint-amber-dark: #292112;
+  --raw-tint-emerald-light: #ecfdf5;
+  --raw-tint-emerald-dark: #0e2921;
+  --raw-tint-crimson-light: #fef2f2;
+  --raw-tint-crimson-dark: #2d141c;
 
-  --raw-navy-light: #1b365d;
-  --raw-navy-dark: #94b8ed;
-  --raw-navy-fg-light: #ffffff;
-  --raw-navy-fg-dark: #102038;
+  --raw-border-light: #dce4ee;
+  --raw-border-dark: #263954;
+  --raw-border-strong-light: #b8c7da;
+  --raw-border-strong-dark: #3b5275;
 
-  --raw-emerald-light: #0f5e48;
-  --raw-emerald-dark: #63c9a7;
+  --raw-text-light: #1e293b;
+  --raw-text-dark: #f1f5f9;
+  --raw-muted-light: #475569;
+  --raw-muted-dark: #94a3b8;
+
+  --raw-primary-light: #1d4ed8;
+  --raw-primary-dark: #60a5fa;
+  --raw-primary-fg-light: #ffffff;
+  --raw-primary-fg-dark: #0b192c;
+
+  --raw-sapphire-light: #1e3a8a;
+  --raw-sapphire-dark: #93c5fd;
+  --raw-sapphire-fg-light: #ffffff;
+  --raw-sapphire-fg-dark: #0b192c;
+
+  --raw-teal-light: #0f766e;
+  --raw-teal-dark: #2dd4bf;
+  --raw-teal-fg-light: #ffffff;
+  --raw-teal-fg-dark: #082422;
+
+  --raw-emerald-light: #047857;
+  --raw-emerald-dark: #34d399;
   --raw-emerald-fg-light: #ffffff;
-  --raw-emerald-fg-dark: #0d271f;
+  --raw-emerald-fg-dark: #07261c;
 
-  --raw-terra-light: #b44328;
-  --raw-terra-dark: #ef9179;
-  --raw-terra-fg-light: #ffffff;
-  --raw-terra-fg-dark: #2d120c;
+  --raw-amber-light: #b45309;
+  --raw-amber-dark: #fbbf24;
+  --raw-amber-fg-light: #ffffff;
+  --raw-amber-fg-dark: #2a1a04;
+
+  --raw-crimson-light: #be123c;
+  --raw-crimson-dark: #fb7185;
+  --raw-crimson-fg-light: #ffffff;
+  --raw-crimson-fg-dark: #2c0b13;
+
+  --raw-scroll-thumb-light: #7c93b0;
+  --raw-scroll-thumb-dark: #476080;
+  --raw-scroll-track-light: #edf2f7;
+  --raw-scroll-track-dark: #0f172a;
 
   /* Baseline fallback defaults (light) */
   --bg-page: var(--raw-bg-page-light);
   --bg-surface: var(--raw-surface-light);
-  --bg-tint: var(--raw-tint-light);
-  --bg-media: var(--raw-media-light);
-  --bg-activity: var(--raw-activity-light);
-  --bg-warn: var(--raw-warn-light);
+  --bg-subtle: var(--raw-subtle-light);
+  --bg-tint-blue: var(--raw-tint-blue-light);
+  --bg-tint-teal: var(--raw-tint-teal-light);
+  --bg-tint-amber: var(--raw-tint-amber-light);
+  --bg-tint-emerald: var(--raw-tint-emerald-light);
+  --bg-tint-crimson: var(--raw-tint-crimson-light);
   --border: var(--raw-border-light);
+  --border-strong: var(--raw-border-strong-light);
   --text-main: var(--raw-text-light);
   --text-muted: var(--raw-muted-light);
-  --brand-pine: var(--raw-pine-light);
-  --brand-pine-fg: var(--raw-pine-fg-light);
-  --brand-navy: var(--raw-navy-light);
-  --brand-navy-fg: var(--raw-navy-fg-light);
+
+  --brand-primary: var(--raw-primary-light);
+  --brand-primary-fg: var(--raw-primary-fg-light);
+  --brand-sapphire: var(--raw-sapphire-light);
+  --brand-sapphire-fg: var(--raw-sapphire-fg-light);
+  --brand-teal: var(--raw-teal-light);
+  --brand-teal-fg: var(--raw-teal-fg-light);
   --brand-emerald: var(--raw-emerald-light);
   --brand-emerald-fg: var(--raw-emerald-fg-light);
-  --brand-terra: var(--raw-terra-light);
-  --brand-terra-fg: var(--raw-terra-fg-light);
+  --brand-amber: var(--raw-amber-light);
+  --brand-amber-fg: var(--raw-amber-fg-light);
+  --brand-crimson: var(--raw-crimson-light);
+  --brand-crimson-fg: var(--raw-crimson-fg-light);
 
-  --font-ar: 'Dubai', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+  --scrollbar-thumb: var(--raw-scroll-thumb-light);
+  --scrollbar-track: var(--raw-scroll-track-light);
+
+  /* Typography & layout metrics */
+  --font-ar: 'Dubai', 'Segoe UI', 'Tahoma', system-ui, sans-serif;
   --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --sidebar-w: 276px;
-  --header-h: 58px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --sidebar-w: 268px;
+  --header-h: 52px;
+  --sheet-shadow: 0 2px 16px rgb(15 23 42 / 0.06);
 
-  accent-color: var(--brand-pine);
-  scrollbar-color: var(--text-muted) var(--bg-tint);
+  accent-color: var(--brand-primary);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -83,21 +121,31 @@
   :root {
     --bg-page: var(--raw-bg-page-dark);
     --bg-surface: var(--raw-surface-dark);
-    --bg-tint: var(--raw-tint-dark);
-    --bg-media: var(--raw-media-dark);
-    --bg-activity: var(--raw-activity-dark);
-    --bg-warn: var(--raw-warn-dark);
+    --bg-subtle: var(--raw-subtle-dark);
+    --bg-tint-blue: var(--raw-tint-blue-dark);
+    --bg-tint-teal: var(--raw-tint-teal-dark);
+    --bg-tint-amber: var(--raw-tint-amber-dark);
+    --bg-tint-emerald: var(--raw-tint-emerald-dark);
+    --bg-tint-crimson: var(--raw-tint-crimson-dark);
     --border: var(--raw-border-dark);
+    --border-strong: var(--raw-border-strong-dark);
     --text-main: var(--raw-text-dark);
     --text-muted: var(--raw-muted-dark);
-    --brand-pine: var(--raw-pine-dark);
-    --brand-pine-fg: var(--raw-pine-fg-dark);
-    --brand-navy: var(--raw-navy-dark);
-    --brand-navy-fg: var(--raw-navy-fg-dark);
+    --brand-primary: var(--raw-primary-dark);
+    --brand-primary-fg: var(--raw-primary-fg-dark);
+    --brand-sapphire: var(--raw-sapphire-dark);
+    --brand-sapphire-fg: var(--raw-sapphire-fg-dark);
+    --brand-teal: var(--raw-teal-dark);
+    --brand-teal-fg: var(--raw-teal-fg-dark);
     --brand-emerald: var(--raw-emerald-dark);
     --brand-emerald-fg: var(--raw-emerald-fg-dark);
-    --brand-terra: var(--raw-terra-dark);
-    --brand-terra-fg: var(--raw-terra-fg-dark);
+    --brand-amber: var(--raw-amber-dark);
+    --brand-amber-fg: var(--raw-amber-fg-dark);
+    --brand-crimson: var(--raw-crimson-dark);
+    --brand-crimson-fg: var(--raw-crimson-fg-dark);
+    --scrollbar-thumb: var(--raw-scroll-thumb-dark);
+    --scrollbar-track: var(--raw-scroll-track-dark);
+    --sheet-shadow: 0 4px 24px rgb(0 0 0 / 0.35);
   }
 }
 
@@ -105,20 +153,29 @@
   :root {
     --bg-page: light-dark(var(--raw-bg-page-light), var(--raw-bg-page-dark));
     --bg-surface: light-dark(var(--raw-surface-light), var(--raw-surface-dark));
-    --bg-tint: light-dark(var(--raw-tint-light), var(--raw-tint-dark));
-    --bg-media: light-dark(var(--raw-media-light), var(--raw-media-dark));
-    --bg-activity: light-dark(var(--raw-activity-light), var(--raw-activity-dark));
-    --bg-warn: light-dark(var(--raw-warn-light), var(--raw-warn-dark));
+    --bg-subtle: light-dark(var(--raw-subtle-light), var(--raw-subtle-dark));
+    --bg-tint-blue: light-dark(var(--raw-tint-blue-light), var(--raw-tint-blue-dark));
+    --bg-tint-teal: light-dark(var(--raw-tint-teal-light), var(--raw-tint-teal-dark));
+    --bg-tint-amber: light-dark(var(--raw-tint-amber-light), var(--raw-tint-amber-dark));
+    --bg-tint-emerald: light-dark(var(--raw-tint-emerald-light), var(--raw-tint-emerald-dark));
+    --bg-tint-crimson: light-dark(var(--raw-tint-crimson-light), var(--raw-tint-crimson-dark));
     --border: light-dark(var(--raw-border-light), var(--raw-border-dark));
+    --border-strong: light-dark(var(--raw-border-strong-light), var(--raw-border-strong-dark));
     --text-main: light-dark(var(--raw-text-light), var(--raw-text-dark));
     --text-muted: light-dark(var(--raw-muted-light), var(--raw-muted-dark));
-    --brand-pine: light-dark(var(--raw-pine-light), var(--raw-pine-dark));
-    --brand-pine-fg: light-dark(var(--raw-pine-fg-light), var(--raw-pine-fg-dark));
-    --brand-navy: light-dark(var(--raw-navy-light), var(--raw-navy-dark));
-    --brand-navy-fg: light-dark(var(--raw-navy-fg-light), var(--raw-navy-fg-dark));
+    --brand-primary: light-dark(var(--raw-primary-light), var(--raw-primary-dark));
+    --brand-primary-fg: light-dark(var(--raw-primary-fg-light), var(--raw-primary-fg-dark));
+    --brand-sapphire: light-dark(var(--raw-sapphire-light), var(--raw-sapphire-dark));
+    --brand-sapphire-fg: light-dark(var(--raw-sapphire-fg-light), var(--raw-sapphire-fg-dark));
+    --brand-teal: light-dark(var(--raw-teal-light), var(--raw-teal-dark));
+    --brand-teal-fg: light-dark(var(--raw-teal-fg-light), var(--raw-teal-fg-dark));
     --brand-emerald: light-dark(var(--raw-emerald-light), var(--raw-emerald-dark));
     --brand-emerald-fg: light-dark(var(--raw-emerald-fg-light), var(--raw-emerald-fg-dark));
-    --brand-terra: light-dark(var(--raw-terra-light), var(--raw-terra-dark));
-    --brand-terra-fg: light-dark(var(--raw-terra-fg-light), var(--raw-terra-fg-dark));
+    --brand-amber: light-dark(var(--raw-amber-light), var(--raw-amber-dark));
+    --brand-amber-fg: light-dark(var(--raw-amber-fg-light), var(--raw-amber-fg-dark));
+    --brand-crimson: light-dark(var(--raw-crimson-light), var(--raw-crimson-dark));
+    --brand-crimson-fg: light-dark(var(--raw-crimson-fg-light), var(--raw-crimson-fg-dark));
+    --scrollbar-thumb: light-dark(var(--raw-scroll-thumb-light), var(--raw-scroll-thumb-dark));
+    --scrollbar-track: light-dark(var(--raw-scroll-track-light), var(--raw-scroll-track-dark));
   }
 }

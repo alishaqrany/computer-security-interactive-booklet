@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""v2 visual & structural checks: Cobalt/Teal palette, zero Word spec table on cover, zero [...] bracket chrome, restored labs/Q4s."""
+import os
+import pathlib
+import unittest
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INDEX_HTML = os.path.join(ROOT, 'src', 'index.html')
+TOKENS_CSS = os.path.join(ROOT, 'src', 'styles', 'tokens.css')
+BUNDLE_HTML = os.path.join(ROOT, 'dist', 'الكتيب-التفاعلي-أمن-الحاسب.html')
+
+
+def file_url(path, fragment=''):
+    return pathlib.Path(path).resolve().as_uri() + fragment
+
+
+class TestV2Redesign(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._pw = sync_playwright().start()
+        cls.browser = cls._pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls._pw.stop()
+
+    def test_no_murky_black_or_word_spec_cover(self):
+        with open(TOKENS_CSS, 'r', encoding='utf-8') as f:
+            css = f.read().lower()
+        self.assertNotIn('#133a2e', css, 'Legacy murky dark-green token must be removed')
+        self.assertIn('#1d4ed8', css, 'Cobalt primary token missing')
+        self.assertIn('#0f766e', css, 'Cyber teal token missing')
+
+        page = self.browser.new_page(viewport={'width': 1440, 'height': 900})
+        try:
+            page.goto(file_url(INDEX_HTML, '#page=1'))
+            p1_text = page.locator('[data-book-page="1"]').inner_text()
+            self.assertNotIn('مواصفة الكتيب التفاعلي', p1_text, 'Word planning spec table must not appear on cover')
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-art-frame img').count(), 1)
+            self.assertEqual(page.locator('[data-book-page="1"] .unit-card').count(), 4)
+
+            # Page 2 must NOT contain literal [...] bracket placeholders
+            page.goto(file_url(INDEX_HTML, '#page=2'))
+            p2_text = page.locator('[data-book-page="2"]').inner_text()
+            for bad in ('[شكل توضيحي مدمج]', '[مختبر تفاعلي حي]', '[نشاط تطبيقي]', '[تقويم بنائي]'):
+                self.assertNotIn(bad, p2_text, f'Literal bracket label left on Page 2: {bad}')
+
+            # Single unified book footer (no .page-footer-note visible on screen)
+            self.assertEqual(page.locator('.print-running-footer:visible').count(), 0)
+        finally:
+            page.close()
+
+    def test_restored_spec_items_present_and_interactive(self):
+        page = self.browser.new_page(viewport={'width': 1440, 'height': 900})
+        try:
+            # P3 pre-diagnostic
+            page.goto(file_url(INDEX_HTML, '#page=3'))
+            self.assertEqual(page.locator('#lab-pre-diagnostic [data-pd="pd1"]').count(), 2)
+            # P4 interactive SVG domains + CIA triad
+            page.goto(file_url(INDEX_HTML, '#page=4'))
+            self.assertEqual(page.locator('#svg-domains-wrap svg').count(), 1)
+            self.assertEqual(page.locator('#svg-cia-wrap [data-cia-node]').count(), 3)
+            # P5 5-scenario drag/tap match + 90s visual theater
+            page.goto(file_url(INDEX_HTML, '#page=5'))
+            self.assertEqual(page.locator('#lab-cia-dragmatch [data-dm-card]').count(), 5)
+            # P6 Q4 restored
+            page.goto(file_url(INDEX_HTML, '#page=6'))
+            self.assertEqual(page.locator('#short-u1s4').count(), 1)
+            # P7 7-class SVG + 3-way comparator
+            page.goto(file_url(INDEX_HTML, '#page=7'))
+            self.assertEqual(page.locator('#svg-malware-wrap [data-mw-node]').count(), 7)
+            self.assertEqual(page.locator('#lab-malware-cmp [data-cmp]').count(), 3)
+            # P8 Q4 restored
+            page.goto(file_url(INDEX_HTML, '#page=8'))
+            self.assertEqual(page.locator('#short-u2s4').count(), 1)
+            # P10 worked example + Q4 restored
+            page.goto(file_url(INDEX_HTML, '#page=10'))
+            self.assertIn('مثال تشخيصي محلول', page.locator('[data-book-page="10"]').inner_text())
+            self.assertEqual(page.locator('#short-u3s4').count(), 1)
+            # P12 120s walkthrough (TOTP/TLS/FW) + RTL 3-2-1 SVG
+            page.goto(file_url(INDEX_HTML, '#page=12'))
+            self.assertEqual(page.locator('#lab-u4-walkthrough [data-wtab]').count(), 3)
+            self.assertEqual(page.locator('#svg-backup-wrap svg').count(), 1)
+            # P13 Q3/Q4 + interactive checklist
+            page.goto(file_url(INDEX_HTML, '#page=13'))
+            self.assertEqual(page.locator('#short-u4s3').count(), 1)
+            self.assertEqual(page.locator('#short-u4s4').count(), 1)
+            self.assertEqual(page.locator('#lab-readiness [data-rc]').count(), 5)
+        finally:
+            page.close()
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Bundle src/index.html + CSS + JS + PNG assets into:
+Bundle src/index.html + CSS + JS + images (logos + 5 editorial illustrations) into:
 1. dist/الكتيب-التفاعلي-أمن-الحاسب.html (single self-contained offline file)
 2. dist/web/index.html (deploy-ready copy for Cloudflare Pages / GitHub Pages)
 """
 import base64
 import json
+import mimetypes
 import os
 import re
 import shutil
@@ -19,16 +20,25 @@ LINKS_JSON = os.path.join(ROOT, 'build', 'links_config.json')
 ASSET_MAP = {
     '../assets/logos/logo_minia_univ.png': os.path.join(ROOT, 'assets', 'logos', 'logo_minia_univ.png'),
     '../assets/logos/logo_faculty.png': os.path.join(ROOT, 'assets', 'logos', 'logo_faculty.png'),
-    '../assets/diagrams/diag_cia_triad.png': os.path.join(ROOT, 'assets', 'diagrams', 'diag_cia_triad.png'),
-    '../assets/diagrams/diag_malware_map.png': os.path.join(ROOT, 'assets', 'diagrams', 'diag_malware_map.png'),
-    '../assets/diagrams/diag_backup_321.png': os.path.join(ROOT, 'assets', 'diagrams', 'diag_backup_321.png'),
+    '../assets/illustrations/cover_cyber_book.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'cover_cyber_book.jpg'),
+    '../assets/illustrations/unit1_cia_lab.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit1_cia_lab.jpg'),
+    '../assets/illustrations/unit2_malware_shield.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit2_malware_shield.jpg'),
+    '../assets/illustrations/unit3_phishing_hook.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit3_phishing_hook.jpg'),
+    '../assets/illustrations/unit4_vault_backup.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit4_vault_backup.jpg'),
 }
 
 
 def to_data_uri(path):
+    ext = os.path.splitext(path)[1].lower()
+    mime = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+    }.get(ext) or mimetypes.guess_type(path)[0] or 'application/octet-stream'
     with open(path, 'rb') as f:
         b64 = base64.b64encode(f.read()).decode('ascii')
-    return f'data:image/png;base64,{b64}'
+    return f'data:{mime};base64,{b64}'
 
 
 def main():
@@ -53,7 +63,7 @@ def main():
 
     html = re.sub(r'<link\s+rel="stylesheet"[^>]+/?>', replace_css, html)
 
-    # Inline JS scripts (replace asset paths inside app.js with base64 data URIs)
+    # Inline JS scripts (replace asset paths with base64 data URIs)
     asset_uris = {k: to_data_uri(v) for k, v in ASSET_MAP.items()}
 
     def replace_js(match):
@@ -62,7 +72,6 @@ def main():
             js_text = f.read()
         for rel, uri in asset_uris.items():
             js_text = js_text.replace(rel, uri)
-        # Prevent accidental closing script tags inside JS strings
         js_text = js_text.replace('</script>', '<\\/script>')
         return f'<script>\n{js_text}\n</script>'
 

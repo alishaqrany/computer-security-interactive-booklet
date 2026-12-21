@@ -29,17 +29,22 @@
         الفهرس
       </button>
       <div class="brand-mark">
-        <span class="brand-title">أمن الحاسب — الكتيب التفاعلي</span>
-        <span class="brand-sub">جامعة المنيا · كلية التربية النوعية · الفرقة الرابعة حاسب آلي</span>
+        <span class="brand-glyph" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div class="brand-copy">
+          <span class="brand-title">أمن الحاسب — الكتيب التفاعلي</span>
+          <span class="brand-sub">جامعة المنيا · كلية التربية النوعية</span>
+        </div>
       </div>
     </div>
 
     <div class="header-group">
       <div class="progress-inline" aria-label="تقدم الإتقان">
-        <progress id="progress-bar" max="15" value="1">1</progress>
+        <progress id="progress-bar" class="book-progress" max="15" value="1" aria-label="صفحات الكتيب المقروءة"></progress>
         <span id="progress-text">١/١٥ (٧٪)</span>
       </div>
-      <button type="button" id="settings-open" class="btn btn-sm" aria-haspopup="dialog" aria-controls="settings-dialog">
+      <button type="button" id="settings-open" class="btn btn-sm btn-soft" aria-haspopup="dialog" aria-controls="settings-dialog">
         إعدادات القراءة
       </button>
     </div>
@@ -47,7 +52,10 @@
 
   <div class="app-shell">
     <aside class="toc-sidebar" aria-label="فهرس الكتيب">
-      <strong style="color: var(--brand-pine); font-size: 0.98rem;">خارطة الكتيب (١٥ صفحة)</strong>
+      <div class="toc-header-row">
+        <span>فهرس الكتيب</span>
+        <span class="toc-num">١٥ ص</span>
+      </div>
       <nav id="toc-desktop" aria-label="روابط الصفحات"></nav>
     </aside>
 
@@ -55,9 +63,12 @@
       <div id="book-stage" class="book-stage"></div>
 
       <nav class="pager-bar" aria-label="التنقل بين الصفحات">
-        <button type="button" id="btn-prev-page" class="btn">→ الصفحة السابقة</button>
-        <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
-        <button type="button" id="btn-next-page" class="btn btn-primary">الصفحة التالية ←</button>
+        <button type="button" id="btn-prev-page" class="btn btn-sm">→ الصفحة السابقة</button>
+        <div class="pager-center">
+          <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
+          <span class="pager-hint">استخدم الأسهم ← للتالي و → للسابق</span>
+        </div>
+        <button type="button" id="btn-next-page" class="btn btn-primary btn-sm">الصفحة التالية ←</button>
       </nav>
     </main>
   </div>
@@ -67,7 +78,7 @@
     <div class="Drawer-scroller">
       <nav class="Drawer-sheet" aria-label="صفحات الكتيب">
         <div class="Drawer-head">
-          <strong style="color: var(--brand-pine);">فهرس الكتيب (١٥ صفحة)</strong>
+          <strong style="color: var(--brand-sapphire);">فهرس الكتيب (١٥ صفحة)</strong>
           <button type="button" id="drawer-close" class="btn btn-sm" aria-label="إغلاق الفهرس" autofocus>إغلاق</button>
         </div>
         <div id="toc-mobile"></div>
@@ -78,7 +89,7 @@
   <!-- Reader Settings Modal -->
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-block-end:0.6rem;">
-      <h2 id="settings-title" style="margin:0; font-size:1.15rem; color:var(--brand-pine);">إعدادات القراءة</h2>
+      <h2 id="settings-title" style="margin:0; font-size:1.12rem; color:var(--brand-sapphire);">إعدادات القراءة</h2>
       <button type="button" id="settings-close" class="btn btn-sm">إغلاق</button>
     </div>
 
@@ -102,10 +113,32 @@
     </div>
 
     <div class="settings-group">
-      <span class="settings-label">النسخة المطبوعة المصاحبة</span>
-      <button type="button" id="settings-print-btn" class="btn btn-primary" style="inline-size:100%;">
-        تصدير / طباعة نسخة PDF التفاعلية
-      </button>
+      <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:700; font-size:0.9rem; color:var(--brand-sapphire);">
+        <input type="checkbox" id="settings-sound-toggle" checked />
+        <span>تشغيل التنبيهات الصوتية اللطيفة في المختبرات</span>
+      </label>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">النسخة المطبوعة وإدارة التقدم</span>
+      <div style="display:flex; flex-direction:column; gap:0.45rem;">
+        <button type="button" id="settings-print-btn" class="btn btn-primary" style="inline-size:100%;">
+          طباعة / تصدير الكتيب (١٥ صفحة A4)
+        </button>
+        <button type="button" id="settings-reset-ask" class="btn btn-sm" style="inline-size:100%; color:var(--brand-crimson);">
+          مسح التقدم المحفوظ وبدء جلسة جديدة
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Confirm Dialog for Progress Reset -->
+  <dialog id="confirm-reset-dialog" class="settings-dialog" aria-labelledby="confirm-reset-title">
+    <h2 id="confirm-reset-title" style="margin:0 0 0.5rem; font-size:1.05rem; color:var(--brand-crimson);">تأكيد مسح التقدم</h2>
+    <p class="prose" style="font-size:0.9rem;">سيتم حذف نتائج التقويمات والأنشطة والمختبرات المحفوظة على هذا الجهاز والعودة للصفحة الأولى. هل ترغب في المتابعة؟</p>
+    <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-block-start:0.8rem;">
+      <button type="button" id="confirm-reset-cancel" class="btn btn-sm">إلغاء</button>
+      <button type="button" id="confirm-reset-ok" class="btn btn-sm btn-crimson">نعم، امسح التقدم</button>
     </div>
   </dialog>
 
@@ -113,9 +146,12 @@
   <div data-ai-assistant-slot></div>
 
   <script src="./data/booklet_content.js"></script>
+  <script src="./scripts/icons.js"></script>
+  <script src="./scripts/sound_fx.js"></script>
   <script src="./scripts/crypto_sha256.js"></script>
   <script src="./scripts/storage.js"></script>
   <script src="./scripts/router.js"></script>
+  <script src="./scripts/svg_diagrams.js"></script>
   <script src="./scripts/labs_u1_u2.js"></script>
   <script src="./scripts/labs_u3_u4.js"></script>
   <script src="./scripts/assessments.js"></script>

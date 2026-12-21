@@ -1,110 +1,43 @@
-# DESIGN.md — Interactive e-Booklet: Computer Security («أمن الحاسب»)
+# DESIGN.md — Interactive e-Booklet v2.0: Computer Security («أمن الحاسب»)
 
 ## 1. Visual Direction & Color System
-Direction: **Editorial Academic Cyber-Safety** (quiet, print-inspired clarity with high contrast, matching the approved 15-page DOCX/PDF booklet).
+Direction: **Luminous Academic Cobalt & Cyber Teal** — bright, trustworthy, publication-grade digital textbook (zero muddy black/dark-green bars, zero neon purple AI tropes).
 
-| Token | Light Mode Value | Dark Mode Value | Role |
+| Token | Light Mode | Dark Mode | Role |
 | :--- | :--- | :--- | :--- |
-| `--bg-page` | `#FAF8F5` (Ivory Paper) | `#111816` | Viewport background behind book sheet |
-| `--bg-surface` | `#FFFFFF` | `#192420` | Book page sheet and elevated cards |
-| `--bg-tint` | `#F2F6F4` | `#20302A` | Neutral callouts, table striping, header tint |
-| `--bg-media` | `#EEF4FA` | `#1A2636` | Interactive lab & multimedia specification panels |
-| `--bg-activity` | `#FBF8EE` | `#2B2618` | Applied activity cards |
-| `--bg-warn` | `#FDF4F2` | `#311E1A` | Phishing red flags, incident response, alerts |
-| `--border` | `#CBD6CE` | `#33453E` | Hairline rules and table borders |
-| `--text-main` | `#1F1F1F` | `#EEF2F0` | Primary body copy |
-| `--text-muted` | `#4E5A56` | `#A9B8B2` | Captions, running headers, helper labels |
-| `--brand-pine` | `#133A2E` | `#74C6A8` | Primary brand color, covers, primary CTAs |
-| `--brand-navy` | `#1B365D` | `#8FB3E8` | Structural headings, technical tables |
-| `--brand-emerald` | `#0F5E48` | `#5BC4A2` | Formative quizzes and correct-answer state |
-| `--brand-terra` | `#B44328` | `#EC886F` | Activities, warnings, red flags, error state |
+| `--bg-page` | `#F1F5FA` | `#0B1220` | Soft cool reading desk behind book sheet |
+| `--bg-surface` | `#FFFFFF` | `#111C2E` | Crisp page sheet and card interiors |
+| `--bg-subtle` | `#F8FAFC` | `#18263C` | Zebra rows and secondary boxes |
+| `--bg-tint-blue` | `#EFF6FF` | `#15253E` | Table headers, technical & media panels |
+| `--bg-tint-teal` | `#F0FDFA` | `#102B2B` | Interactive labs & SVG diagram callouts |
+| `--bg-tint-amber` | `#FFFBEB` | `#292112` | Applied activities & worked highlights |
+| `--bg-tint-emerald` | `#ECFDF5` | `#0E2921` | Quizzes & verified correct states |
+| `--bg-tint-crimson` | `#FEF2F2` | `#2D141C` | Phishing alerts, incident drill & error states |
+| `--border` | `#DCE4EE` | `#263954` | Hairline rules and card borders |
+| `--border-strong` | `#B8C7DA` | `#3B5275` | Focused/active borders |
+| `--text-main` | `#1E293B` | `#F1F5F9` | Primary body copy (`> 12:1` contrast) |
+| `--text-muted` | `#475569` | `#94A3B8` | Captions, metadata, helper labels (`> 6:1`) |
+| `--brand-primary` | `#1D4ED8` | `#60A5FA` | Royal Cobalt primary brand & CTAs |
+| `--brand-sapphire` | `#1E3A8A` | `#93C5FD` | Display headings & table headers |
+| `--brand-teal` | `#0F766E` | `#2DD4BF` | Cyber Teal interactive labs & vector visuals |
+| `--brand-emerald` | `#047857` | `#34D399` | Formative quizzes & correct state |
+| `--brand-amber` | `#B45309` | `#FBBF24` | Applied activities & key takeaways |
+| `--brand-crimson` | `#BE123C` | `#FB7185` | Red flags, warnings & error state |
 
-Contrast rule: All body text on `--bg-surface` and `--bg-tint` must pass **WCAG 2.1 AA (>= 4.5:1)** in both Light and Dark schemes (primary pine on ivory is **11.8:1**; light text `#EEF2F0` on `#192420` is **> 11:1**).
+### Modern Web Guidance Patterns Applied
+- `dark-mode-toggle`: `<meta name="color-scheme" content="light dark">` + FOUC guard + `light-dark()` tokens + 3-state selector inside Settings dialog + cross-tab `storage` sync.
+- `customize-scrollbar-color-and-thickness`: Standard `scrollbar-width: thin` and `scrollbar-color` with `@supports not (scrollbar-color: auto)` WebKit fallback.
+- `progress`: Custom `<progress>` with `appearance: none`, `overflow: clip`, separate WebKit/Moz fill rules, and zero fallback text inside `<progress>`.
+- `tabs`: Single-row horizontally scrollable `[role="tablist"]` with `aria-selected` underline pseudo-element indicator (`WCAG 1.4.1`), `role="tabpanel"`, `hidden="until-found"`, and Left/Right/Home/End keyboard handling.
+- `tooltip`: Native `popover="hint"` URL inspection tooltip in the Phishing lab with `@supports (position-area: block-start)` progressive enhancement.
+- `navigation-drawer`: Native `<dialog class="Drawer">` scroll-snap mobile sheet with RTL backdrop math and focus restoration.
+- `directional-navigation-transitions`: Arabic book RTL View Transitions (`ArrowLeft` forward, `ArrowRight` backward), gated behind `prefers-reduced-motion`.
+- `responsive-table`: `@container (width < 560px)` stacked mobile cards with column labels via `::before`.
 
-### Color Scheme Architecture (Modern Web Guidance: `dark-mode-toggle`)
-- Base `<meta name="color-scheme" content="light dark">` in `<head>`.
-- Tiny inline FOUC-prevention `<script>` placed immediately after `<meta>`:
-  ```html
-  <script>
-  try {
-    document.querySelector('meta[name="color-scheme"]').content =
-      localStorage.getItem('color-scheme') ?? 'light dark';
-  } catch (_) {}
-  </script>
-  ```
-- Root CSS maps the `<meta>` override back to `color-scheme`:
-  ```css
-  :root {
-    color-scheme: light dark;
-  }
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
-  :root:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
-  ```
-- Color tokens resolve via `light-dark(lightVal, darkVal)`.
-- UI control: 3-state selector (`النظام` / `فاتح` / `داكن`) tucked inside the Reader Settings `<dialog>` panel (not cluttering the persistent header). Sync across tabs via `window` `storage` event. Removing override deletes `localStorage` entry so system preference resumes.
-
-## 2. Typography & RTL Rules
-- Root element: `<html lang="ar" dir="rtl">`.
-- CSS layout uses **logical properties exclusively**: `margin-inline`, `padding-inline`, `inset-inline-start`, `border-inline-start`, `text-align: start`.
-- Font stacks (zero external CDN requests, 100% offline safe):
-  - Arabic prose & UI: `'Dubai', 'Tahoma', 'Segoe UI', system-ui, sans-serif`
-  - Technical strings (SHA-256 digests, URLs, passwords, CVEs): `'Cascadia Code', 'Consolas', 'Courier New', monospace` wrapped in `<bdi dir="ltr">` or `dir="ltr"` with `unicode-bidi: isolate`.
-- Scale:
-  - Minimum body size: `1rem` (`16px`).
-  - Page banner title: `clamp(1.35rem, 2.2vw, 1.75rem)`.
-  - Cover title: `clamp(2rem, 4vw, 3rem)`.
-  - Reader font-scale selector inside Settings: `90%` / `100%` / `115%` / `130%`, updating root `font-size` percentage so OS text scaling and `rem` measurements remain coherent.
-- Line height: `1.65` for Arabic body prose, `1.35` for table cells and headings.
-
-## 3. Core Interactive Primitives (Modern Web Guidance)
-
-### A. Navigation Drawer & Desktop TOC (`navigation-drawer`)
-- **Desktop (`>= 1024px`):** Docked RTL sidebar (`inline-size: 268px`) showing the 15-page outline, unit groupings, completion indicators (`☐` / `✓`), and quick jump to the Companion PDF print view.
-- **Mobile / Narrow (`< 1024px`):** Native `<dialog class="Drawer">` opened via `showModal()` from a compact header menu button (`aria-expanded`, `aria-controls="drawer"`). Scroll-snap sheet with backdrop fade gated behind `@supports (animation-timeline: scroll())` plus JS scroll fallback and `IntersectionObserver` state tracking, `Escape` / outside-tap dismissal, and focus restoration to the trigger button.
-- Note: Use `<dialog>` when drawer-only or `popover="manual" role="dialog"` (removing `role` on desktop) if the same DOM element doubles as a persistent sidebar; prefer keeping a clean responsive toggle so assistive tech never reads a docked sidebar as a modal dialog.
-
-### B. Directional RTL Page Transitions (`directional-navigation-transitions`)
-- Uses `document.startViewTransition({ update, types: [direction] })`.
-- Arabic book spatial model:
-  - **Forward (`N -> N+1`):** Old page slides out to the **right** (`translateX(100%)`); new page slides in from the **left** (`translateX(-100%)`).
-  - **Backward (`N -> N-1`):** Old page slides out to the **left** (`translateX(-100%)`); new page slides in from the **right** (`translateX(100%)`).
-- Animate `transform` / `opacity` only, duration `0.35s ease-in-out`.
-- Mandatory fallback: if `!document.startViewTransition`, invoke `update()` synchronously without animation.
-- Mandatory accessibility gate: `@media (prefers-reduced-motion: reduce)` disables all slide animations.
-
-### C. Responsive Data Tables (`responsive-table`)
-- Every table uses semantic `<table>`, `<caption>`, `<thead>`, `<tbody>`, `<th scope="col">`, and `<th scope="row">`.
-- Wrapped in `<div tabindex="0" role="region" aria-labelledby="..." class="table-wrapper">` with `container-type: inline-size`.
-- Sticky headers on desktop; below `@container (width < 560px)`, rows convert to stacked cards with CSS custom-property column labels injected via `td::before`.
-
-## 4. Key Arabic UI Labels
-
-| Key | Arabic Label |
-| :--- | :--- |
-| App Title | `أمن الحاسب: دليلك التفاعلي لحماية البيانات والأنظمة الرقمية` |
-| Next / Prev | `الصفحة التالية` / `الصفحة السابقة` |
-| TOC Button | `الفهرس` |
-| Settings Button | `إعدادات القراءة` |
-| Theme Options | `النظام` / `فاتح` / `داكن` |
-| Font Scale | `حجم الخط` |
-| Progress Label | `تقدم الإتقان` |
-| Print / PDF | `نسخة PDF التفاعلية / طباعة` |
-| Check Answer | `تحقق من الإجابة` |
-| Reset Lab | `إعادة المحاولة` |
-
-## 5. Anti-Slop Hard Gates (`anti-slop-master` Module C)
-- **Forbidden:** purple/neon gradients, glowing drop shadows, glassmorphism card stacking, pill badges or eyebrow tags above every heading, decorative emoji icons as UI chrome, side-accent stripes on every sibling card, and fabricated metrics.
-- **Restraint:** thin `1px` borders (`--border`), calm ivory/white surfaces, flat clean typography, and purposeful color coding strictly limited to functional categories (Pine = structure/cover, Navy = technical content, Emerald = assessment/correct, Terracotta = activity/alert/error).
-- **Mayer Coherence Principle:** Every interactive control, diagram, or animation must directly serve one of the 8 operational learning objectives.
-
-## 6. Accessibility (`WCAG 2.1 AA/AAA`) & Print Parity
-- Descriptive Arabic `alt` text on all logos and diagrams (`diag_cia_triad.png`, `diag_malware_map.png`, `diag_backup_321.png`).
-- Non-color indicators always paired with color (`✓` / `✗` / explicit Arabic text labels).
-- Keyboard shortcuts (disabled while typing inside `<input>`/`<textarea>`): `ArrowLeft` advances (`N -> N+1`), `ArrowRight` goes back (`N -> N-1`), `Escape` closes open dialogs.
-- Visible `:focus-visible` outline (`2px solid var(--brand-pine)`, `outline-offset: 2px`).
-- Live feedback announcements via `aria-live="polite"` on quizzes and lab results.
-- `@media print`: `@page { size: A4 portrait; margin: 12mm; }`, hides navigation chrome, renders all 15 `.book-page` elements cleanly one per A4 sheet (`break-after: page`), preserving light ivory/white readability regardless of active Dark Mode.
+## 2. Anti-Slop & Instructional Rules
+- **Cover Page:** Authentic two-column published textbook cover with bespoke editorial artwork (`cover_cyber_book.jpg`), 4 clickable unit preview cards, and slim bottom colophon — NO Word planning specification table.
+- **No Square-Bracket Chrome:** ZERO literal `[شكل توضيحي مدمج]` or `[مختبر تفاعلي]` brackets; every section badge pairs a crisp inline SVG icon with clear Arabic text.
+- **No Solid Dark Bars:** Table and panel headers use soft semantic tints (`--bg-tint-*`) with bold colored headings and a `2–3px` accent rule.
+- **Single Unified Footer:** Screen mode renders ONE book pagination bar; print mode swaps to a clean running footer above the `21mm` QR/navigation bridge strip.
+- **Zero Double Scrollbars:** Compact sidebar fits all 15 pages on desktop (`>= 1024px` at `900px` height) without unnecessary scrollbars.
+- **Exact Constraints:** 15 pages, 7 verified references, zero `الدبلوم المهني`, zero external runtime CDNs, `window.BOOKLET_HOOKS.registerAssistant` preserved with zero fake UI buttons.

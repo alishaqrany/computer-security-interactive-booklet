@@ -1,22 +1,27 @@
-/* Safe localStorage persistence (tolerates blocked storage on file:// origins) */
+/* Safe localStorage persistence with schema validation & quota fallback */
 (function () {
-  const KEY = 'amn-alhaseb-booklet-v1';
+  const KEY = 'amn-alhaseb-booklet-v2';
   const DEFAULT_STATE = {
     visited: [1],
     fontScale: '100',
+    soundMuted: false,
+    preDiagnostic: {},
     quizzes: {},
+    shortAnswers: {},
     activities: {},
+    dragMatch: {},
     phishingFound: [],
     incidentDone: false,
     storyboardStep: 1,
+    readinessChecks: [],
     backupPlan: { copies: 1, media: 1, offsite: false },
   };
+
+  const VALID_SCALES = new Set(['90', '100', '115', '130']);
 
   function safeClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
-
-  const VALID_SCALES = new Set(['90', '100', '115', '130']);
 
   function isPlainObject(v) {
     return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -32,6 +37,12 @@
     if (VALID_SCALES.has(String(raw.fontScale))) {
       clean.fontScale = String(raw.fontScale);
     }
+    if (typeof raw.soundMuted === 'boolean') {
+      clean.soundMuted = raw.soundMuted;
+    }
+    if (isPlainObject(raw.preDiagnostic)) {
+      clean.preDiagnostic = raw.preDiagnostic;
+    }
     if (isPlainObject(raw.quizzes)) {
       Object.keys(raw.quizzes).forEach((k) => {
         const q = raw.quizzes[k];
@@ -45,8 +56,14 @@
         };
       });
     }
+    if (isPlainObject(raw.shortAnswers)) {
+      clean.shortAnswers = raw.shortAnswers;
+    }
     if (isPlainObject(raw.activities)) {
       clean.activities = raw.activities;
+    }
+    if (isPlainObject(raw.dragMatch)) {
+      clean.dragMatch = raw.dragMatch;
     }
     if (Array.isArray(raw.phishingFound)) {
       clean.phishingFound = raw.phishingFound.filter((x) => typeof x === 'string');
@@ -57,6 +74,9 @@
     const step = Number(raw.storyboardStep);
     if (Number.isInteger(step) && step >= 1 && step <= 4) {
       clean.storyboardStep = step;
+    }
+    if (Array.isArray(raw.readinessChecks)) {
+      clean.readinessChecks = raw.readinessChecks.filter((x) => typeof x === 'string');
     }
     if (isPlainObject(raw.backupPlan)) {
       clean.backupPlan = {
@@ -79,7 +99,7 @@
         memoryState = sanitizeState(JSON.parse(raw));
       }
     } catch (_err) {
-      /* Storage blocked or corrupted JSON (e.g., strict file:// sandbox) — fall back to memory */
+      /* Storage blocked or corrupted JSON — keep validated in-memory state */
       memoryState = sanitizeState(memoryState);
     }
     return memoryState;

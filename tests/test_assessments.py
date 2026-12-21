@@ -29,8 +29,8 @@ class TestAssessments(unittest.TestCase):
         try:
             page.goto(file_url(INDEX_HTML, '#page=6&quiz=u1'))
             self.assertGreater(page.locator('#quiz-u1 [data-quiz-submit="u1"]').count(), 0)
-            # Explanation text must NOT appear before checking
-            self.assertEqual(page.locator('#quiz-u1 .feedback-note').count(), 0)
+            # Explanation text must NOT be visible before checking (includes hidden Q4 model rubric)
+            self.assertEqual(page.locator('#quiz-u1 .feedback-note:visible').count(), 0)
             # Answer all 3 items correctly (false, index 1, index 1)
             page.locator('input[name="u1q1"][value="false"]').check()
             page.locator('input[name="u1q2"][value="1"]').check()
