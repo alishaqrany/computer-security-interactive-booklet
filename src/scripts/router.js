@@ -3,6 +3,7 @@
   const TOTAL = 15;
   let currentPage = 1;
   let activeTransition = null;
+  let suppressHashChange = false;
 
   function parseHash() {
     const raw = (window.location.hash || '').replace(/^#/, '');
@@ -90,7 +91,9 @@
         window.history.replaceState(null, '', nextHash);
       } catch (_err) {
         /* Fallback when replaceState is restricted in sandboxed file:// WebViews */
+        suppressHashChange = true;
         window.location.hash = nextHash;
+        setTimeout(() => { suppressHashChange = false; }, 0);
       }
     }
 
@@ -122,5 +125,9 @@
     return currentPage;
   }
 
-  window.BookletRouter = { parseHash, goToPage, getCurrentPage, TOTAL };
+  function isSuppressingHash() {
+    return suppressHashChange;
+  }
+
+  window.BookletRouter = { parseHash, goToPage, getCurrentPage, isSuppressingHash, TOTAL };
 })();

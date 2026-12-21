@@ -7,20 +7,20 @@
         <svg viewBox="0 0 760 220" role="img" aria-label="مخطط تداخل المجالات الثلاثة: أمن المعلومات هو الإطار الأشمل وبداخله أمن الحاسب والأمن السيبراني">
           <g class="svg-clickable" data-domain="infosec" tabindex="0" role="button" aria-label="أمن المعلومات">
             <rect x="20" y="12" width="720" height="196" rx="28" fill="var(--bg-tint-blue)" stroke="var(--brand-primary)" stroke-width="2.2"/>
-            <text x="380" y="42" text-anchor="middle" fill="var(--brand-sapphire)" font-size="16" font-weight="700" font-family="inherit">أمن المعلومات (Information Security) — الإطار الأشمل</text>
+            <text x="380" y="42" text-anchor="middle" fill="var(--brand-sapphire)" font-size="16" font-weight="700" font-family="inherit">أمن المعلومات (Information Security): الإطار الأشمل</text>
             <text x="380" y="62" text-anchor="middle" fill="var(--text-muted)" font-size="12.5" font-family="inherit">حماية البيانات الرقمية والورقية والشفوية أينما وُجدت</text>
           </g>
           <g class="svg-clickable" data-domain="compsec" tabindex="0" role="button" aria-label="أمن الحاسب">
             <rect x="65" y="82" width="320" height="106" rx="20" fill="var(--bg-surface)" stroke="var(--brand-teal)" stroke-width="2.2"/>
             <text x="225" y="114" text-anchor="middle" fill="var(--brand-teal)" font-size="15" font-weight="700" font-family="inherit">أمن الحاسب (Computer Security)</text>
-            <text x="225" y="138" text-anchor="middle" fill="var(--text-main)" font-size="12" font-family="inherit">العتاد · نظام التشغيل · الملفات المحلية</text>
-            <text x="225" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">RBAC · تحديثات النظام · مكافح الفيروسات</text>
+            <text x="225" y="138" text-anchor="middle" fill="var(--text-main)" font-size="12" font-family="inherit">العتاد، نظام التشغيل، الملفات المحلية</text>
+            <text x="225" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">RBAC، تحديثات النظام، مكافح الفيروسات</text>
           </g>
           <g class="svg-clickable" data-domain="cybersec" tabindex="0" role="button" aria-label="الأمن السيبراني">
             <rect x="375" y="82" width="320" height="106" rx="20" fill="var(--bg-tint-teal)" stroke="var(--brand-emerald)" stroke-width="2.2"/>
             <text x="535" y="114" text-anchor="middle" fill="var(--brand-emerald)" font-size="15" font-weight="700" font-family="inherit">الأمن السيبراني (Cybersecurity)</text>
-            <text x="535" y="138" text-anchor="middle" fill="var(--text-main)" font-size="12" font-family="inherit">الشبكات · السحابة · الإنترنت والبريد</text>
-            <text x="535" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">Firewall · IDS/IPS · TLS/VPN · DDoS</text>
+            <text x="535" y="138" text-anchor="middle" fill="var(--text-main)" font-size="12" font-family="inherit">الشبكات، السحابة، الإنترنت والبريد</text>
+            <text x="535" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">Firewall, IDS/IPS, TLS/VPN, DDoS</text>
           </g>
         </svg>
         <div id="domain-quick-note" class="feedback-note" style="margin-block-start:0.45rem; font-size:0.84rem;" aria-live="polite">
@@ -49,7 +49,7 @@
     if (!container) return;
     container.innerHTML = `
       <div class="svg-stage">
-        <svg viewBox="0 0 760 255" role="img" aria-label="مثلث الحماية الأساسي CIA: السرية والسلامة والتوافر — انقر على أي ضلع لعرض تفاصيله">
+        <svg viewBox="0 0 760 255" role="img" aria-label="مثلث الحماية الأساسي CIA: السرية والسلامة والتوافر. انقر على أي ضلع لعرض تفاصيله">
           <polygon points="380,44 175,212 585,212" fill="var(--bg-tint-blue)" stroke="var(--brand-primary)" stroke-width="3" stroke-linejoin="round"/>
           <circle cx="380" cy="154" r="40" fill="var(--bg-surface)" stroke="var(--brand-sapphire)" stroke-width="2.2"/>
           <text x="380" y="150" text-anchor="middle" fill="var(--brand-sapphire)" font-size="14" font-weight="800" font-family="inherit">أمن الحاسب</text>
@@ -58,19 +58,19 @@
           <g class="svg-clickable" data-cia-node="c" tabindex="0" role="button" aria-label="السرية C">
             <rect x="275" y="10" width="210" height="58" rx="12" fill="var(--bg-surface)" stroke="var(--brand-primary)" stroke-width="2.2"/>
             <text x="380" y="34" text-anchor="middle" fill="var(--brand-primary)" font-size="15" font-weight="800" font-family="inherit">١. السرية (C)</text>
-            <text x="380" y="54" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">AES-256 · RSA · RBAC</text>
+            <text x="380" y="54" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">AES-256, RSA, RBAC</text>
           </g>
 
           <g class="svg-clickable" data-cia-node="i" tabindex="0" role="button" aria-label="السلامة I">
             <rect x="495" y="182" width="225" height="60" rx="12" fill="var(--bg-surface)" stroke="var(--brand-teal)" stroke-width="2.2"/>
             <text x="607" y="207" text-anchor="middle" fill="var(--brand-teal)" font-size="15" font-weight="800" font-family="inherit">٢. السلامة (I)</text>
-            <text x="607" y="227" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">SHA-256 · التوقيع الرقمي</text>
+            <text x="607" y="227" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">SHA-256، التوقيع الرقمي</text>
           </g>
 
           <g class="svg-clickable" data-cia-node="a" tabindex="0" role="button" aria-label="التوافر A">
             <rect x="40" y="182" width="225" height="60" rx="12" fill="var(--bg-surface)" stroke="var(--brand-emerald)" stroke-width="2.2"/>
             <text x="152" y="207" text-anchor="middle" fill="var(--brand-emerald)" font-size="15" font-weight="800" font-family="inherit">٣. التوافر (A)</text>
-            <text x="152" y="227" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">RAID · Failover · صد DDoS</text>
+            <text x="152" y="227" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">RAID، Failover، صد DDoS</text>
           </g>
         </svg>
       </div>`;
@@ -172,7 +172,7 @@
 
     container.innerHTML = `
       <div class="svg-stage">
-        <svg viewBox="0 0 780 180" role="img" aria-label="قاعدة النسخ الاحتياطي الذهبية 3-2-1: ثلاث نسخ على وسيطين مختلفين ونسخة واحدة خارج الموقع">
+        <svg viewBox="0 0 780 190" role="img" aria-label="قاعدة النسخ الاحتياطي الذهبية 3-2-1: ثلاث نسخ على وسيطين مختلفين ونسخة واحدة خارج الموقع">
           <text x="390" y="24" text-anchor="middle" fill="var(--brand-sapphire)" font-size="15.5" font-weight="800" font-family="inherit">قاعدة النسخ الاحتياطي الذهبية: ثلاث نسخ ← وسيطان ← نسخة خارج الموقع</text>
 
           <rect x="520" y="42" width="230" height="106" rx="14" fill="${b3}" stroke="${c3}" stroke-width="2.2"/>
@@ -197,7 +197,7 @@
           <text x="132.5" y="108" text-anchor="middle" fill="var(--text-main)" font-size="14" font-weight="800" font-family="inherit">نسخة خارج الموقع ${ok1 ? '✓' : ''}</text>
           <text x="132.5" y="130" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-family="inherit">سحابة مشفّرة أو مفصولة جغرافياً</text>
 
-          <text x="390" y="168" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700" font-family="inherit">قاعدة ذهبية: اختبر استرجاع النسخة الاحتياطية شهرياً لأن النسخة التي لم تُختبر قد لا تعمل وقت الطوارئ.</text>
+          <text x="390" y="174" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700" font-family="inherit">تذكير عملي: اختبر استرجاع النسخة الاحتياطية شهرياً لأن النسخة غير المختبرة قد تفشل عند الحاجة.</text>
         </svg>
       </div>`;
   }

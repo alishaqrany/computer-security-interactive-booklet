@@ -125,6 +125,53 @@ class TestV2Redesign(unittest.TestCase):
         finally:
             page.close()
 
+    def test_anti_slop_and_bidi_hygiene(self):
+        page = self.browser.new_page(viewport={'width': 1440, 'height': 900})
+        try:
+            page.goto(file_url(INDEX_HTML, '#page=1'))
+            # Cover eyebrow must be plain unboxed text (no pill radius/border)
+            eyebrow_style = page.locator('.cover-eyebrow').evaluate(
+                'el => { const cs = getComputedStyle(el); return { radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, bg: cs.backgroundColor }; }'
+            )
+            self.assertEqual(eyebrow_style['border'], '0px')
+            self.assertIn(eyebrow_style['bg'], ('rgba(0, 0, 0, 0)', 'transparent'))
+
+            # Unit hero tag must not be a pill bubble
+            page.goto(file_url(INDEX_HTML, '#page=4'))
+            tag_style = page.locator('[data-book-page="4"] .unit-tag').evaluate(
+                'el => { const cs = getComputedStyle(el); return { radius: cs.borderTopLeftRadius, border: cs.borderTopWidth }; }'
+            )
+            self.assertEqual(tag_style['border'], '0px')
+
+            # Zero middle dots, meta-jargon, glued و+ASCII, or direct <bdi> flex children across all 15 pages
+            toc_text = page.locator('#toc-desktop').inner_text()
+            for glued in ('وCIA', 'وFirewall', 'وVPN', 'و3-2-1', 'وDKIM', 'وMitM'):
+                self.assertNotIn(glued, toc_text, f'Glued Arabic-Latin token in TOC: {glued}')
+
+            bad_phrases = ('بديل فيديو أوفلاين', 'موثقة وفق', 'رحلة تطبيقية متكاملة', 'دليل قاطع', 'الخطوات المثلى', '·')
+            for p_num in range(1, 16):
+                page.goto(file_url(INDEX_HTML, f'#page={p_num}'))
+                txt = page.locator(f'[data-book-page="{p_num}"]').inner_text()
+                for bp in bad_phrases:
+                    self.assertNotIn(bp, txt, f'AI-slop phrase {bp!r} found on page {p_num}')
+                direct_bdi = page.locator(
+                    f'[data-book-page="{p_num}"] .panel-head > bdi, '
+                    f'[data-book-page="{p_num}"] .subhead > bdi, '
+                    f'[data-book-page="{p_num}"] figcaption > bdi'
+                ).count()
+                self.assertEqual(direct_bdi, 0, f'Direct <bdi> flex child causes paren gaps on page {p_num}')
+
+            # Quiz reset clears shortItems textarea & hides model answer
+            page.goto(file_url(INDEX_HTML, '#page=6'))
+            page.locator('#short-u1s4').fill('test draft')
+            page.locator('[data-short-reveal="u1s4"]').click()
+            self.assertTrue(page.locator('#short-fb-u1s4').is_visible())
+            page.locator('[data-quiz-reset="u1"]').click()
+            self.assertEqual(page.locator('#short-u1s4').input_value(), '')
+            self.assertFalse(page.locator('#short-fb-u1s4').is_visible())
+        finally:
+            page.close()
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -42,7 +42,7 @@
     const saved = (window.BookletStorage && window.BookletStorage.loadState().preDiagnostic) || {};
     container.innerHTML = `
       <div class="panel panel-amber">
-        <div class="panel-head">${I('compass')} تشخيص ذاتي سريع قبل البدء بالوحدة الأولى</div>
+        <div class="panel-head">${I('compass')} <span>تشخيص ذاتي سريع قبل البدء</span></div>
         <div class="panel-body">
           <p class="prose" style="font-size:0.88rem;">أجب بصدق عن العبارات الثلاث لتقارن تطور وعيك الأمني عند وصولك لصفحة التغذية الراجعة (ص ١٥):</p>
           ${list.map((q) => `
@@ -66,7 +66,7 @@
         statusEl.className = 'feedback-note';
       } else {
         statusEl.className = yesCount === 3 ? 'feedback-note feedback-ok' : 'feedback-note';
-        statusEl.textContent = `تم تسجيل إجاباتك (${answered}/3) — ممارسات مفعّلة حالياً: ${yesCount} من 3.`;
+        statusEl.textContent = `تم تسجيل إجاباتك (${answered}/3)، الممارسات المفعّلة حالياً: ${yesCount} من 3.`;
       }
       container.querySelectorAll('[data-pd]').forEach((b) => {
         const active = cur[b.dataset.pd] === b.dataset.val;
@@ -92,7 +92,7 @@
     const pillars = window.BOOKLET_DATA.ciaPillars;
     container.innerHTML = `
       <div class="panel panel-teal">
-        <div class="panel-head">${I('shield')} مختبر استكشاف أضلاع مثلث الحماية (CIA)</div>
+        <div class="panel-head">${I('shield')} <span>مستكشف أضلاع مثلث الحماية (CIA)</span></div>
         <div class="panel-body">
           <div class="tab-strip" role="tablist" aria-label="أضلاع مثلث CIA">
             ${pillars.map((p, i) => `
@@ -148,9 +148,9 @@
     if (!container || typeof window.sha256Hex !== 'function') return;
     container.innerHTML = `
       <div class="panel panel-teal">
-        <div class="panel-head">${I('lab')} محاكي دالة SHA-256 وأثر الانهيار (Avalanche Effect)</div>
+        <div class="panel-head">${I('lab')} <span>محاكي دالة SHA-256 وأثر الانهيار (Avalanche Effect)</span></div>
         <div class="panel-body">
-          <p class="prose" style="font-size:0.88rem;">عدّل حرفاً واحداً بين النص (أ) والنص (ب) لتشاهد باللون الأحمر الخانات المتغيّرة من أصل ٦٤ خانة ست عشرية (يعمل أوفلاين محلياً):</p>
+          <p class="prose" style="font-size:0.88rem;">عدّل حرفاً واحداً بين النص (أ) والنص (ب) لتشاهد باللون الأحمر الخانات المتغيّرة من أصل ٦٤ خانة ست عشرية (تُحسب البصمة محلياً داخل جهازك):</p>
           <div class="lab-grid-2">
             <div>
               <label for="sha-input-a" style="display:block;font-weight:700;margin-block-end:0.25rem;font-size:0.88rem;">النص الأصلي (أ):</label>
@@ -192,10 +192,10 @@
       diffEl.setAttribute('data-diff-pct', pct);
       if (hA === hB) {
         diffEl.className = 'feedback-note feedback-ok';
-        diffEl.textContent = '✓ النصان متطابقان تماماً (نسبة الاختلاف: 0.0%) — البصمة سليمة.';
+        diffEl.textContent = '✓ النصان متطابقان تماماً (نسبة الاختلاف: 0.0%)، البصمة سليمة.';
       } else {
         diffEl.className = 'feedback-note feedback-err';
-        diffEl.textContent = `✗ تم رصد تعديل! اختلفت ${diffHex} من 64 خانة ست عشرية (${pct}%) — دليل قاطع على انتهاك السلامة.`;
+        diffEl.textContent = `✗ تم رصد تعديل: اختلفت ${diffHex} من 64 خانة ست عشرية (${pct}%)، وهو مؤشر مباشر على تعديل النص.`;
       }
     };
     inA.addEventListener('input', update);
@@ -212,9 +212,9 @@
 
     container.innerHTML = `
       <div class="panel panel-amber" data-print-compact="true">
-        <div class="panel-head">${I('activity')} نشاط مطابقة تفاعلي (٥ مواقف): اسحب أو انقر لتصنيف الانتهاك الأمني</div>
+        <div class="panel-head">${I('activity')} <span>نشاط مطابقة: تصنيف خمسة مواقف أمنية</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">نشاط مطابقة تفاعلي (٥ مواقف: سحب وإفلات مع تغذية راجعة صوتية وبصرية فورية) — امسح رمز QR أسفل الصفحة لفتحه في النسخة التفاعلية.</p>
+          <p class="print-media-summary">نشاط مطابقة تفاعلي لخمسة مواقف أمنية متاح في النسخة التفاعلية عبر رمز QR أسفل الصفحة.</p>
           <p class="prose" style="font-size:0.86rem;">اسحب كل بطاقة موقف إلى الضلع المنتهك (أو انقر البطاقة ثم انقر المربع المناسب لها):</p>
           <div id="dm-pool" class="dnd-pool"></div>
           <div class="dnd-zones">
@@ -246,7 +246,7 @@
         } else {
           sfx('ok');
           fb.className = 'feedback-note feedback-ok';
-          fb.textContent = `✓ صحيح (${matchedCount}/5) — الآلية الوقائية: ${it.defense}`;
+          fb.textContent = `✓ صحيح (${matchedCount}/5)، الآلية الوقائية: ${it.defense}`;
         }
       } else {
         sfx('err');
@@ -393,9 +393,10 @@
 
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
-        <div class="panel-head">${I('video')} شرح بصري متحرك لمثلث CIA (٩٠ ثانية — بديل فيديو أوفلاين)</div>
+        <div class="panel-head">${I('video')} <span>شرح بصري متحرك لمثلث CIA</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">شرح بصري تفاعلي من ٤ مشاهد (٩٠ ثانية) يقارن بين اختراق السرية وتزوير SHA-256 وتعطيل DDoS مع قراءة صوتية اختيارية — متاح عبر رمز QR أسفل الصفحة.</p>
+          <p class="print-media-summary">شرح بصري من أربعة مشاهد (٩٠ ثانية) يقارن بين اختراق السرية وتزوير SHA-256 وتعطيل DDoS مع قراءة صوتية اختيارية. متاح عبر رمز QR أسفل الصفحة.</p>
+          <p class="prose" style="font-size:0.84rem; color:var(--text-muted); margin-block-end:0.5rem;">أربعة مشاهد متسلسلة (٩٠ ثانية) مع إمكانية القراءة الصوتية.</p>
           <div class="theater-screen">
             <div class="theater-visual" id="sb-visual"></div>
             <div id="sb-stage" aria-live="polite"></div>
@@ -495,7 +496,7 @@
     const list = window.BOOKLET_DATA.malwareClasses;
     container.innerHTML = `
       <div class="panel panel-teal">
-        <div class="panel-head">${I('bug')} مستكشف البرمجيات الخبيثة السبع (اختر فئة لعرض أول إجراء وقائي)</div>
+        <div class="panel-head">${I('bug')} <span>مستكشف البرمجيات الخبيثة السبع</span></div>
         <div class="panel-body">
           <div class="tab-strip" role="tablist" aria-label="فئات البرمجيات الخبيثة">
             ${list.map((m, i) => `
@@ -551,9 +552,9 @@
     const rows = window.BOOKLET_DATA.malwareCompare3;
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
-        <div class="panel-head">${I('diagram')} مقارنة تفاعلية ثلاثية: الفيروس مقابل الدودة مقابل Rootkit</div>
+        <div class="panel-head">${I('diagram')} <span>مقارنة بين الفيروس والدودة ومجموعة الجذور</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">مقارنة تفاعلية متحركة بين الفيروس (يحتاج ملفاً مضيفاً) والدودة (تنتشر ذاتياً) ومجموعة الجذور (تختبئ في نواة النظام Kernel) — متاحة عبر رمز QR.</p>
+          <p class="print-media-summary">مقارنة تفاعلية بين الفيروس (يحتاج ملفاً مضيفاً) والدودة (تنتشر ذاتياً) ومجموعة الجذور (تختبئ في نواة النظام Kernel). متاحة عبر رمز QR.</p>
           <div class="tab-strip" role="group" aria-label="اختر للمقارنة">
             ${rows.map((r, i) => `<button type="button" class="tab-chip" data-cmp="${r.key}" aria-pressed="${i === 0 ? 'true' : 'false'}">${esc(r.title)}</button>`).join('')}
           </div>
@@ -596,9 +597,9 @@
 
     container.innerHTML = `
       <div class="panel panel-crimson">
-        <div class="panel-head">${I('alert')} محاكي الاستجابة الفورية لحادثة فدية (٤ خطوات وفق NIST — ٦٠ ثانية)</div>
+        <div class="panel-head">${I('alert')} <span>محاكي الاستجابة لحادثة فدية</span></div>
         <div class="panel-body">
-          <p class="prose" style="font-size:0.88rem;">اضغط على الخطوات بالترتيب الصحيح (١ إلى ٤) لاحتواء الإصابة وحماية أجهزة المعمل:</p>
+          <p class="prose" style="font-size:0.88rem;">اضغط على الخطوات الأربع بالترتيب الصحيح وفق إرشادات <bdi dir="ltr">NIST</bdi> لاحتواء الإصابة وحماية أجهزة المعمل:</p>
           <div class="lab-grid-2" id="incident-grid">
             ${displayOrder.map((s) => `
               <button type="button" class="btn" data-step="${s.key}" data-order="${s.order}" style="justify-content:flex-start; text-align:start; padding:0.65rem 0.8rem;">
@@ -637,7 +638,7 @@
       const show = () => {
         const s = steps[simIdx];
         fb.className = 'feedback-note feedback-ok';
-        fb.textContent = `(${s.duration}) خطوة ${s.order}: ${s.title} — ${s.detail}`;
+        fb.textContent = `(${s.duration}) خطوة ${s.order}: ${s.title}. ${s.detail}`;
       };
       show();
       simTimer = setInterval(() => {

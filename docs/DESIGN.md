@@ -36,8 +36,10 @@ Direction: **Luminous Academic Cobalt & Cyber Teal** — bright, trustworthy, pu
 
 ## 2. Anti-Slop & Instructional Rules
 - **Cover Page:** Authentic two-column published textbook cover with bespoke editorial artwork (`cover_cyber_book.jpg`), 4 clickable unit preview cards, and slim bottom colophon — NO Word planning specification table.
-- **No Square-Bracket Chrome:** ZERO literal `[شكل توضيحي مدمج]` or `[مختبر تفاعلي]` brackets; every section badge pairs a crisp inline SVG icon with clear Arabic text.
-- **No Solid Dark Bars:** Table and panel headers use soft semantic tints (`--bg-tint-*`) with bold colored headings and a `2–3px` accent rule.
+- **No Square-Bracket or Pill/Middle-Dot Chrome:** ZERO literal `[شكل توضيحي مدمج]` brackets, ZERO pill/eyebrow bubbles (`.cover-eyebrow` and `.unit-tag` are plain unboxed metadata text), ZERO `·` middle-dot separators, and ZERO exposed spec meta-jargon (`بديل فيديو أوفلاين`, `موثقة وفق APA 7`).
+- **Editorial TOC & Clean Panel Hierarchy:** Active sidebar item uses a quiet `3px` `border-inline-start` cobalt rail (no all-around bordered pill). Neutral `.panel` frames use crisp hairline borders; `2px` top accent stripes are reserved for labs, activities, quizzes, and alerts.
+- **Bidi-Safe Headings:** Text inside flex containers (`.panel-head`, `.subhead`, `figcaption`) is wrapped in a single `<span>` so `<bdi dir="ltr">` terms never trigger flex-item gaps around parentheses. Arabic `و` is never glued directly onto ASCII acronyms or `3-2-1`.
+- **No Solid Dark Bars:** Table and panel headers use soft semantic tints (`--bg-tint-*`) with bold colored headings and subtle borders.
 - **Single Unified Footer:** Screen mode renders ONE book pagination bar; print mode swaps to a clean running footer above the `21mm` QR/navigation bridge strip.
 - **Zero Double Scrollbars:** Compact sidebar fits all 15 pages on desktop (`>= 1024px` at `900px` height) without unnecessary scrollbars.
 - **Exact Constraints:** 15 pages, 7 verified references, zero `الدبلوم المهني`, zero external runtime CDNs, `window.BOOKLET_HOOKS.registerAssistant` preserved with zero fake UI buttons.

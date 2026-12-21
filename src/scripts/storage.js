@@ -18,6 +18,10 @@
   };
 
   const VALID_SCALES = new Set(['90', '100', '115', '130']);
+  const VALID_PD_KEYS = new Set(['pd1', 'pd2', 'pd3']);
+  const VALID_PD_VALS = new Set(['yes', 'no']);
+  const VALID_DM_KEYS = new Set(['dm1', 'dm2', 'dm3', 'dm4', 'dm5']);
+  const VALID_DM_VALS = new Set(['C', 'I', 'A']);
 
   function safeClone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -41,7 +45,11 @@
       clean.soundMuted = raw.soundMuted;
     }
     if (isPlainObject(raw.preDiagnostic)) {
-      clean.preDiagnostic = raw.preDiagnostic;
+      Object.keys(raw.preDiagnostic).forEach((k) => {
+        if (VALID_PD_KEYS.has(k) && VALID_PD_VALS.has(raw.preDiagnostic[k])) {
+          clean.preDiagnostic[k] = raw.preDiagnostic[k];
+        }
+      });
     }
     if (isPlainObject(raw.quizzes)) {
       Object.keys(raw.quizzes).forEach((k) => {
@@ -57,13 +65,27 @@
       });
     }
     if (isPlainObject(raw.shortAnswers)) {
-      clean.shortAnswers = raw.shortAnswers;
+      Object.keys(raw.shortAnswers).forEach((k) => {
+        if (typeof raw.shortAnswers[k] === 'string') clean.shortAnswers[k] = raw.shortAnswers[k];
+      });
     }
     if (isPlainObject(raw.activities)) {
-      clean.activities = raw.activities;
+      Object.keys(raw.activities).forEach((actKey) => {
+        const entry = raw.activities[actKey];
+        if (!isPlainObject(entry)) return;
+        const cleanEntry = {};
+        Object.keys(entry).forEach((fk) => {
+          if (typeof entry[fk] === 'string') cleanEntry[fk] = entry[fk];
+        });
+        clean.activities[actKey] = cleanEntry;
+      });
     }
     if (isPlainObject(raw.dragMatch)) {
-      clean.dragMatch = raw.dragMatch;
+      Object.keys(raw.dragMatch).forEach((k) => {
+        if (VALID_DM_KEYS.has(k) && VALID_DM_VALS.has(raw.dragMatch[k])) {
+          clean.dragMatch[k] = raw.dragMatch[k];
+        }
+      });
     }
     if (Array.isArray(raw.phishingFound)) {
       clean.phishingFound = raw.phishingFound.filter((x) => typeof x === 'string');

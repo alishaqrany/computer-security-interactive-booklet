@@ -128,13 +128,11 @@
 }
 
 .page-unit-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  display: block;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--brand-teal);
-  margin-block-end: 0.25rem;
+  margin-block-end: 0.22rem;
 }
 
 .page-title {
@@ -178,13 +176,10 @@
 }
 
 .unit-tag {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--brand-primary);
-  background: var(--bg-tint-blue);
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .subhead {
@@ -256,17 +251,11 @@
 }
 
 .cover-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.82rem;
+  display: block;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--brand-teal);
-  background: var(--bg-tint-teal);
-  border: 1px solid var(--border);
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  margin-block-end: 0.75rem;
+  margin-block-end: 0.45rem;
 }
 
 .cover-title {
@@ -342,10 +331,24 @@
   transform: translateY(-2px);
 }
 
+.unit-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  inline-size: 100%;
+}
+
 .unit-card-num {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--brand-teal);
+}
+
+.unit-card-pages {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .unit-card strong {
@@ -525,10 +528,9 @@
   line-height: 1.35;
 }
 
-/* Soft Tinted Semantic Panels (NO solid black/dark bars!) */
+/* Semantic Panels — quiet borders with 2px top accent reserved for labs/activities/quizzes/alerts */
 .panel {
   border: 1px solid var(--border);
-  border-block-start: 3px solid var(--brand-primary);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   overflow: hidden;
@@ -538,7 +540,7 @@
 .panel-head {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.48rem;
   padding: 0.55rem 0.9rem;
   font-size: 0.94rem;
   font-weight: 700;
@@ -552,16 +554,16 @@
   background: var(--bg-surface);
 }
 
-.panel-teal { border-block-start-color: var(--brand-teal); }
+.panel-teal { border-block-start: 2px solid var(--brand-teal); }
 .panel-teal .panel-head { background: var(--bg-tint-teal); color: var(--brand-teal); }
 
-.panel-amber { border-block-start-color: var(--brand-amber); }
+.panel-amber { border-block-start: 2px solid var(--brand-amber); }
 .panel-amber .panel-head { background: var(--bg-tint-amber); color: var(--brand-amber); }
 
-.panel-emerald { border-block-start-color: var(--brand-emerald); }
+.panel-emerald { border-block-start: 2px solid var(--brand-emerald); }
 .panel-emerald .panel-head { background: var(--bg-tint-emerald); color: var(--brand-emerald); }
 
-.panel-crimson { border-block-start-color: var(--brand-crimson); }
+.panel-crimson { border-block-start: 2px solid var(--brand-crimson); }
 .panel-crimson .panel-head { background: var(--bg-tint-crimson); color: var(--brand-crimson); }
 
 /* Responsive Data Tables — light sapphire-ice headers */
@@ -984,11 +986,27 @@
   }
 }
 
+@supports not (position-area: block-start) {
+  [popover="hint"].url-tooltip {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: fit-content;
+  }
+}
+
 /* Lab Controls & Forms */
 .lab-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem;
+}
+
+@media (max-width: 600px) {
+  .lab-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .lab-input,
@@ -1045,6 +1063,12 @@
   background: var(--bg-tint-crimson);
 }
 
+.bidi-keep {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
 .mono-ltr {
   font-family: var(--font-mono);
   direction: ltr;
@@ -1053,7 +1077,13 @@
   overflow-wrap: break-word;
 }
 
-.hash-box.mono-ltr {
+.hash-box.bidi-keep {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.mono-ltr {
   word-break: break-all;
 }
 
@@ -1248,6 +1278,10 @@
   direction: ltr;
   text-align: left;
   font-size: 0.84rem;
+}
+
+[data-book-page="15"] .data-table td:last-child {
+  white-space: nowrap;
 }
 
 .print-media-summary {

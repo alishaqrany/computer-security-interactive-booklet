@@ -23,7 +23,7 @@
 
     container.innerHTML = `
       <div class="panel panel-crimson">
-        <div class="panel-head">${I('mail')} مختبر كشف التصيد: اكتشف العلامات الحمراء الخمس داخل البريد المزيف</div>
+        <div class="panel-head">${I('mail')} <span>مختبر كشف التصيد داخل البريد المزيف</span></div>
         <div class="panel-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-block-end:0.5rem;">
             <span style="font-size:0.86rem;">انقر على المواضع المشبوهة الخمسة (ومرّر المؤشر فوق الرابط لمعاينة الوجهة الحقيقية):</span>
@@ -31,7 +31,7 @@
           </div>
           <div class="email-mock">
             <div class="email-chrome">
-              <span>صندوق الوارد — رسالة مشبوهة للمعاينة</span>
+              <span>صندوق الوارد: رسالة للمعاينة</span>
               <span class="mono-ltr" style="color:var(--brand-crimson);">Unverified Sender</span>
             </div>
             <div class="email-row">
@@ -45,7 +45,7 @@
               <button type="button" class="hotspot-btn" data-flag="urgency">سيتم تجميد حسابك نهائياً خلال ٣ ساعات!</button>
               لتجنب حذف بياناتك، افتح الرابط التالي فوراً:
               <button type="button" class="hotspot-btn mono-ltr" data-flag="url" popovertarget="url-real-tip" popovertargetaction="show" interestfor="url-real-tip" title="معاينة الرابط: https://edu-portal-check.net/verify">https://edu-portal-check.net/verify</button>
-              <span id="url-real-tip" class="url-tooltip" popover="hint" role="tooltip">الوجهة الحقيقية: <strong class="mono-ltr">edu-portal-check.net</strong> — نطاق خارجي لا يطابق نطاق الجامعة الرسمي!</span>
+              <span id="url-real-tip" class="url-tooltip" popover="hint" role="tooltip">الوجهة الحقيقية: <strong class="mono-ltr">edu-portal-check.net</strong>، نطاق خارجي لا يطابق نطاق الجامعة الرسمي.</span>
               ثم
               <button type="button" class="hotspot-btn" data-flag="secret">أدخل كلمة المرور ورمز OTP</button>
               لتأكيد هويتك.
@@ -105,16 +105,16 @@
     const decision = script[2];
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
-        <div class="panel-head">${I('phone')} محاكاة مكالمة تصيد صوتي (Vishing — ٤٥ ثانية) — كيف تتصرف؟</div>
+        <div class="panel-head">${I('phone')} <span>محاكاة مكالمة تصيد صوتي (<bdi dir="ltr">Vishing</bdi>)</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">محاكاة تفاعلية لمكالمة تصيد صوتي يطلب فيها المتصل رمز التحقق OTP مع موجة صوتية وخيارات تصرف آمن — متاحة عبر رمز QR.</p>
+          <p class="print-media-summary">محاكاة لمكالمة تصيد صوتي (٤٥ ثانية) يطلب فيها المتصل رمز التحقق OTP مع خيارات التصرف الآمن. متاحة عبر رمز QR.</p>
           <div class="phone-sim">
             <div class="phone-top">
               <div class="caller-info">
                 <span class="caller-avatar">${I('phone', 18)}</span>
                 <div style="line-height:1.2;">
-                  <strong style="font-size:0.9rem; color:var(--brand-sapphire);">متصل غير موثّق («الدعم الفني»)</strong>
-                  <div class="mono-ltr" style="font-size:0.74rem; color:var(--brand-crimson);">Spoofed Caller ID · 00:45</div>
+                  <strong style="font-size:0.9rem; color:var(--brand-sapphire);">متصل يدّعي أنه الدعم الفني</strong>
+                  <div class="mono-ltr" style="font-size:0.74rem; color:var(--brand-crimson);">Spoofed Caller ID (00:45)</div>
                 </div>
               </div>
               <div class="waveform" id="vishing-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
@@ -235,7 +235,7 @@
     if (!container) return;
     container.innerHTML = `
       <div class="panel panel-teal">
-        <div class="panel-head">${I('key')} حاسبة إنتروبيا كلمة المرور وزمن التخمين (Offline GPU)</div>
+        <div class="panel-head">${I('key')} <span>حاسبة إنتروبيا كلمة المرور وزمن التخمين</span></div>
         <div class="panel-body">
           <label for="pw-input" style="display:block;font-weight:700;margin-block-end:0.3rem;font-size:0.88rem;">جرّب عبارة مرور افتراضية (تُحسب محلياً ولا تُرسل لأي خادم):</label>
           <input id="pw-input" class="lab-input mono-ltr" type="text" value="12345678" autocomplete="off" />
@@ -254,7 +254,7 @@
       const isStrong = r.bits >= 60;
       out.className = isStrong ? 'feedback-note feedback-ok' : 'feedback-note feedback-err';
       const tipsHtml = r.tips.length ? `<br><small>تحسين مقترح: ${esc(r.tips[0])}</small>` : '';
-      out.innerHTML = `${isStrong ? '✓' : '✗'} التقييم: <strong>${esc(r.label)}</strong> · الإنتروبيا: <bdi dir="ltr">${r.bits} bits</bdi> · حجم المجموعة: <bdi dir="ltr">${r.poolSize}</bdi> · زمن التخمين التقديري (<bdi dir="ltr">GPU</bdi>): <strong>${esc(r.crackTimeAr)}</strong>${tipsHtml}`;
+      out.innerHTML = `${isStrong ? '✓' : '✗'} التقييم: <strong>${esc(r.label)}</strong>، الإنتروبيا: <bdi dir="ltr">${r.bits} bits</bdi>، حجم المجموعة: <bdi dir="ltr">${r.poolSize}</bdi>، زمن التخمين التقديري (<bdi dir="ltr">GPU</bdi>): <strong>${esc(r.crackTimeAr)}</strong>${tipsHtml}`;
     };
     input.addEventListener('input', update);
     update();
@@ -270,7 +270,7 @@
     };
     container.innerHTML = `
       <div class="panel">
-        <div class="panel-head">${I('shield')} محاكي تشخيصي: أي خط دفاع يوقف التهديد؟</div>
+        <div class="panel-head">${I('shield')} <span>محاكي تشخيصي: أي خط دفاع يوقف التهديد؟</span></div>
         <div class="panel-body">
           <div class="tab-strip" role="group" aria-label="سيناريوهات الدفاع بين Firewall وEDR">
             <button type="button" class="tab-chip" data-threat="portscan" aria-pressed="true">فحص منافذ خارجي</button>
@@ -316,9 +316,9 @@
 
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
-        <div class="panel-head">${I('video')} ${esc(W.title)}</div>
+        <div class="panel-head">${I('video')} <span>${esc(W.title)}</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">جولة تطبيقية عملية من ٣ محاور (١٢٠ ثانية): مولّد رمز TOTP متغير كل ٣٠ ثانية، ومفتش شهادة HTTPS/TLS، ومبدّل قواعد جدار الحماية للمنافذ 3389/445/443 — متاحة عبر رمز QR.</p>
+          <p class="print-media-summary">جولة تطبيقية من ثلاثة محاور (١٢٠ ثانية): رمز TOTP متجدد كل ٣٠ ثانية، وفحص شهادة HTTPS/TLS، وضبط قواعد جدار الحماية للمنافذ 3389 و445 و443. متاحة عبر رمز QR.</p>
           <div class="tab-strip" role="tablist" aria-label="خطوات الجولة التطبيقية">
             <button type="button" id="u4w-tab-totp" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true" tabindex="0">${esc(W.totp.label)}</button>
             <button type="button" id="u4w-tab-tls" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false" tabindex="-1">${esc(W.tls.label)}</button>
@@ -358,7 +358,7 @@
           <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(W.totp.note)}</p>
           <div class="totp-display">
             <div>
-              <div style="font-size:0.78rem; color:var(--text-muted);">رمز التحقق المؤقت (محاكاة تعليمية)</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">مثال لرمز تحقق مؤقت</div>
               <div class="totp-code" id="totp-val">${code}</div>
             </div>
             <div style="text-align:center;">
@@ -378,11 +378,11 @@
           <div class="lab-grid-2">
             <div class="feedback-note feedback-ok" style="margin:0;">
               <strong class="mono-ltr">https://portal.minia.edu.eg</strong><br>
-              <small>✓ قناة مشفّرة (TLS 1.3) — شهادة موثّقة تمنع التنصت وتعديل البيانات.</small>
+              <small>✓ قناة مشفّرة (<bdi dir="ltr">TLS 1.3</bdi>) بشهادة موثّقة تمنع التنصت وتعديل البيانات.</small>
             </div>
             <div class="feedback-note feedback-err" style="margin:0;">
               <strong class="mono-ltr">http://free-wifi-login.local</strong><br>
-              <small>✗ غير مشفّر — تظهر كلمات المرور كنص واضح لمن يتنصت على الشبكة.</small>
+              <small>✗ اتصال غير مشفّر؛ تظهر كلمات المرور كنص واضح لمن يتنصت على الشبكة.</small>
             </div>
           </div>`;
       } else {
@@ -395,7 +395,7 @@
           <p class="prose" style="font-size:0.86rem; margin-block-end:0.45rem;">${esc(W.fw.note)}</p>
           ${ports.map((p) => `
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.4rem 0; border-block-end:1px solid var(--border);">
-              <div><strong class="mono-ltr">Port ${p.num}</strong> — ${esc(p.name)} <small style="color:var(--text-muted);">(${esc(p.advice)})</small></div>
+              <div><strong class="mono-ltr">Port ${p.num}</strong>: ${esc(p.name)} <small style="color:var(--text-muted);">(${esc(p.advice)})</small></div>
               <button type="button" class="btn btn-sm ${fwBlocked[p.num] ? 'btn-emerald' : 'btn-crimson'}" data-port="${p.num}">
                 ${fwBlocked[p.num] ? '✓ محجوب (Blocked)' : 'مفتوح (Allowed)'}
               </button>
@@ -445,7 +445,7 @@
     const saved = window.BookletStorage ? window.BookletStorage.loadState().backupPlan || {} : {};
     container.innerHTML = `
       <div class="panel panel-teal">
-        <div class="panel-head">${I('cloud')} مدقق خطة النسخ الاحتياطي وفق قاعدة (<bdi dir="ltr">3-2-1</bdi>)</div>
+        <div class="panel-head">${I('cloud')} <span>مدقق خطة النسخ الاحتياطي وفق قاعدة (<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>)</span></div>
         <div class="panel-body">
           <div class="lab-grid-2">
             <div>
@@ -502,7 +502,7 @@
 
       if (missing.length === 0) {
         out.className = 'feedback-note feedback-ok';
-        out.innerHTML = '✓ خطتك مكتملة ومتوافقة تماماً مع قاعدة النسخ الاحتياطي الذهبية (<bdi dir="ltr">3-2-1</bdi>). تذكّر اختبار الاسترجاع شهرياً!';
+        out.innerHTML = '✓ خطتك مكتملة ومتوافقة مع قاعدة النسخ الاحتياطي الذهبية (<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>). اختبر الاسترجاع شهرياً.';
       } else {
         out.className = 'feedback-note feedback-err';
         out.innerHTML = '✗ خطتك غير مكتملة بعد:<br>• ' + missing.map(esc).join('<br>• ');
@@ -519,7 +519,7 @@
     const checked = new Set(window.BookletStorage ? window.BookletStorage.loadState().readinessChecks || [] : []);
     container.innerHTML = `
       <div class="panel panel-emerald">
-        <div class="panel-head">${I('checkSquare')} قائمة تحقق تفاعلية قبل التقويم البنائي الشامل (ص ١٤)</div>
+        <div class="panel-head">${I('checkSquare')} <span>قائمة تحقق قبل التقويم الشامل (ص ١٤)</span></div>
         <div class="panel-body">
           ${list.map((it) => `
             <label class="checklist-row">

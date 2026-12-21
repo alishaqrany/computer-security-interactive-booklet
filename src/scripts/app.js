@@ -18,7 +18,7 @@
       if (!slot || typeof mountFn !== 'function' || this.assistantMounted) return;
       mountFn(slot, {
         getCurrentPage: () => window.BookletRouter.getCurrentPage(),
-        getBookletData: () => window.BOOKLET_DATA,
+        getBookletData: () => JSON.parse(JSON.stringify(window.BOOKLET_DATA)),
       });
       this.assistantMounted = true;
     },
@@ -48,12 +48,12 @@
       </div>`;
   }
 
-  const fmtBidi = (s) => esc(s).replace(/3-2-1/g, '<bdi dir="ltr" style="white-space:nowrap;">3&#8209;2&#8209;1</bdi>');
+  const fmtBidi = (s) => esc(s).replace(/3-2-1/g, '<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>');
 
-  function bannerHtml(unitLabel, title, iconName) {
+  function bannerHtml(unitLabel, title) {
     return `
       <header class="page-banner">
-        <span class="page-unit-label">${I(iconName || 'book', 15)} ${esc(unitLabel)}</span>
+        <span class="page-unit-label">${esc(unitLabel)}</span>
         <h2 class="page-title">${fmtBidi(title)}</h2>
       </header>`;
   }
@@ -72,7 +72,7 @@
   function printFooterHtml(num) {
     return `
       <footer class="print-running-footer">
-        <span>الكتيب الإلكتروني التفاعلي: أمن الحاسب — طلاب الفرقة الرابعة حاسب آلي</span>
+        <span>الكتيب الإلكتروني التفاعلي: أمن الحاسب (طلاب الفرقة الرابعة حاسب آلي)</span>
         <span>صفحة ${AR_NUM(num)} من ${AR_NUM(15)}</span>
       </footer>`;
   }
@@ -90,14 +90,14 @@
           <img class="cover-logo" src="../assets/logos/logo_minia_univ.png" alt="شعار جامعة المنيا" />
           <div class="cover-inst">
             <strong>${esc(M.university)}</strong>
-            <span>${esc(M.faculty)} · ${esc(M.department)}</span>
+            <span>${esc(M.faculty)}، ${esc(M.department)}</span>
           </div>
           <img class="cover-logo" src="../assets/logos/logo_faculty.png" alt="شعار كلية التربية النوعية بجامعة المنيا" />
         </div>
 
         <div class="cover-grid">
           <div>
-            <span class="cover-eyebrow">${I('shield', 15)} ${esc(M.kicker)}</span>
+            <span class="cover-eyebrow">${esc(M.kicker)}</span>
             <h1 class="cover-title">${esc(M.title)}</h1>
             <p class="cover-subtitle">${esc(M.subtitle)}</p>
             <p class="cover-tagline">${esc(M.tagline)}</p>
@@ -114,91 +114,91 @@
 
         <div class="cover-units" aria-label="وحدات الكتيب الأربع">
           <button type="button" class="unit-card" data-goto="4">
-            <span class="unit-card-num">الوحدة ١ · ص ٤–٦</span>
+            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الأولى</span><span class="unit-card-pages">ص ٤–٦</span></span>
             <strong>مثلث الحماية (CIA)</strong>
-            <small>المفهوم + SHA-256 + مطابقة</small>
+            <small>المفاهيم، ومحاكي <bdi dir="ltr">SHA-256</bdi>، والمطابقة</small>
           </button>
           <button type="button" class="unit-card" data-goto="7">
-            <span class="unit-card-num">الوحدة ٢ · ص ٧–٨</span>
+            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الثانية</span><span class="unit-card-pages">ص ٧–٨</span></span>
             <strong>البرمجيات الخبيثة والاستجابة</strong>
-            <small>٧ فئات + محاكي NIST</small>
+            <small>سبع فئات وبروتوكول الاستجابة</small>
           </button>
           <button type="button" class="unit-card" data-goto="9">
-            <span class="unit-card-num">الوحدة ٣ · ص ٩–١٠</span>
+            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الثالثة</span><span class="unit-card-pages">ص ٩–١٠</span></span>
             <strong>الهندسة الاجتماعية والتصيد</strong>
-            <small>مختبر بريد + Vishing</small>
+            <small>مختبر البريد ومحاكاة المكالمة</small>
           </button>
           <button type="button" class="unit-card" data-goto="11">
-            <span class="unit-card-num">الوحدة ٤ · ص ١١–١٣</span>
-            <strong>كلمات المرور والنسخ <bdi dir="ltr">3-2-1</bdi></strong>
-            <small>إنتروبيا + TOTP + جدار حماية</small>
+            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الرابعة</span><span class="unit-card-pages">ص ١١–١٣</span></span>
+            <strong>كلمات المرور والنسخ الاحتياطي</strong>
+            <small>الإنتروبيا، جدار الحماية، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi></small>
           </button>
         </div>
 
         <div class="cover-colophon">
-          <span><strong>الفئة المستهدفة:</strong> طلاب الفرقة الرابعة حاسب آلي — جامعة المنيا</span>
+          <span><strong>الفئة المستهدفة:</strong> طلاب الفرقة الرابعة حاسب آلي، جامعة المنيا</span>
           <span><strong>إعداد:</strong> ${esc(M.researcher)}</span>
           <span><strong>إشراف:</strong> ${esc(M.supervisor)}</span>
-          <span><strong>١٥ صفحة تفاعلية</strong> · ${esc(M.year)}</span>
+          <span><strong>١٥ صفحة تفاعلية</strong>، ${esc(M.year)}</span>
         </div>
         ${printFooterHtml(1)}
       </section>`,
 
-      /* PAGE 2: VISUAL ROADMAP, SVG ICON LEGEND, CHAPTER CARDS (ZERO [...] brackets!) */
+      /* PAGE 2: VISUAL ROADMAP, SVG ICON LEGEND, CHAPTER CARDS */
       `<section class="book-page" data-book-page="2" data-active="false" aria-label="إرشادات الاستخدام">
-        ${bannerHtml('دليل المتعلم', 'إرشادات الاستخدام وخارطة التنقل داخل الكتيب', 'compass')}
-        <p class="prose">صُمم هذا الكتيب التفاعلي لطلاب الفرقة الرابعة حاسب آلي بجامعة المنيا لدمج الشرح العلمي والرسوم المتجهة مع مختبرات عملية تعمل أوفلاين وتقويم بنائي فوري التغذية الراجعة.</p>
+        ${bannerHtml('دليل المتعلم', 'إرشادات الاستخدام وخارطة التنقل داخل الكتيب')}
+        <p class="prose">صُمم هذا الكتيب التفاعلي لطلاب الفرقة الرابعة حاسب آلي بجامعة المنيا لدمج الشرح العلمي والرسوم التوضيحية مع مختبرات عملية تعمل داخل المتصفح دون اتصال، وتقويم بنائي بتغذية راجعة فورية.</p>
 
-        <h3 class="subhead">${I('compass', 17)} خطوات الدراسة المثلى (٥ خطوات متتابعة)</h3>
+        <h3 class="subhead">${I('compass', 17)} <span>خطوات الدراسة</span></h3>
         <div class="roadmap-grid">
           <div class="roadmap-step"><span class="roadmap-num">١</span><strong>تحديد الأهداف</strong><p>ابدأ بالهدف العام والأهداف الإجرائية في <button type="button" class="inline-link-btn" data-goto="3">ص ٣</button> والتشخيص الذاتي.</p></div>
-          <div class="roadmap-step"><span class="roadmap-num">٢</span><strong>تأمل المخططات</strong><p>استكشف الأشكال المتجهة التفاعلية (<bdi dir="ltr">CIA</bdi>، البرمجيات، <bdi dir="ltr" style="white-space:nowrap;">3&#8209;2&#8209;1</bdi>).</p></div>
+          <div class="roadmap-step"><span class="roadmap-num">٢</span><strong>تأمل المخططات</strong><p>استكشف الأشكال التفاعلية (<bdi dir="ltr">CIA</bdi>، البرمجيات، <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>).</p></div>
           <div class="roadmap-step"><span class="roadmap-num">٣</span><strong>تجربة المختبرات</strong><p>جرّب محاكي <bdi dir="ltr">SHA-256</bdi> ومختبر التصيد وحاسبة الإنتروبيا محلياً.</p></div>
           <div class="roadmap-step"><span class="roadmap-num">٤</span><strong>المثال ثم النشاط</strong><p>راجع المثال المحلول قبل تنفيذ الأنشطة التطبيقية الأربعة.</p></div>
           <div class="roadmap-step"><span class="roadmap-num">٥</span><strong>التقويم والمراجعة</strong><p>اختبر إتقانك في <button type="button" class="inline-link-btn" data-goto="14">ص ١٤</button> وتابع تقريرك في <button type="button" class="inline-link-btn" data-goto="15">ص ١٥</button>.</p></div>
         </div>
 
-        <h3 class="subhead">${I('info', 17)} دليل رموز التفاعل داخل الكتيب</h3>
+        <h3 class="subhead">${I('info', 17)} <span>دليل رموز التفاعل</span></h3>
         <div class="legend-grid">
-          <div class="legend-card"><span class="legend-badge blue">${I('diagram', 18)}</span><div><strong>مخطط تفاعلي متجه</strong><span>انقر على عناصر الرسم لاستكشاف الشرح والأمثلة المرتبطة مباشرة.</span></div></div>
-          <div class="legend-card"><span class="legend-badge teal">${I('lab', 18)}</span><div><strong>مختبر عملي أوفلاين</strong><span>محاكاة حقيقية داخل المتصفح لتعديل المدخلات ورصد النتائج فورياً.</span></div></div>
-          <div class="legend-card"><span class="legend-badge blue">${I('video', 18)}</span><div><strong>شرح بصري متحرك</strong><span>تسلسل مشاهد مؤقتة مع خيار القراءة الصوتية ورمز QR للمطابقة.</span></div></div>
+          <div class="legend-card"><span class="legend-badge blue">${I('diagram', 18)}</span><div><strong>مخطط تفاعلي</strong><span>انقر على عناصر الرسم لاستكشاف الشرح والأمثلة المرتبطة مباشرة.</span></div></div>
+          <div class="legend-card"><span class="legend-badge teal">${I('lab', 18)}</span><div><strong>مختبر عملي</strong><span>محاكاة داخل المتصفح لتعديل المدخلات ورصد النتائج فورياً.</span></div></div>
+          <div class="legend-card"><span class="legend-badge blue">${I('video', 18)}</span><div><strong>شرح بصري متحرك</strong><span>تسلسل مشاهد مؤقتة مع قراءة صوتية اختيارية.</span></div></div>
           <div class="legend-card"><span class="legend-badge amber">${I('example', 18)}</span><div><strong>مثال تشخيصي محلول</strong><span>نموذج تحليلي يوضح خطوات التفكير قبل النشاط المستقل.</span></div></div>
-          <div class="legend-card"><span class="legend-badge amber">${I('activity', 18)}</span><div><strong>نشاط تطبيقي</strong><span>مهام مطابقة وتشخيص وورش عملية تُحفظ إجاباتها محلياً.</span></div></div>
-          <div class="legend-card"><span class="legend-badge emerald">${I('quiz', 18)}</span><div><strong>تقويم بنائي فوري</strong><span>تصحيح آلي وتفسير علمي وإحالة مباشرة لصفحة المراجعة.</span></div></div>
+          <div class="legend-card"><span class="legend-badge amber">${I('activity', 18)}</span><div><strong>نشاط تطبيقي</strong><span>مهام مطابقة وتشخيص وورش عملية تُحفظ إجاباتها على جهازك.</span></div></div>
+          <div class="legend-card"><span class="legend-badge emerald">${I('quiz', 18)}</span><div><strong>تقويم بنائي فوري</strong><span>تصحيح وتفسير علمي مع إحالة مباشرة لصفحة المراجعة.</span></div></div>
         </div>
 
-        <h3 class="subhead">${I('book', 17)} خريطة فصول الكتيب (انقر للانتقال المباشر)</h3>
+        <h3 class="subhead">${I('book', 17)} <span>خريطة فصول الكتيب</span></h3>
         <div class="chapter-grid">
           <button type="button" class="chapter-card" data-goto="1"><div class="chapter-head"><strong>التمهيد والأهداف</strong><span class="chapter-pages">ص ١ – ٣</span></div><span>الغلاف، دليل الاستخدام والفهرس، الهدف العام ومصفوفة الأهداف الثمانية.</span></button>
-          <button type="button" class="chapter-card" data-goto="4"><div class="chapter-head"><strong>الوحدة الأولى: الأسس ومثلث CIA</strong><span class="chapter-pages">ص ٤ – ٦</span></div><span>المجالات الثلاثة، مثلث الحماية، محاكي <bdi dir="ltr">SHA-256</bdi>، مطابقة ٥ مواقف، وتقويم ١.</span></button>
+          <button type="button" class="chapter-card" data-goto="4"><div class="chapter-head"><strong>الوحدة الأولى: الأسس ومثلث CIA</strong><span class="chapter-pages">ص ٤ – ٦</span></div><span>المجالات الثلاثة، مثلث الحماية، محاكي <bdi dir="ltr">SHA-256</bdi>، مطابقة خمسة مواقف، وتقويم ١.</span></button>
           <button type="button" class="chapter-card" data-goto="7"><div class="chapter-head"><strong>الوحدة الثانية: التهديدات والبرمجيات</strong><span class="chapter-pages">ص ٧ – ٨</span></div><span>فئات البرمجيات السبع، مقارنة ثلاثية، محاكي استجابة <bdi dir="ltr">NIST</bdi>، وتقويم ٢.</span></button>
           <button type="button" class="chapter-card" data-goto="9"><div class="chapter-head"><strong>الوحدة الثالثة: الهندسة الاجتماعية</strong><span class="chapter-pages">ص ٩ – ١٠</span></div><span>قنوات التصيد، مثال محلول، مختبر البريد، محاكاة <bdi dir="ltr">Vishing</bdi>، وتقويم ٣.</span></button>
-          <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr">3-2-1</bdi>، وتقويم ٤.</span></button>
-          <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح التفسير، و٧ مراجع محققة.</span></button>
+          <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>، وتقويم ٤.</span></button>
+          <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، وسبعة مراجع معتمدة.</span></button>
         </div>
         ${printFooterHtml(2)}
       </section>`,
 
       /* PAGE 3: GOAL, 8 OBJECTIVES MATRIX, INTERACTIVE PRE-DIAGNOSTIC */
       `<section class="book-page" data-book-page="3" data-active="false" aria-label="الهدف العام والأهداف الإجرائية">
-        ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية ومصفوفة التقويم', 'shield')}
+        ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية ومصفوفة التقويم')}
         <div class="panel">
-          <div class="panel-head">${I('compass')} الهدف العام للكتيب التفاعلي</div>
+          <div class="panel-head">${I('compass')} <span>الهدف العام للكتيب</span></div>
           <div class="panel-body">
-            <p class="prose" style="margin:0;">تنمية المعارف التأسيسية والمتقدمة والمهارات التطبيقية لدى طلاب الفرقة الرابعة حاسب آلي لفهم مبادئ أمن الحاسب ومثلث الحماية (<bdi dir="ltr">CIA</bdi>) وآلياته التقنية، وتشخيص التهديدات والبرمجيات الخبيثة والاستجابة لها وفق بروتوكولات قياسية، وتحليل هجمات الهندسة الاجتماعية والتصيد الإلكتروني، وتوظيف آليات الحماية العملية للشبكات والبيانات بمسؤولية ووعي.</p>
+            <p class="prose" style="margin:0;">تنمية المعارف والمهارات التطبيقية لدى طلاب الفرقة الرابعة حاسب آلي لفهم مبادئ أمن الحاسب ومثلث الحماية (<bdi dir="ltr">CIA</bdi>) وآلياته التقنية، وتشخيص التهديدات والبرمجيات الخبيثة والاستجابة لها وفق بروتوكولات قياسية، وتحليل هجمات الهندسة الاجتماعية والتصيد الإلكتروني، وتوظيف آليات الحماية العملية للشبكات والبيانات.</p>
           </div>
         </div>
-        <h3 class="subhead">${I('checkSquare', 17)} الأهداف الإجرائية السلوكية ومصفوفة ربطها بالتقويم</h3>
+        <h3 class="subhead">${I('checkSquare', 17)} <span>الأهداف الإجرائية ومصفوفة ربطها بالتقويم</span></h3>
         <p class="prose" style="font-size:0.9rem;">بعد الانتهاء من دراسة هذا الكتيب والتفاعل مع مخططاته وأنشطته، يُتوقع من الطالب أن يكون قادراً على أن:</p>
         ${makeTable(
           'الأهداف الإجرائية الثمانية ومواضع القياس',
           ['م', 'الهدف الإجرائي (قابل للملاحظة والقياس)', 'المستوى (بلوم)', 'الوحدة وموضع القياس'],
           D.objectives.map((o) => [
             AR_NUM(o.id),
-            esc(o.text).replace(/3-2-1/g, '<bdi dir="ltr">3-2-1</bdi>'),
+            fmtBidi(o.text),
             esc(o.bloom),
-            `<button type="button" class="inline-link-btn" data-goto="${o.pages[0]}">${esc(o.unit)} — ${esc(o.measureRef)}</button>`,
+            `<button type="button" class="inline-link-btn" data-goto="${o.pages[0]}">${esc(o.unit)}: ${esc(o.measureRef)}</button>`,
           ])
         )}
         <div id="lab-pre-diagnostic"></div>
@@ -207,11 +207,11 @@
 
       /* PAGE 4: UNIT 1 OPENER + INTERACTIVE DOMAINS SVG + CIA TRIAD SVG */
       `<section class="book-page" data-book-page="4" data-active="false" aria-label="الوحدة الأولى: المفهوم ومثلث CIA">
-        ${unitHeroHtml('../assets/illustrations/unit1_cia_lab.jpg', 'بيئة معمل حاسب حديثة تمثل ركائز الحماية الثلاث: القفل والختم الموثّق ومؤشر التوافر', 'الوحدة الأولى · ص ٤–٦', 'مفهوم أمن الحاسب ومثلث الحماية (CIA Triad)')}
-        <h3 class="subhead">${I('diagram', 17)} ١. الفرق بين أمن الحاسب وأمن المعلومات والأمن السيبراني</h3>
+        ${unitHeroHtml('../assets/illustrations/unit1_cia_lab.jpg', 'بيئة معمل حاسب حديثة تمثل ركائز الحماية الثلاث: القفل والختم الموثّق ومؤشر التوافر', 'الوحدة الأولى (ص ٤–٦)', 'مفهوم أمن الحاسب ومثلث الحماية (CIA Triad)')}
+        <h3 class="subhead">${I('diagram', 17)} <span>١. الفرق بين أمن الحاسب وأمن المعلومات والأمن السيبراني</span></h3>
         <p class="prose">يميز التخصص الأكاديمي بين نطاق كل مصطلح بدقة (<bdi dir="ltr">Stallings &amp; Brown, 2018; NIST, 2024</bdi>)؛ فانقر على أي منطقة داخل المخطط المتجه أدناه لاستكشاف نطاقها في بيئة الكلية:</p>
         <figure class="figure-block">
-          <figcaption>${I('diagram', 15)} شكل (١-أ): العلاقة بين أمن المعلومات وأمن الحاسب والأمن السيبراني</figcaption>
+          <figcaption>${I('diagram', 15)} <span>شكل (١-أ): العلاقة بين أمن المعلومات وأمن الحاسب والأمن السيبراني</span></figcaption>
           <div id="svg-domains-wrap"></div>
         </figure>
         ${makeTable(
@@ -224,9 +224,9 @@
             esc(d.defense),
           ])
         )}
-        <h3 class="subhead">${I('shield', 17)} ٢. مثلث الحماية الأساسي (<bdi dir="ltr">CIA Triad</bdi>)</h3>
+        <h3 class="subhead">${I('shield', 17)} <span>٢. مثلث الحماية الأساسي (<bdi dir="ltr">CIA Triad</bdi>)</span></h3>
         <figure class="figure-block">
-          <figcaption>${I('shield', 15)} شكل (١): مثلث الحماية الأساسي — انقر على أي ضلع للتفاصيل التقنية</figcaption>
+          <figcaption>${I('shield', 15)} <span>شكل (١): مثلث الحماية الأساسي (انقر على أي ضلع للتفاصيل التقنية)</span></figcaption>
           <div id="svg-cia-wrap"></div>
         </figure>
         <div data-lab-id="cia" id="lab-cia-explorer"></div>
@@ -234,9 +234,9 @@
         ${printFooterHtml(4)}
       </section>`,
 
-      /* PAGE 5: UNIT 1 PART 2 — MECHANISMS + SHA-256 + DRAG-MATCH + 90S THEATER + WORKED EXAMPLE */
+      /* PAGE 5: UNIT 1 PART 2 — MECHANISMS + SHA-256 + DRAG-MATCH + THEATER + WORKED EXAMPLE */
       `<section class="book-page" data-book-page="5" data-active="false" aria-label="الوحدة الأولى: الآليات التقنية ومحاكي SHA-256">
-        ${bannerHtml('الوحدة الأولى — الآليات والمختبرات', 'تطبيق مثلث الحماية ومحاكي التجزئة SHA-256', 'lab')}
+        ${bannerHtml('الوحدة الأولى: الآليات والمختبرات', 'تطبيق مثلث الحماية ومحاكي التجزئة SHA-256')}
         ${makeTable(
           'الآليات التقنية لكل ضلع في مثلث CIA',
           ['ضلع المثلث', 'الآلية التقنية الأساسية', 'كيف تعمل تقنياً؟'],
@@ -248,7 +248,7 @@
         )}
         <div data-lab-id="sha256" id="lab-sha256"></div>
         <div class="panel">
-          <div class="panel-head">${I('example')} مثال تطبيقي محلول: كيف تُشخّص انتهاك مثلث CIA وتحدد الآلية المفقودة؟</div>
+          <div class="panel-head">${I('example')} <span>مثال محلول: تشخيص انتهاك مثلث CIA</span></div>
           <div class="panel-body">
             <p class="prose" style="font-size:0.9rem;"><strong>الموقف:</strong> أرسل قسم شؤون الطلاب ملف نتائج التخرج عبر البريد، فاعترضه طالب وعدّل درجته من (٧٢) إلى (٩٢)، ثم تعطل خادم البوابة لاحقاً بسبب محاولة دخول مكثفة.</p>
             <p class="prose" style="margin:0; font-size:0.9rem;"><strong>التحليل:</strong> (١) تعديل الدرجة انتهاك لمبدأ <strong>السلامة (<bdi dir="ltr">Integrity</bdi>)</strong> ويُكشف بدالة <bdi dir="ltr">SHA-256</bdi> أو التوقيع الرقمي. (٢) تعطل البوابة انتهاك لمبدأ <strong>التوافر (<bdi dir="ltr">Availability</bdi>)</strong> ويُعالج بتوزيع الأحمال وآليات صد <bdi dir="ltr">DDoS</bdi>.</p>
@@ -259,9 +259,9 @@
         ${printFooterHtml(5)}
       </section>`,
 
-      /* PAGE 6: UNIT 1 ACTIVITY + QUIZ (with restored Q4!) */
+      /* PAGE 6: UNIT 1 ACTIVITY + QUIZ (with Q4) */
       `<section class="book-page" data-book-page="6" data-active="false" aria-label="نشاط وتقويم الوحدة الأولى">
-        ${bannerHtml('تطبيق وتقويم الوحدة ١', 'النشاط التطبيقي والتقويم البنائي للوحدة الأولى', 'quiz')}
+        ${bannerHtml('تطبيق وتقويم الوحدة الأولى', 'النشاط التطبيقي والتقويم البنائي للوحدة الأولى')}
         <div id="activity-a1"></div>
         <div data-quiz-id="u1" id="quiz-u1"></div>
         ${printFooterHtml(6)}
@@ -269,14 +269,14 @@
 
       /* PAGE 7: UNIT 2 OPENER + 7-CLASS SVG + EXPLORER + 3-WAY COMPARATOR + TABLE */
       `<section class="book-page" data-book-page="7" data-active="false" aria-label="الوحدة الثانية: التهديدات والبرمجيات الخبيثة">
-        ${unitHeroHtml('../assets/illustrations/unit2_malware_shield.jpg', 'حاسوب محمول معزول داخل حلقة فحص فيروزية ومنفصل عن موجه الشبكة لمنع انتشار التهديد', 'الوحدة الثانية · ص ٧–٨', 'التهديدات الأمنية وتصنيف البرمجيات الخبيثة')}
+        ${unitHeroHtml('../assets/illustrations/unit2_malware_shield.jpg', 'حاسوب محمول معزول داخل حلقة فحص فيروزية ومنفصل عن موجه الشبكة لمنع انتشار التهديد', 'الوحدة الثانية (ص ٧–٨)', 'التهديدات الأمنية وتصنيف البرمجيات الخبيثة')}
         <ul class="clean-list" style="font-size:0.9rem;">
           <li><strong>التهديدات البشرية:</strong> أخطاء غير متعمدة (حذف ملف أو فتح مرفق مشبوه) أو هجمات متعمدة موجهة.</li>
           <li><strong>التهديدات البرمجية وثغرات <bdi dir="ltr">Zero-Day</bdi>:</strong> استغلال عيوب مسجلة كمعرفات <bdi dir="ltr">CVE</bdi> قبل صدور تحديث أمني (<bdi dir="ltr">NIST, 2024</bdi>).</li>
           <li><strong>التهديدات المادية والبيئية:</strong> انقطاع التيار، الحرارة المرتفعة، السرقة، أو تلف وسائط التخزين.</li>
         </ul>
         <figure class="figure-block">
-          <figcaption>${I('diagram', 15)} شكل (٢): خريطة الفئات السبع المستقلة للبرمجيات الخبيثة وبروتوكول الاستجابة الفورية</figcaption>
+          <figcaption>${I('diagram', 15)} <span>شكل (٢): خريطة الفئات السبع للبرمجيات الخبيثة وبروتوكول الاستجابة الفورية</span></figcaption>
           <div id="svg-malware-wrap"></div>
         </figure>
         <div data-lab-id="malware" id="lab-malware-explorer"></div>
@@ -293,9 +293,9 @@
         ${printFooterHtml(7)}
       </section>`,
 
-      /* PAGE 8: UNIT 2 PART 2 — INCIDENT DRILL + ACTIVITY 2 + QUIZ 2 (with Q4!) */
+      /* PAGE 8: UNIT 2 PART 2 — INCIDENT DRILL + ACTIVITY 2 + QUIZ 2 (with Q4) */
       `<section class="book-page" data-book-page="8" data-active="false" aria-label="الوحدة الثانية: الاستجابة والنشاط والتقويم">
-        ${bannerHtml('الوحدة الثانية — التطبيق والاستجابة', 'بروتوكول الاستجابة الفورية ونشاط وتقويم الوحدة الثانية', 'alert')}
+        ${bannerHtml('الوحدة الثانية: التطبيق والاستجابة', 'بروتوكول الاستجابة الفورية ونشاط وتقويم الوحدة الثانية')}
         <div data-lab-id="incident" id="lab-incident-drill"></div>
         <div id="activity-a2"></div>
         <div data-quiz-id="u2" id="quiz-u2"></div>
@@ -304,8 +304,8 @@
 
       /* PAGE 9: UNIT 3 OPENER + CHANNELS + TECHNICAL INDICATORS + RED FLAGS */
       `<section class="book-page" data-book-page="9" data-active="false" aria-label="الوحدة الثالثة: الهندسة الاجتماعية والتصيد">
-        ${unitHeroHtml('../assets/illustrations/unit3_phishing_hook.jpg', 'عدسة مكبرة زرقاء تفحص رسالة بريدية مشبوهة بجانب هاتف ذكي يصدر موجات مكالمة للتوعية بالتصيد الصوتي', 'الوحدة الثالثة · ص ٩–١٠', 'الهندسة الاجتماعية والتصيد الإلكتروني (Phishing)')}
-        <p class="prose">تستثمر الهندسة الاجتماعية العنصر البشري عبر التلاعب النفسي (الاستعجال المصطنع، الخوف، الطمع، وانتحال السلطة) لانتزاع بيانات سرية أو تنفيذ إجراء غير آمن <bdi dir="ltr" style="white-space:nowrap;">(NIST, 2024)</bdi>.</p>
+        ${unitHeroHtml('../assets/illustrations/unit3_phishing_hook.jpg', 'عدسة مكبرة زرقاء تفحص رسالة بريدية مشبوهة بجانب هاتف ذكي يصدر موجات مكالمة للتوعية بالتصيد الصوتي', 'الوحدة الثالثة (ص ٩–١٠)', 'الهندسة الاجتماعية والتصيد الإلكتروني (Phishing)')}
+        <p class="prose">تستثمر الهندسة الاجتماعية العنصر البشري عبر التلاعب النفسي (الاستعجال المصطنع، الخوف، الطمع، وانتحال السلطة) لانتزاع بيانات سرية أو تنفيذ إجراء غير آمن <bdi dir="ltr" class="bidi-keep">(NIST, 2024)</bdi>.</p>
         ${makeTable(
           'قنوات التصيد الأربع',
           ['قناة التصيد', 'الوسيط المستخدم', 'الخصائص وأسلوب الاستهداف'],
@@ -315,13 +315,13 @@
             esc(c.desc),
           ])
         )}
-        <h3 class="subhead">${I('lab', 17)} مؤشرات الفحص التقني للبريد الإلكتروني والنطاقات</h3>
+        <h3 class="subhead">${I('lab', 17)} <span>مؤشرات الفحص التقني للبريد الإلكتروني والنطاقات</span></h3>
         <ul class="clean-list">
           <li><strong>تزوير النطاق وهجمات <bdi dir="ltr">Homograph</bdi>:</strong> استبدال أحرف متشابهة بصرياً (مثل <bdi dir="ltr">paypa1</bdi> بدلاً من <bdi dir="ltr">paypal</bdi>) لخداع القارئ.</li>
           <li><strong>معاينة الوجهة الحقيقية للرابط (<bdi dir="ltr">URL Hover</bdi>):</strong> قراءة النطاق الذي يسبق أول علامة (<bdi dir="ltr">/</bdi>) مباشرةً دون نقر.</li>
           <li><strong>التحقق من أصالة البريد (<bdi dir="ltr">SPF / DKIM</bdi>):</strong> آليات خادمية تتحقق من صدور الرسالة من الخادم المعتمد للنطاق وعدم العبث برأسها.</li>
         </ul>
-        <h3 class="subhead">${I('alert', 17)} العلامات الحمراء الخمس لكشف رسالة التصيد</h3>
+        <h3 class="subhead">${I('alert', 17)} <span>العلامات الحمراء الخمس لكشف رسالة التصيد</span></h3>
         ${makeTable(
           'العلامات الحمراء الخمس في رسائل التصيد',
           ['موضع الفحص', 'مؤشر الخطر', 'الممارسة الآمنة'],
@@ -336,13 +336,13 @@
         ${printFooterHtml(9)}
       </section>`,
 
-      /* PAGE 10: UNIT 3 RESTORED WORKED EXAMPLE + PHISHING LAB + VISHING + ACTIVITY 3 + QUIZ 3 (with Q4!) */
+      /* PAGE 10: UNIT 3 WORKED EXAMPLE + PHISHING LAB + VISHING + ACTIVITY 3 + QUIZ 3 */
       `<section class="book-page" data-book-page="10" data-active="false" aria-label="الوحدة الثالثة: المثال المحلول ومختبر التصيد والتقويم">
-        ${bannerHtml('الوحدة الثالثة — المختبر والتقويم', 'المثال المحلول ومختبر التصيد ومحاكاة Vishing وتقويم ٣', 'mail')}
+        ${bannerHtml('الوحدة الثالثة: المختبر والتقويم', 'المثال المحلول ومختبر التصيد ومحاكاة Vishing وتقويم ٣')}
         <div class="panel">
-          <div class="panel-head">${I('example')} ${esc(W.title)}</div>
+          <div class="panel-head">${I('example')} <span>${esc(W.title)}</span></div>
           <div class="panel-body">
-            <p class="prose" style="font-size:0.86rem; margin-block-end:0.3rem;"><strong>الرسالة:</strong> ${esc(W.sender)} — ${esc(W.body)}</p>
+            <p class="prose" style="font-size:0.86rem; margin-block-end:0.3rem;"><strong>الرسالة:</strong> ${esc(W.sender)}، ${esc(W.body)}</p>
             <ol class="clean-list" style="margin:0.2rem 0 0; font-size:0.84rem;">
               ${W.steps.map((st) => `<li>${esc(st)}</li>`).join('')}
             </ol>
@@ -356,8 +356,8 @@
       </section>`,
 
       /* PAGE 11: UNIT 4 OPENER + PASSWORD LAB + FW/EDR SIM + TABLE + NETWORKS */
-      `<section class="book-page" data-book-page="11" data-active="false" aria-label="الوحدة الرابعة: كلمات المرور وFirewall وVPN">
-        ${unitHeroHtml('../assets/illustrations/unit4_vault_backup.jpg', 'ثلاث طبقات متكاملة لحماية البيانات: حاسوب محمول وقرص SSD خارجي وسحابة مشفرة متصلة بمسارات آمنة', 'الوحدة الرابعة · ص ١١–١٣', 'آليات الحماية العملية: كلمات المرور وFirewall وVPN')}
+      `<section class="book-page" data-book-page="11" data-active="false" aria-label="الوحدة الرابعة: كلمات المرور وجدار الحماية والشبكات">
+        ${unitHeroHtml('../assets/illustrations/unit4_vault_backup.jpg', 'ثلاث طبقات لحماية البيانات: حاسوب محمول وقرص SSD خارجي وسحابة مشفرة متصلة بمسارات آمنة', 'الوحدة الرابعة (ص ١١–١٣)', 'كلمات المرور وجدار الحماية والشبكات الآمنة')}
         <p class="prose">ترتفع مقاومة كلمة المرور لهجمات التخمين (<bdi dir="ltr">Brute-Force</bdi>) أُسياً بزيادة طولها وتنوع رموزها؛ فاستخدم عبارة مرور فريدة (١٤ خانة فأكثر) مع مدير كلمات مرور مشفّر ومصادقة ثنائية <bdi dir="ltr">TOTP / FIDO2</bdi> (<bdi dir="ltr">NIST, 2024</bdi>).</p>
         <div data-lab-id="entropy" id="lab-password"></div>
         <div id="lab-fw-edr"></div>
@@ -366,7 +366,7 @@
           ['معيار المقارنة', 'جدار الحماية (Firewall)', 'مكافح الفيروسات وأنظمة EDR'],
           D.firewallVsEdr.map((r) => [esc(r.criterion), esc(r.firewall), esc(r.edr)])
         )}
-        <h3 class="subhead">${I('network', 17)} تأمين الشبكات العامة (<bdi dir="ltr">HTTPS/TLS</bdi> و<bdi dir="ltr">VPN</bdi>)</h3>
+        <h3 class="subhead">${I('network', 17)} <span>تأمين الشبكات العامة: <bdi dir="ltr">HTTPS/TLS</bdi>، <bdi dir="ltr">VPN</bdi></span></h3>
         <ul class="clean-list" style="font-size:0.9rem;">
           <li><strong>هجمات الرجل في المنتصف (<bdi dir="ltr">MitM</bdi>):</strong> تزداد في الواي فاي المفتوح بالمقاهي والمطارات (<bdi dir="ltr">Stallings &amp; Brown, 2018</bdi>).</li>
           <li><strong>تشفير النقل (<bdi dir="ltr">HTTPS / TLS</bdi>):</strong> تحقق من رمز القفل وشهادة الأمان قبل إدخال أي بيانات.</li>
@@ -375,9 +375,9 @@
         ${printFooterHtml(11)}
       </section>`,
 
-      /* PAGE 12: BACKUP TYPES + FIXED RTL 3-2-1 SVG + VALIDATOR + 120S PRACTICAL WALKTHROUGH */
+      /* PAGE 12: BACKUP TYPES + RTL 3-2-1 SVG + VALIDATOR + PRACTICAL WALKTHROUGH */
       `<section class="book-page" data-book-page="12" data-active="false" aria-label="الوحدة الرابعة: النسخ الاحتياطي وقاعدة 3-2-1">
-        ${bannerHtml('الوحدة الرابعة — النسخ الاحتياطي', 'أنواع النسخ الاحتياطي وقاعدة النسخ الذهبية (3-2-1)', 'cloud')}
+        ${bannerHtml('الوحدة الرابعة: النسخ الاحتياطي', 'أنواع النسخ الاحتياطي وقاعدة النسخ الذهبية (3-2-1)')}
         <p class="prose">يمثل النسخ الاحتياطي خط الدفاع الأخير ضد أعطال الأجهزة وبرمجيات الفدية؛ ويُختار نوعه وفق حجم البيانات وزمن الاسترداد المطلوب (<bdi dir="ltr">RTO</bdi>):</p>
         ${makeTable(
           'مقارنة أنواع النسخ الاحتياطي',
@@ -385,13 +385,13 @@
           D.backupTypes.map((b) => [esc(b.type), esc(b.how), esc(b.pro), esc(b.con)])
         )}
         <figure class="figure-block">
-          <figcaption>${I('cloud', 15)} شكل (٣): قاعدة النسخ الاحتياطي الذهبية (<bdi dir="ltr">3-2-1</bdi>) — تتفاعل مع المدقق أدناه</figcaption>
+          <figcaption>${I('cloud', 15)} <span>شكل (٣): قاعدة النسخ الاحتياطي الذهبية (<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>) تتفاعل مع المدقق أدناه</span></figcaption>
           <div id="svg-backup-wrap"></div>
         </figure>
         <div data-lab-id="backup321" id="lab-backup321"></div>
         <div id="lab-u4-walkthrough"></div>
         <div class="panel panel-amber">
-          <div class="panel-head">${I('lock')} مبدأ الامتياز الأقل (<bdi dir="ltr">Principle of Least Privilege</bdi>)</div>
+          <div class="panel-head">${I('lock')} <span>مبدأ الامتياز الأقل (<bdi dir="ltr">Principle of Least Privilege</bdi>)</span></div>
           <div class="panel-body">
             <p class="prose" style="margin:0; font-size:0.88rem;">لا تعمل بحساب المدير (<bdi dir="ltr">Administrator</bdi>) أثناء التصفح اليومي؛ استخدم حساباً قياسياً محدود الصلاحيات لتقليل أثر أي برمجية خبيثة.</p>
           </div>
@@ -399,9 +399,9 @@
         ${printFooterHtml(12)}
       </section>`,
 
-      /* PAGE 13: UNIT 4 ACTIVITY + QUIZ 4 (with Q3 & Q4!) + INTERACTIVE READINESS CHECKLIST */
+      /* PAGE 13: UNIT 4 ACTIVITY + QUIZ 4 (with Q3 & Q4) + INTERACTIVE READINESS CHECKLIST */
       `<section class="book-page" data-book-page="13" data-active="false" aria-label="نشاط وتقويم الوحدة الرابعة">
-        ${bannerHtml('تطبيق وتقويم الوحدة ٤', 'النشاط التطبيقي والتقويم البنائي للوحدة الرابعة', 'quiz')}
+        ${bannerHtml('تطبيق وتقويم الوحدة الرابعة', 'النشاط التطبيقي والتقويم البنائي للوحدة الرابعة')}
         <div id="activity-a4"></div>
         <div data-quiz-id="u4" id="quiz-u4"></div>
         <div id="lab-readiness"></div>
@@ -410,26 +410,26 @@
 
       /* PAGE 14: FINAL COMPREHENSIVE EXAM + CASE STUDY */
       `<section class="book-page" data-book-page="14" data-active="false" aria-label="التقويم الشامل ودراسة الحالة">
-        ${bannerHtml('التقويم الختامي', 'التقويم البنائي الشامل لوحدات الكتيب الأربع', 'checkSquare')}
-        <p class="prose" style="font-size:0.9rem;">يقيس هذا التقويم الشامل مدى تحقق الأهداف الإجرائية الثمانية عبر ٥ أسئلة اختيار من متعدد، و٤ عبارات صواب/خطأ، ودراسة حالة تطبيقية متكاملة.</p>
+        ${bannerHtml('التقويم الختامي', 'التقويم البنائي الشامل لوحدات الكتيب الأربع')}
+        <p class="prose" style="font-size:0.9rem;">يقيس هذا التقويم مدى تحقق الأهداف الإجرائية الثمانية عبر ٥ أسئلة اختيار من متعدد، و٤ عبارات صواب/خطأ، ودراسة حالة تطبيقية.</p>
         <div data-quiz-id="final" id="quiz-final"></div>
         ${printFooterHtml(14)}
       </section>`,
 
       /* PAGE 15: MASTERY DASHBOARD + FEEDBACK KEY + 7 VERIFIED REFERENCES */
       `<section class="book-page" data-book-page="15" data-active="false" aria-label="التغذية الراجعة والمراجع">
-        ${bannerHtml('التغذية الراجعة والمراجع', 'لوحة الإتقان ومفتاح الإجابات والمراجع المعتمدة', 'book')}
+        ${bannerHtml('الختام', 'لوحة الإتقان ومفتاح الإجابات والمراجع المعتمدة')}
         <div id="feedback-report"></div>
         ${makeTable(
           'مفتاح الإجابات التفسيري وروابط المراجعة',
           ['التقويم', 'الإجابات الصحيحة والتفسير العلمي الموجز', 'للمراجعة'],
           D.feedbackKey.map((f) => [
             esc(f.label),
-            esc(f.summary).replace(/3-2-1/g, '<bdi dir="ltr">3-2-1</bdi>'),
+            fmtBidi(f.summary),
             `<button type="button" class="inline-link-btn" data-goto="${f.reviewPage}">${esc(f.reviewLabel)}</button>`,
           ])
         )}
-        <h3 class="subhead">${I('book', 17)} المراجع العلمية المعتمدة (موثقة وفق <bdi dir="ltr">APA 7</bdi>)</h3>
+        <h3 class="subhead">${I('book', 17)} <span>المراجع العلمية المعتمدة</span></h3>
         <ul class="clean-list" style="margin-block-end:0;">
           ${D.references.map((r) => `<li class="ref-item ${r.lang === 'en' ? 'ref-en' : ''}">${esc(r.text)}</li>`).join('')}
         </ul>
@@ -566,24 +566,36 @@
     let isOpen = false;
     let closeTimer = null;
 
+    let shouldRestoreFocus = true;
+
     const finalizeClose = () => {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
       if (drawer.open) drawer.close();
       isOpen = false;
       openBtn.setAttribute('aria-expanded', 'false');
-      openBtn.focus();
+      if (shouldRestoreFocus) openBtn.focus();
+      else {
+        const heading = document.querySelector('.book-page[data-active="true"] h1, .book-page[data-active="true"] h2');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      }
+      shouldRestoreFocus = true;
     };
 
     const openDrawer = () => {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+      shouldRestoreFocus = true;
       drawer.showModal();
       openBtn.setAttribute('aria-expanded', 'true');
       scroller.scrollLeft = 0;
       requestAnimationFrame(() => { isOpen = true; });
     };
 
-    const closeDrawer = () => {
+    const closeDrawer = (restoreFocus = true) => {
       if (!drawer.open) return;
+      shouldRestoreFocus = restoreFocus;
       isOpen = false;
       const targetLeft = scroller.scrollWidth > scroller.clientWidth ? -scroller.offsetWidth : 0;
       scroller.scrollTo({ left: targetLeft, behavior: 'smooth' });
@@ -591,9 +603,9 @@
     };
 
     openBtn.addEventListener('click', openDrawer);
-    closeBtn.addEventListener('click', closeDrawer);
-    drawer.addEventListener('cancel', (e) => { e.preventDefault(); closeDrawer(); });
-    scroller.addEventListener('click', (e) => { if (e.target === scroller) closeDrawer(); });
+    closeBtn.addEventListener('click', () => closeDrawer(true));
+    drawer.addEventListener('cancel', (e) => { e.preventDefault(); closeDrawer(true); });
+    scroller.addEventListener('click', (e) => { if (e.target === scroller) closeDrawer(true); });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -618,7 +630,7 @@
       const link = e.target.closest('[data-goto]');
       if (link) {
         window.BookletRouter.goToPage(Number(link.dataset.goto));
-        closeDrawer();
+        closeDrawer(false);
       }
     });
   }
@@ -729,6 +741,7 @@
     });
 
     window.addEventListener('hashchange', () => {
+      if (window.BookletRouter.isSuppressingHash && window.BookletRouter.isSuppressingHash()) return;
       const route = window.BookletRouter.parseHash();
       window.BookletRouter.goToPage(route.page, { lab: route.lab, quiz: route.quiz, instant: true });
     });

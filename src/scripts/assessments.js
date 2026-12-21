@@ -24,7 +24,7 @@
       const defOpts = act.defenseOptions || [];
       container.innerHTML = `
         <div class="panel panel-amber">
-          <div class="panel-head">${I('activity')} ${esc(act.title)}</div>
+          <div class="panel-head">${I('activity')} <span>${esc(act.title)}</span></div>
           <div class="panel-body">
             <p class="prose">${esc(act.prompt)}</p>
             ${act.items.map((it) => `
@@ -70,10 +70,10 @@
           if (okPillar && okDef) {
             score++;
             fb.style.color = 'var(--brand-emerald)';
-            fb.textContent = `✓ ممتاز — الضلع: ${labelMap[it.answer]} | الآلية: ${it.defense}`;
+            fb.textContent = `✓ ممتاز، الضلع: ${labelMap[it.answer]}، الآلية: ${it.defense}`;
           } else {
             fb.style.color = 'var(--brand-crimson)';
-            fb.textContent = `✗ الصحيح: ${labelMap[it.answer]} — الآلية: ${it.defense}`;
+            fb.textContent = `✗ الصحيح: ${labelMap[it.answer]}، الآلية: ${it.defense}`;
           }
         });
         const all = Object.assign({}, window.BookletStorage.loadState().activities, { [activityId]: answers });
@@ -89,7 +89,7 @@
     if (act.kind === 'diagnosis') {
       container.innerHTML = `
         <div class="panel panel-amber">
-          <div class="panel-head">${I('activity')} ${esc(act.title)}</div>
+          <div class="panel-head">${I('activity')} <span>${esc(act.title)}</span></div>
           <div class="panel-body">
             <p class="prose">${esc(act.prompt)}</p>
             ${act.items.map((it, idx) => `
@@ -100,7 +100,7 @@
                   <input id="act-${activityId}-${it.id}-act" class="lab-input" type="text" data-diag="${it.id}-act" aria-label="الحالة ${AR_NUM(idx + 1)}: أول إجراء وقائي" value="${esc(saved[`${it.id}-act`] || '')}" placeholder="أول إجراء وقائي..." />
                 </div>
                 <div class="diag-model feedback-note" style="display:none; margin-block-start:0.4rem;">
-                  <strong>الإجابة النموذجية:</strong> ${esc(it.modelType)} — <strong>أول إجراء:</strong> ${esc(it.modelAction)}
+                  <strong>الإجابة النموذجية:</strong> ${esc(it.modelType)}؛ <strong>أول إجراء:</strong> ${esc(it.modelAction)}
                 </div>
               </div>`).join('')}
             <button type="button" class="btn btn-amber btn-sm" id="act-reveal-${activityId}">حفظ إجاباتي وعرض نموذج التحليل</button>
@@ -121,10 +121,10 @@
     }
 
     /* reflection activity */
-    const safeBidi = (s) => esc(s).replace(/3-2-1/g, '<bdi dir="ltr" style="white-space:nowrap;">3&#8209;2&#8209;1</bdi>');
+    const safeBidi = (s) => esc(s).replace(/3-2-1/g, '<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>');
     container.innerHTML = `
       <div class="panel panel-amber">
-        <div class="panel-head">${I('activity')} ${safeBidi(act.title)}</div>
+        <div class="panel-head">${I('activity')} <span>${safeBidi(act.title)}</span></div>
         <div class="panel-body">
           <p class="prose">${safeBidi(act.prompt)}</p>
           ${act.fields.map((f) => `
@@ -195,10 +195,10 @@
 
     const caseHtml = quiz.caseStudy
       ? `<div class="panel panel-amber" style="margin-block-start:0.75rem;">
-          <div class="panel-head">${I('example')} دراسة حالة تطبيقية شاملة (الهدف الإجرائي ٨)</div>
+          <div class="panel-head">${I('example')} <span>دراسة حالة تطبيقية (الهدف الإجرائي ٨)</span></div>
           <div class="panel-body">
             <p class="prose">${esc(quiz.caseStudy.scenario)}</p>
-            <label for="case-study-input" style="display:block;font-weight:700;margin-block-end:0.25rem;">اذكر ٣ أخطاء أمنية و٣ إجراءات وقائية متكاملة:</label>
+            <label for="case-study-input" style="display:block;font-weight:700;margin-block-end:0.25rem;">اذكر ٣ أخطاء أمنية و٣ إجراءات وقائية:</label>
             <textarea id="case-study-input" class="lab-textarea" placeholder="اكتب تحليلك هنا...">${esc((savedQuiz && savedQuiz.caseText) || '')}</textarea>
             <button type="button" class="btn btn-amber btn-sm" id="case-reveal-btn" style="margin-block-start:0.45rem;">عرض نموذج تحليل دراسة الحالة</button>
             <div id="case-model-box" class="feedback-note feedback-ok" style="display:none;">
@@ -208,9 +208,10 @@
         </div>`
       : '';
 
+    const quizPanelTitle = quizId === 'final' ? 'أسئلة التقويم الشامل' : quiz.title;
     container.innerHTML = `
       <div class="panel panel-emerald">
-        <div class="panel-head">${I('quiz')} ${esc(quiz.title)}</div>
+        <div class="panel-head">${I('quiz')} <span>${esc(quizPanelTitle)}</span></div>
         <div class="panel-body">
           ${itemsHtml}
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.55rem; margin-block-start:0.55rem;">
@@ -233,7 +234,7 @@
         const slot = container.querySelector(`#fb-${item.id}`);
         slot.innerHTML = `
           <div class="feedback-note ${ok ? 'feedback-ok' : 'feedback-err'}">
-            <strong>${ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'}</strong> — ${esc(item.explanation)}
+            <strong>${ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'}:</strong> ${esc(item.explanation)}
             <button type="button" class="inline-link-btn" data-goto="${item.reviewPage}" style="margin-inline-start:0.45rem;">مراجعة ص ${AR_NUM(item.reviewPage)}</button>
           </div>`;
       });
@@ -272,9 +273,17 @@
       if (caseInp) caseInp.value = '';
       const caseBox = container.querySelector('#case-model-box');
       if (caseBox) caseBox.style.display = 'none';
+      const curShort = Object.assign({}, window.BookletStorage.loadState().shortAnswers);
+      (quiz.shortItems || []).forEach((sh) => {
+        const ta = container.querySelector(`#short-${sh.id}`);
+        if (ta) ta.value = '';
+        const box = container.querySelector(`#short-fb-${sh.id}`);
+        if (box) box.style.display = 'none';
+        delete curShort[sh.id];
+      });
       const stateQ = Object.assign({}, window.BookletStorage.loadState().quizzes);
       delete stateQ[quizId];
-      window.BookletStorage.saveState({ quizzes: stateQ });
+      window.BookletStorage.saveState({ quizzes: stateQ, shortAnswers: curShort });
       mountFeedbackKey(document.getElementById('feedback-report'));
     });
 
@@ -334,17 +343,17 @@
     const pd = st.preDiagnostic || {};
     const pdCount = ['pd1', 'pd2', 'pd3'].filter((id) => pd[id] === 'yes').length;
     const pdLine = Object.keys(pd).length
-      ? ` · التشخيص التمهيدي (ص ٣): ${AR_NUM(pdCount)}/٣ ممارسات مفعّلة`
+      ? `، التشخيص التمهيدي (ص ٣): ${AR_NUM(pdCount)}/٣ ممارسات مفعّلة`
       : '';
     const overallPct = total > 0 ? Math.round((got / total) * 100) : 0;
     container.innerHTML = `
       <div class="panel">
-        <div class="panel-head">${I('shield')} لوحة متابعة الإتقان الذاتي للمتعلم</div>
+        <div class="panel-head">${I('shield')} <span>لوحة متابعة الإتقان الذاتي</span></div>
         <div class="panel-body">
           <div class="lab-grid-2" style="margin-block-end:0.55rem;">${chips}</div>
           <progress class="meter-bar" max="100" value="${overallPct}" aria-label="نسبة الإتقان الكلية" style="margin-block-end:0.45rem;"></progress>
           <p class="prose" style="margin:0; font-weight:700; font-size:0.88rem;">
-            ${total > 0 ? `المجموع المحسوب: ${got} / ${total} (${overallPct}%) — تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.` : `ابدأ بحل التقويمات المرحلية والتقويم الشامل في ص ١٤ ليظهر تقرير إتقانك هنا تلقائياً — تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.`}
+            ${total > 0 ? `المجموع المحسوب: ${got} / ${total} (${overallPct}%). تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.` : `ابدأ بحل التقويمات المرحلية والتقويم الشامل في ص ١٤ ليظهر تقرير إتقانك هنا. تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.`}
           </p>
         </div>
       </div>`;

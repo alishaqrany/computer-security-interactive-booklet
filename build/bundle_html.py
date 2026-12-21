@@ -72,7 +72,7 @@ def main():
             js_text = f.read()
         for rel, uri in asset_uris.items():
             js_text = js_text.replace(rel, uri)
-        js_text = js_text.replace('</script>', '<\\/script>')
+        js_text = re.sub(r'</script>', r'<\/script>', js_text, flags=re.IGNORECASE)
         return f'<script>\n{js_text}\n</script>'
 
     html = re.sub(r'<script\s+src="([^"]+)"></script>', replace_js, html)
