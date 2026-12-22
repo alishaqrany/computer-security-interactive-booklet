@@ -26,7 +26,7 @@
         <div class="panel-head">${I('mail')} <span>مختبر كشف التصيد داخل البريد المزيف</span></div>
         <div class="panel-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-block-end:0.5rem;">
-            <span style="font-size:0.86rem;">انقر على المواضع المشبوهة الخمسة (ومرّر المؤشر فوق الرابط لمعاينة الوجهة الحقيقية):</span>
+            <span style="font-size:0.86rem;">اختر المواضع المشبوهة الخمسة:</span>
             <strong id="phishing-score" class="mono-ltr" style="color:var(--brand-primary);">0/5</strong>
           </div>
           <div class="email-mock">
@@ -51,8 +51,8 @@
               لتأكيد هويتك.
             </div>
           </div>
-          <div id="phishing-feedback" class="feedback-note" aria-live="polite">انقر على أول موضع مشبوه لعرض سبب الخطورة.</div>
-          <button type="button" class="btn btn-sm" id="phishing-reset" style="margin-block-start:0.48rem;">إعادة تعيين المختبر</button>
+          <div id="phishing-feedback" class="feedback-note" style="display:none;" aria-live="polite"></div>
+          <button type="button" class="btn btn-sm" id="phishing-reset" style="margin-block-start:0.48rem;">إعادة</button>
         </div>
       </div>`;
 
@@ -65,16 +65,19 @@
       });
       scoreEl.textContent = `${found.size}/5`;
       if (found.size === 5) {
+        fb.style.display = 'block';
         fb.className = 'feedback-note feedback-ok';
         fb.textContent = lastFlag
           ? `✓ أتممت اكتشاف العلامات الخمس (5/5)! آخر موضع (${lastFlag.label}): ${lastFlag.note}`
           : '✓ أتممت اكتشاف العلامات الخمس (5/5)!';
       } else if (lastFlag) {
+        fb.style.display = 'block';
         fb.className = 'feedback-note feedback-ok';
         fb.textContent = `✓ ${lastFlag.label}: ${lastFlag.note}`;
       } else {
+        fb.style.display = 'none';
         fb.className = 'feedback-note';
-        fb.textContent = 'انقر على أول موضع مشبوه لعرض سبب الخطورة.';
+        fb.textContent = '';
       }
     };
 
@@ -114,7 +117,7 @@
                 <span class="caller-avatar">${I('phone', 18)}</span>
                 <div style="line-height:1.2;">
                   <strong style="font-size:0.9rem; color:var(--brand-sapphire);">متصل يدّعي أنه الدعم الفني</strong>
-                  <div class="mono-ltr" style="font-size:0.74rem; color:var(--brand-crimson);">Spoofed Caller ID (00:45)</div>
+                  <div class="mono-ltr" style="font-size:0.74rem; color:var(--brand-crimson);">Spoofed Caller ID</div>
                 </div>
               </div>
               <div class="waveform" id="vishing-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
@@ -122,7 +125,7 @@
             <div class="call-bubble"><strong>${esc(script[0].speaker)}:</strong> «${esc(script[0].text)}»</div>
             <div class="call-bubble"><strong>${esc(script[1].speaker)}:</strong> «${esc(script[1].text)}»</div>
             <div style="display:flex; gap:0.4rem; margin-block:0.45rem;">
-              <button type="button" class="btn btn-sm btn-soft" id="vishing-play-btn">${I('volume', 14)} تشغيل المحاكاة الصوتية</button>
+              <button type="button" class="btn btn-sm btn-soft" id="vishing-play-btn">${I('volume', 14)} استماع</button>
               <button type="button" class="btn btn-sm" id="vishing-stop-btn" style="display:none;">${I('stop', 13)} إيقاف</button>
             </div>
             <p class="prose" style="font-weight:700; margin-block:0.4rem 0.35rem; font-size:0.9rem;">${esc(decision.text)}</p>
@@ -237,7 +240,7 @@
       <div class="panel panel-teal">
         <div class="panel-head">${I('key')} <span>حاسبة إنتروبيا كلمة المرور وزمن التخمين</span></div>
         <div class="panel-body">
-          <label for="pw-input" style="display:block;font-weight:700;margin-block-end:0.3rem;font-size:0.88rem;">جرّب عبارة مرور افتراضية (تُحسب محلياً ولا تُرسل لأي خادم):</label>
+          <label for="pw-input" style="display:block;font-weight:700;margin-block-end:0.3rem;font-size:0.88rem;">اختبر عبارة مرور (محلياً):</label>
           <input id="pw-input" class="lab-input mono-ltr" type="text" value="12345678" autocomplete="off" />
           <progress id="pw-meter" class="meter-bar" max="100" value="15" style="margin-block:0.5rem;"></progress>
           <div id="pw-result" class="feedback-note" aria-live="polite"></div>
@@ -270,7 +273,7 @@
     };
     container.innerHTML = `
       <div class="panel">
-        <div class="panel-head">${I('shield')} <span>محاكي تشخيصي: أي خط دفاع يوقف التهديد؟</span></div>
+        <div class="panel-head">${I('shield')} <span>أي خط دفاع يوقف التهديد؟</span></div>
         <div class="panel-body">
           <div class="tab-strip" role="group" aria-label="سيناريوهات الدفاع بين Firewall وEDR">
             <button type="button" class="tab-chip" data-threat="portscan" aria-pressed="true">فحص منافذ خارجي</button>
@@ -533,8 +536,8 @@
     const sync = () => {
       stEl.className = checked.size === list.length ? 'feedback-note feedback-ok' : 'feedback-note';
       stEl.textContent = checked.size === list.length
-        ? '✓ أنت مستعد تماماً للانتقال إلى التقويم الشامل ودراسة الحالة في ص ١٤!'
-        : `تحققت من ${checked.size} من ${list.length} مهارات.`;
+        ? '✓ جاهز للتقويم الشامل (ص ١٤).'
+        : `${checked.size} / ${list.length}`;
     };
     sync();
     container.addEventListener('change', (e) => {

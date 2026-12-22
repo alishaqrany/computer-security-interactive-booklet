@@ -139,7 +139,7 @@
           <span><strong>الفئة المستهدفة:</strong> طلاب الفرقة الرابعة حاسب آلي، جامعة المنيا</span>
           <span><strong>إعداد:</strong> ${esc(M.researcher)}</span>
           <span><strong>إشراف:</strong> ${esc(M.supervisor)}</span>
-          <span><strong>١٥ صفحة تفاعلية</strong>، ${esc(M.year)}</span>
+          <span><strong>١٥ صفحة</strong>، ${esc(M.year)}</span>
         </div>
         ${printFooterHtml(1)}
       </section>`,
@@ -147,25 +147,25 @@
       /* PAGE 2: VISUAL ROADMAP, SVG ICON LEGEND, CHAPTER CARDS */
       `<section class="book-page" data-book-page="2" data-active="false" aria-label="إرشادات الاستخدام">
         ${bannerHtml('دليل المتعلم', 'إرشادات الاستخدام وخارطة التنقل داخل الكتيب')}
-        <p class="prose">صُمم هذا الكتيب التفاعلي لطلاب الفرقة الرابعة حاسب آلي بجامعة المنيا لدمج الشرح العلمي والرسوم التوضيحية مع مختبرات عملية تعمل داخل المتصفح دون اتصال، وتقويم بنائي بتغذية راجعة فورية.</p>
+        <p class="prose">دليل علمي وتطبيقي في أمن الحاسب لطلاب الفرقة الرابعة حاسب آلي بجامعة المنيا.</p>
 
         <h3 class="subhead">${I('compass', 17)} <span>خطوات الدراسة</span></h3>
         <div class="roadmap-grid">
-          <div class="roadmap-step"><span class="roadmap-num">١</span><strong>تحديد الأهداف</strong><p>ابدأ بالهدف العام والأهداف الإجرائية في <button type="button" class="inline-link-btn" data-goto="3">ص ٣</button> والتشخيص الذاتي.</p></div>
-          <div class="roadmap-step"><span class="roadmap-num">٢</span><strong>تأمل المخططات</strong><p>استكشف الأشكال التفاعلية (<bdi dir="ltr">CIA</bdi>، البرمجيات، <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>).</p></div>
-          <div class="roadmap-step"><span class="roadmap-num">٣</span><strong>تجربة المختبرات</strong><p>جرّب محاكي <bdi dir="ltr">SHA-256</bdi> ومختبر التصيد وحاسبة الإنتروبيا محلياً.</p></div>
-          <div class="roadmap-step"><span class="roadmap-num">٤</span><strong>المثال ثم النشاط</strong><p>راجع المثال المحلول قبل تنفيذ الأنشطة التطبيقية الأربعة.</p></div>
-          <div class="roadmap-step"><span class="roadmap-num">٥</span><strong>التقويم والمراجعة</strong><p>اختبر إتقانك في <button type="button" class="inline-link-btn" data-goto="14">ص ١٤</button> وتابع تقريرك في <button type="button" class="inline-link-btn" data-goto="15">ص ١٥</button>.</p></div>
+          <div class="roadmap-step"><span class="roadmap-num">١</span><strong>تحديد الأهداف</strong><p>راجع الأهداف في <button type="button" class="inline-link-btn" data-goto="3">ص ٣</button> والتشخيص الذاتي.</p></div>
+          <div class="roadmap-step"><span class="roadmap-num">٢</span><strong>المخططات</strong><p>تصفّح أشكال <bdi dir="ltr">CIA</bdi> والبرمجيات وقاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>.</p></div>
+          <div class="roadmap-step"><span class="roadmap-num">٣</span><strong>المختبرات</strong><p>جرّب <bdi dir="ltr">SHA-256</bdi> ومختبر التصيد وحاسبة الإنتروبيا.</p></div>
+          <div class="roadmap-step"><span class="roadmap-num">٤</span><strong>المثال ثم النشاط</strong><p>ادرس المثال المحلول قبل حل الأنشطة الأربعة.</p></div>
+          <div class="roadmap-step"><span class="roadmap-num">٥</span><strong>التقويم</strong><p>حل الاختبار في <button type="button" class="inline-link-btn" data-goto="14">ص ١٤</button> وراجع <button type="button" class="inline-link-btn" data-goto="15">ص ١٥</button>.</p></div>
         </div>
 
-        <h3 class="subhead">${I('info', 17)} <span>دليل رموز التفاعل</span></h3>
+        <h3 class="subhead">${I('info', 17)} <span>رموز التفاعل</span></h3>
         <div class="legend-grid">
-          <div class="legend-card"><span class="legend-badge blue">${I('diagram', 18)}</span><div><strong>مخطط تفاعلي</strong><span>انقر على عناصر الرسم لاستكشاف الشرح والأمثلة المرتبطة مباشرة.</span></div></div>
-          <div class="legend-card"><span class="legend-badge teal">${I('lab', 18)}</span><div><strong>مختبر عملي</strong><span>محاكاة داخل المتصفح لتعديل المدخلات ورصد النتائج فورياً.</span></div></div>
-          <div class="legend-card"><span class="legend-badge blue">${I('video', 18)}</span><div><strong>شرح بصري متحرك</strong><span>تسلسل مشاهد مؤقتة مع قراءة صوتية اختيارية.</span></div></div>
-          <div class="legend-card"><span class="legend-badge amber">${I('example', 18)}</span><div><strong>مثال تشخيصي محلول</strong><span>نموذج تحليلي يوضح خطوات التفكير قبل النشاط المستقل.</span></div></div>
-          <div class="legend-card"><span class="legend-badge amber">${I('activity', 18)}</span><div><strong>نشاط تطبيقي</strong><span>مهام مطابقة وتشخيص وورش عملية تُحفظ إجاباتها على جهازك.</span></div></div>
-          <div class="legend-card"><span class="legend-badge emerald">${I('quiz', 18)}</span><div><strong>تقويم بنائي فوري</strong><span>تصحيح وتفسير علمي مع إحالة مباشرة لصفحة المراجعة.</span></div></div>
+          <div class="legend-card"><span class="legend-badge blue">${I('diagram', 18)}</span><div><strong>مخطط تفاعلي</strong><span>انقر عناصر الرسم لعرض الشرح.</span></div></div>
+          <div class="legend-card"><span class="legend-badge teal">${I('lab', 18)}</span><div><strong>مختبر عملي</strong><span>تجربة مباشرة وتحديث فوري للنتيجة.</span></div></div>
+          <div class="legend-card"><span class="legend-badge blue">${I('video', 18)}</span><div><strong>شرح بصري</strong><span>مشاهد متسلسلة مع قراءة صوتية.</span></div></div>
+          <div class="legend-card"><span class="legend-badge amber">${I('example', 18)}</span><div><strong>مثال محلول</strong><span>خطوات تحليل قبل النشاط المستقل.</span></div></div>
+          <div class="legend-card"><span class="legend-badge amber">${I('activity', 18)}</span><div><strong>نشاط تطبيقي</strong><span>مطابقة وتشخيص تُحفظ إجاباته محلياً.</span></div></div>
+          <div class="legend-card"><span class="legend-badge emerald">${I('quiz', 18)}</span><div><strong>تقويم بنائي</strong><span>تصحيح وتفسير مع رابط للمراجعة.</span></div></div>
         </div>
 
         <h3 class="subhead">${I('book', 17)} <span>خريطة فصول الكتيب</span></h3>
@@ -190,10 +190,10 @@
           </div>
         </div>
         <h3 class="subhead">${I('checkSquare', 17)} <span>الأهداف الإجرائية ومصفوفة ربطها بالتقويم</span></h3>
-        <p class="prose" style="font-size:0.9rem;">بعد الانتهاء من دراسة هذا الكتيب والتفاعل مع مخططاته وأنشطته، يُتوقع من الطالب أن يكون قادراً على أن:</p>
+        <p class="prose" style="font-size:0.9rem;">يُتوقع من الطالب بعد دراسة الكتيب أن:</p>
         ${makeTable(
           'الأهداف الإجرائية الثمانية ومواضع القياس',
-          ['م', 'الهدف الإجرائي (قابل للملاحظة والقياس)', 'المستوى (بلوم)', 'الوحدة وموضع القياس'],
+          ['م', 'الهدف الإجرائي', 'المستوى', 'موضع القياس'],
           D.objectives.map((o) => [
             AR_NUM(o.id),
             fmtBidi(o.text),
@@ -209,7 +209,7 @@
       `<section class="book-page" data-book-page="4" data-active="false" aria-label="الوحدة الأولى: المفهوم ومثلث CIA">
         ${unitHeroHtml('../assets/illustrations/unit1_cia_lab.jpg', 'بيئة معمل حاسب حديثة تمثل ركائز الحماية الثلاث: القفل والختم الموثّق ومؤشر التوافر', 'الوحدة الأولى (ص ٤–٦)', 'مفهوم أمن الحاسب ومثلث الحماية (CIA Triad)')}
         <h3 class="subhead">${I('diagram', 17)} <span>١. الفرق بين أمن الحاسب وأمن المعلومات والأمن السيبراني</span></h3>
-        <p class="prose">يميز التخصص الأكاديمي بين نطاق كل مصطلح بدقة (<bdi dir="ltr">Stallings &amp; Brown, 2018; NIST, 2024</bdi>)؛ فانقر على أي منطقة داخل المخطط المتجه أدناه لاستكشاف نطاقها في بيئة الكلية:</p>
+        <p class="prose">يميز التخصص الأكاديمي بين نطاق كل مصطلح بدقة (<bdi dir="ltr">Stallings &amp; Brown, 2018; NIST, 2024</bdi>).</p>
         <figure class="figure-block">
           <figcaption>${I('diagram', 15)} <span>شكل (١-أ): العلاقة بين أمن المعلومات وأمن الحاسب والأمن السيبراني</span></figcaption>
           <div id="svg-domains-wrap"></div>
@@ -226,7 +226,7 @@
         )}
         <h3 class="subhead">${I('shield', 17)} <span>٢. مثلث الحماية الأساسي (<bdi dir="ltr">CIA Triad</bdi>)</span></h3>
         <figure class="figure-block">
-          <figcaption>${I('shield', 15)} <span>شكل (١): مثلث الحماية الأساسي (انقر على أي ضلع للتفاصيل التقنية)</span></figcaption>
+          <figcaption>${I('shield', 15)} <span>شكل (١): مثلث الحماية الأساسي</span></figcaption>
           <div id="svg-cia-wrap"></div>
         </figure>
         <div data-lab-id="cia" id="lab-cia-explorer"></div>
@@ -315,13 +315,13 @@
             esc(c.desc),
           ])
         )}
-        <h3 class="subhead">${I('lab', 17)} <span>مؤشرات الفحص التقني للبريد الإلكتروني والنطاقات</span></h3>
+        <h3 class="subhead">${I('lab', 17)} <span>مؤشرات الفحص التقني</span></h3>
         <ul class="clean-list">
           <li><strong>تزوير النطاق وهجمات <bdi dir="ltr">Homograph</bdi>:</strong> استبدال أحرف متشابهة بصرياً (مثل <bdi dir="ltr">paypa1</bdi> بدلاً من <bdi dir="ltr">paypal</bdi>) لخداع القارئ.</li>
           <li><strong>معاينة الوجهة الحقيقية للرابط (<bdi dir="ltr">URL Hover</bdi>):</strong> قراءة النطاق الذي يسبق أول علامة (<bdi dir="ltr">/</bdi>) مباشرةً دون نقر.</li>
           <li><strong>التحقق من أصالة البريد (<bdi dir="ltr">SPF / DKIM</bdi>):</strong> آليات خادمية تتحقق من صدور الرسالة من الخادم المعتمد للنطاق وعدم العبث برأسها.</li>
         </ul>
-        <h3 class="subhead">${I('alert', 17)} <span>العلامات الحمراء الخمس لكشف رسالة التصيد</span></h3>
+        <h3 class="subhead">${I('alert', 17)} <span>العلامات الحمراء في رسائل التصيد</span></h3>
         ${makeTable(
           'العلامات الحمراء الخمس في رسائل التصيد',
           ['موضع الفحص', 'مؤشر الخطر', 'الممارسة الآمنة'],
@@ -385,7 +385,7 @@
           D.backupTypes.map((b) => [esc(b.type), esc(b.how), esc(b.pro), esc(b.con)])
         )}
         <figure class="figure-block">
-          <figcaption>${I('cloud', 15)} <span>شكل (٣): قاعدة النسخ الاحتياطي الذهبية (<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>) تتفاعل مع المدقق أدناه</span></figcaption>
+          <figcaption>${I('cloud', 15)} <span>شكل (٣): قاعدة النسخ الاحتياطي (<bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>)</span></figcaption>
           <div id="svg-backup-wrap"></div>
         </figure>
         <div data-lab-id="backup321" id="lab-backup321"></div>
@@ -411,7 +411,6 @@
       /* PAGE 14: FINAL COMPREHENSIVE EXAM + CASE STUDY */
       `<section class="book-page" data-book-page="14" data-active="false" aria-label="التقويم الشامل ودراسة الحالة">
         ${bannerHtml('التقويم الختامي', 'التقويم البنائي الشامل لوحدات الكتيب الأربع')}
-        <p class="prose" style="font-size:0.9rem;">يقيس هذا التقويم مدى تحقق الأهداف الإجرائية الثمانية عبر ٥ أسئلة اختيار من متعدد، و٤ عبارات صواب/خطأ، ودراسة حالة تطبيقية.</p>
         <div data-quiz-id="final" id="quiz-final"></div>
         ${printFooterHtml(14)}
       </section>`,
@@ -477,16 +476,15 @@
   window.updateBookletProgress = function () {
     const st = window.BookletStorage.loadState();
     const visitedCount = st.visited.length;
-    const pct = Math.round((visitedCount / 15) * 100);
     const bar = document.getElementById('progress-bar');
     const txt = document.getElementById('progress-text');
     if (bar) bar.value = visitedCount;
-    if (txt) txt.textContent = `${AR_NUM(visitedCount)}/${AR_NUM(15)} (${AR_NUM(pct)}٪)`;
+    if (txt) txt.textContent = `${AR_NUM(visitedCount)}/${AR_NUM(15)}`;
     document.querySelectorAll('[data-toc-badge]').forEach((el) => {
       const pNum = Number(el.getAttribute('data-toc-badge'));
       const seen = st.visited.includes(pNum);
       el.setAttribute('data-visited', seen ? 'true' : 'false');
-      el.textContent = seen ? `✓ ${AR_NUM(pNum)}` : AR_NUM(pNum);
+      el.textContent = AR_NUM(pNum);
     });
   };
 
@@ -557,14 +555,61 @@
   }
 
   function setupDrawer() {
+    const shell = document.getElementById('app-shell');
     const drawer = document.getElementById('toc-drawer');
     const scroller = drawer.querySelector('.Drawer-scroller');
     const sheet = drawer.querySelector('.Drawer-sheet');
     const openBtn = document.getElementById('drawer-open');
+    const collapseBtn = document.getElementById('toc-collapse');
     const closeBtn = document.getElementById('drawer-close');
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
     const hasScrollTimeline = CSS.supports('animation-timeline', 'scroll()');
+    const SIDEBAR_KEY = 'amn-alhaseb-toc-collapsed';
     let isOpen = false;
     let closeTimer = null;
+
+    const applyDesktopSidebar = (collapsed) => {
+      if (!shell) return;
+      shell.setAttribute('data-sidebar', collapsed ? 'collapsed' : 'open');
+      if (desktopMq.matches) {
+        openBtn.setAttribute('aria-controls', 'toc-sidebar');
+        openBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      } else {
+        openBtn.setAttribute('aria-controls', 'toc-drawer');
+        openBtn.setAttribute('aria-expanded', drawer.open ? 'true' : 'false');
+      }
+    };
+
+    let savedCollapsed = false;
+    try {
+      savedCollapsed = window.localStorage.getItem(SIDEBAR_KEY) === '1';
+    } catch (_err) {
+      savedCollapsed = false;
+    }
+    applyDesktopSidebar(savedCollapsed);
+    desktopMq.addEventListener('change', () => applyDesktopSidebar(shell.getAttribute('data-sidebar') === 'collapsed'));
+
+    const toggleDesktopSidebar = () => {
+      const nextCollapsed = shell.getAttribute('data-sidebar') !== 'collapsed';
+      applyDesktopSidebar(nextCollapsed);
+      try {
+        window.localStorage.setItem(SIDEBAR_KEY, nextCollapsed ? '1' : '0');
+      } catch (_err) {
+        /* Ignore storage errors when blocked */
+      }
+    };
+
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        applyDesktopSidebar(true);
+        try {
+          window.localStorage.setItem(SIDEBAR_KEY, '1');
+        } catch (_err) {
+          /* Ignore storage errors when blocked */
+        }
+        openBtn.focus();
+      });
+    }
 
     let shouldRestoreFocus = true;
 
@@ -602,7 +647,10 @@
       closeTimer = setTimeout(finalizeClose, 200);
     };
 
-    openBtn.addEventListener('click', openDrawer);
+    openBtn.addEventListener('click', () => {
+      if (desktopMq.matches) toggleDesktopSidebar();
+      else openDrawer();
+    });
     closeBtn.addEventListener('click', () => closeDrawer(true));
     drawer.addEventListener('cancel', (e) => { e.preventDefault(); closeDrawer(true); });
     scroller.addEventListener('click', (e) => { if (e.target === scroller) closeDrawer(true); });
@@ -757,6 +805,19 @@
     setupDialogs();
     mountAllModules();
     wireNavigationEvents();
+
+    /* Auto-hide header fallback for engines without scroll-state container queries */
+    if (!CSS.supports('container-type', 'scroll-state')) {
+      const header = document.querySelector('.app-header');
+      let lastY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const y = Math.max(0, Math.min(window.scrollY, maxScroll));
+        if (y === lastY) return;
+        header?.classList.toggle('is-hidden', y > lastY && y > (header.offsetHeight || 48));
+        lastY = y;
+      }, { passive: true });
+    }
 
     const initial = window.BookletRouter.parseHash();
     window.BookletRouter.goToPage(initial.page, { lab: initial.lab, quiz: initial.quiz, instant: true });

@@ -353,7 +353,7 @@
           <div class="lab-grid-2" style="margin-block-end:0.55rem;">${chips}</div>
           <progress class="meter-bar" max="100" value="${overallPct}" aria-label="نسبة الإتقان الكلية" style="margin-block-end:0.45rem;"></progress>
           <p class="prose" style="margin:0; font-weight:700; font-size:0.88rem;">
-            ${total > 0 ? `المجموع المحسوب: ${got} / ${total} (${overallPct}%). تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.` : `ابدأ بحل التقويمات المرحلية والتقويم الشامل في ص ١٤ ليظهر تقرير إتقانك هنا. تمت زيارة ${AR_NUM(st.visited.length)} من ${AR_NUM(15)} صفحة${esc(pdLine)}.`}
+            ${total > 0 ? `المجموع: ${got} / ${total} (${overallPct}%)، الصفحات المزارة: ${AR_NUM(st.visited.length)}/${AR_NUM(15)}${esc(pdLine)}.` : `الصفحات المزارة: ${AR_NUM(st.visited.length)}/${AR_NUM(15)}${esc(pdLine)}.`}
           </p>
         </div>
       </div>`;

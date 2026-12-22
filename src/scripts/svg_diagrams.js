@@ -24,7 +24,7 @@
           </g>
         </svg>
         <div id="domain-quick-note" class="feedback-note" style="margin-block-start:0.45rem; font-size:0.84rem;" aria-live="polite">
-          انقر على أي مجال داخل المخطط لاستعراض مثال عملي من بيئة الكلية.
+          انقر على أي مجال لعرض مثال.
         </div>
       </div>`;
     const notes = {
@@ -119,11 +119,11 @@
     container.innerHTML = `
       <div class="svg-stage">
         <svg viewBox="0 0 800 282" role="img" aria-label="خريطة فئات البرمجيات الخبيثة السبع المستقلة تليها خطوات الاستجابة الفورية الأربع">
-          <text x="400" y="20" text-anchor="middle" fill="var(--brand-sapphire)" font-size="14.5" font-weight="800" font-family="inherit">الفئات السبع للبرمجيات الخبيثة (انقر على أي فئة لاستعراض أول إجراء وقائي)</text>
+          <text x="400" y="20" text-anchor="middle" fill="var(--brand-sapphire)" font-size="14.5" font-weight="800" font-family="inherit">الفئات السبع للبرمجيات الخبيثة</text>
           ${row1}
           ${row2}
           <line x1="30" y1="200" x2="770" y2="200" stroke="var(--border)" stroke-width="1.5"/>
-          <text x="400" y="218" text-anchor="middle" fill="var(--brand-teal)" font-size="13" font-weight="800" font-family="inherit">بروتوكول الاستجابة الفورية عند الاشتباه بالإصابة (٤ خطوات متتابعة وفق إرشادات NIST)</text>
+          <text x="400" y="218" text-anchor="middle" fill="var(--brand-teal)" font-size="13" font-weight="800" font-family="inherit">بروتوكول الاستجابة الفورية (NIST)</text>
           <g>
             <rect x="610" y="228" width="160" height="44" rx="9" fill="var(--bg-tint-crimson)" stroke="var(--brand-crimson)" stroke-width="1.8"/>
             <text x="690" y="248" text-anchor="middle" fill="var(--brand-crimson)" font-size="12" font-weight="800" font-family="inherit">١. العزل عن الشبكة</text>

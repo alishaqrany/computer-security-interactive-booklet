@@ -25,24 +25,17 @@
 
   <header class="app-header">
     <div class="header-group">
-      <button type="button" id="drawer-open" class="btn btn-sm toc-trigger" aria-expanded="false" aria-controls="toc-drawer">
-        الفهرس
+      <button type="button" id="drawer-open" class="btn btn-sm toc-trigger" aria-expanded="true" aria-controls="toc-sidebar">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        <span>الفهرس</span>
       </button>
-      <div class="brand-mark">
-        <span class="brand-glyph" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-        </span>
-        <div class="brand-copy">
-          <span class="brand-title">أمن الحاسب</span>
-          <span class="brand-sub">كلية التربية النوعية، جامعة المنيا</span>
-        </div>
-      </div>
+      <span class="brand-title">أمن الحاسب</span>
     </div>
 
     <div class="header-group">
-      <div class="progress-inline" aria-label="تقدم الإتقان">
+      <div class="progress-inline" aria-label="تقدم القراءة">
         <progress id="progress-bar" class="book-progress" max="15" value="1" aria-label="صفحات الكتيب المقروءة"></progress>
-        <span id="progress-text">١/١٥ (٧٪)</span>
+        <span id="progress-text">١/١٥</span>
       </div>
       <button type="button" id="settings-open" class="btn btn-sm btn-soft" aria-haspopup="dialog" aria-controls="settings-dialog">
         إعدادات القراءة
@@ -50,11 +43,13 @@
     </div>
   </header>
 
-  <div class="app-shell">
-    <aside class="toc-sidebar" aria-label="فهرس الكتيب">
+  <div class="app-shell" id="app-shell" data-sidebar="open">
+    <aside id="toc-sidebar" class="toc-sidebar" aria-label="فهرس الكتيب">
       <div class="toc-header-row">
-        <span>فهرس الكتيب</span>
-        <span class="toc-num">١٥ ص</span>
+        <span>المحتويات</span>
+        <button type="button" id="toc-collapse" class="toc-collapse-btn" aria-label="طي الفهرس" title="طي الفهرس">
+          <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
       <nav id="toc-desktop" aria-label="روابط الصفحات"></nav>
     </aside>
@@ -63,12 +58,9 @@
       <div id="book-stage" class="book-stage"></div>
 
       <nav class="pager-bar" aria-label="التنقل بين الصفحات">
-        <button type="button" id="btn-prev-page" class="btn btn-sm">→ الصفحة السابقة</button>
-        <div class="pager-center">
-          <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
-          <span class="pager-hint">استخدم الأسهم للتنقل بين الصفحات</span>
-        </div>
-        <button type="button" id="btn-next-page" class="btn btn-primary btn-sm">الصفحة التالية ←</button>
+        <button type="button" id="btn-prev-page" class="btn btn-sm" title="السهم الأيمن">→ السابقة</button>
+        <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
+        <button type="button" id="btn-next-page" class="btn btn-primary btn-sm" title="السهم الأيسر">التالية ←</button>
       </nav>
     </main>
   </div>

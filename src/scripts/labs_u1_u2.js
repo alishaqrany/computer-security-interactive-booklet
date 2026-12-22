@@ -42,9 +42,8 @@
     const saved = (window.BookletStorage && window.BookletStorage.loadState().preDiagnostic) || {};
     container.innerHTML = `
       <div class="panel panel-amber">
-        <div class="panel-head">${I('compass')} <span>تشخيص ذاتي سريع قبل البدء</span></div>
+        <div class="panel-head">${I('compass')} <span>تشخيص ذاتي سريع</span></div>
         <div class="panel-body">
-          <p class="prose" style="font-size:0.88rem;">أجب بصدق عن العبارات الثلاث لتقارن تطور وعيك الأمني عند وصولك لصفحة التغذية الراجعة (ص ١٥):</p>
           ${list.map((q) => `
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.42rem 0; border-block-end:1px solid var(--border);">
               <span style="font-size:0.88rem; flex:1 1 260px;">${esc(q.question)}</span>
@@ -53,7 +52,7 @@
                 <button type="button" class="btn btn-sm ${saved[q.id] === 'no' ? 'btn-crimson' : ''}" data-pd="${q.id}" data-val="no" aria-pressed="${saved[q.id] === 'no' ? 'true' : 'false'}">لا / غير متأكد</button>
               </div>
             </div>`).join('')}
-          <div id="pd-status" class="feedback-note" style="font-size:0.84rem;" aria-live="polite"></div>
+          <div id="pd-status" class="feedback-note" style="font-size:0.84rem; display:none;" aria-live="polite"></div>
         </div>
       </div>`;
     const statusEl = container.querySelector('#pd-status');
@@ -62,11 +61,11 @@
       const yesCount = list.filter((q) => cur[q.id] === 'yes').length;
       const answered = list.filter((q) => cur[q.id] === 'yes' || cur[q.id] === 'no').length;
       if (answered === 0) {
-        statusEl.textContent = 'اختر إجابتك لكل عبارة لحفظها محلياً.';
-        statusEl.className = 'feedback-note';
+        statusEl.style.display = 'none';
       } else {
+        statusEl.style.display = 'block';
         statusEl.className = yesCount === 3 ? 'feedback-note feedback-ok' : 'feedback-note';
-        statusEl.textContent = `تم تسجيل إجاباتك (${answered}/3)، الممارسات المفعّلة حالياً: ${yesCount} من 3.`;
+        statusEl.textContent = `تم تسجيل ${answered}/3، الممارسات المفعّلة: ${yesCount}/3.`;
       }
       container.querySelectorAll('[data-pd]').forEach((b) => {
         const active = cur[b.dataset.pd] === b.dataset.val;
@@ -148,9 +147,9 @@
     if (!container || typeof window.sha256Hex !== 'function') return;
     container.innerHTML = `
       <div class="panel panel-teal">
-        <div class="panel-head">${I('lab')} <span>محاكي دالة SHA-256 وأثر الانهيار (Avalanche Effect)</span></div>
+        <div class="panel-head">${I('lab')} <span>محاكي <bdi dir="ltr">SHA-256</bdi></span></div>
         <div class="panel-body">
-          <p class="prose" style="font-size:0.88rem;">عدّل حرفاً واحداً بين النص (أ) والنص (ب) لتشاهد باللون الأحمر الخانات المتغيّرة من أصل ٦٤ خانة ست عشرية (تُحسب البصمة محلياً داخل جهازك):</p>
+          <p class="prose" style="font-size:0.86rem;">عدّل حرفاً واحداً لرصد الخانات المتغيّرة بالأحمر:</p>
           <div class="lab-grid-2">
             <div>
               <label for="sha-input-a" style="display:block;font-weight:700;margin-block-end:0.25rem;font-size:0.88rem;">النص الأصلي (أ):</label>
@@ -215,7 +214,7 @@
         <div class="panel-head">${I('activity')} <span>نشاط مطابقة: تصنيف خمسة مواقف أمنية</span></div>
         <div class="panel-body">
           <p class="print-media-summary">نشاط مطابقة تفاعلي لخمسة مواقف أمنية متاح في النسخة التفاعلية عبر رمز QR أسفل الصفحة.</p>
-          <p class="prose" style="font-size:0.86rem;">اسحب كل بطاقة موقف إلى الضلع المنتهك (أو انقر البطاقة ثم انقر المربع المناسب لها):</p>
+          <p class="prose" style="font-size:0.86rem;">اسحب البطاقة أو اخترها ثم اضغط الضلع المناسب:</p>
           <div id="dm-pool" class="dnd-pool"></div>
           <div class="dnd-zones">
             <div class="dnd-zone" role="button" tabindex="0" data-zone="C" aria-label="تصنيف ضمن السرية C"><span class="dnd-zone-title">السرية (C)</span><div class="dnd-dropped" data-dropped="C"></div></div>
@@ -223,8 +222,8 @@
             <div class="dnd-zone" role="button" tabindex="0" data-zone="A" aria-label="تصنيف ضمن التوافر A"><span class="dnd-zone-title">التوافر (A)</span><div class="dnd-dropped" data-dropped="A"></div></div>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-block-start:0.55rem;">
-            <div id="dm-feedback" class="feedback-note" style="margin:0; flex:1;" aria-live="polite">ابدأ بمطابقة المواقف الخمسة.</div>
-            <button type="button" class="btn btn-sm" id="dm-reset">إعادة المطابقة</button>
+            <div id="dm-feedback" class="feedback-note" style="margin:0; flex:1; visibility:hidden;" aria-live="polite"></div>
+            <button type="button" class="btn btn-sm" id="dm-reset">إعادة</button>
           </div>
         </div>
       </div>`;
@@ -241,15 +240,18 @@
         const matchedCount = items.filter((x) => saved[x.id] === x.pillar).length;
         if (matchedCount === items.length) {
           sfx('done');
+          fb.style.visibility = 'visible';
           fb.className = 'feedback-note feedback-ok';
-          fb.textContent = `✓ أحسنت! أتممت مطابقة المواقف الخمسة (5/5). آخر آلية: ${it.defense}`;
+          fb.textContent = `✓ أحسنت! (${matchedCount}/5)، الآلية: ${it.defense}`;
         } else {
           sfx('ok');
+          fb.style.visibility = 'visible';
           fb.className = 'feedback-note feedback-ok';
-          fb.textContent = `✓ صحيح (${matchedCount}/5)، الآلية الوقائية: ${it.defense}`;
+          fb.textContent = `✓ صحيح (${matchedCount}/5)، الآلية: ${it.defense}`;
         }
       } else {
         sfx('err');
+        fb.style.visibility = 'visible';
         fb.className = 'feedback-note feedback-err';
         fb.textContent = '✗ غير صحيح: فكّر هل الانتهاك في كشف المعلومة (C) أم تعديلها (I) أم تعطيل الوصول إليها (A)؟';
       }
@@ -319,7 +321,8 @@
       selectedId = null;
       if (window.BookletStorage) window.BookletStorage.saveState({ dragMatch: {} });
       fb.className = 'feedback-note';
-      fb.textContent = 'ابدأ بمطابقة المواقف الخمسة.';
+      fb.textContent = '';
+      fb.style.visibility = 'hidden';
       render();
     });
 
@@ -395,8 +398,7 @@
       <div class="panel" data-print-compact="true">
         <div class="panel-head">${I('video')} <span>شرح بصري متحرك لمثلث CIA</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">شرح بصري من أربعة مشاهد (٩٠ ثانية) يقارن بين اختراق السرية وتزوير SHA-256 وتعطيل DDoS مع قراءة صوتية اختيارية. متاح عبر رمز QR أسفل الصفحة.</p>
-          <p class="prose" style="font-size:0.84rem; color:var(--text-muted); margin-block-end:0.5rem;">أربعة مشاهد متسلسلة (٩٠ ثانية) مع إمكانية القراءة الصوتية.</p>
+          <p class="print-media-summary">شرح بصري من أربعة مشاهد لمثلث CIA، متاح عبر رمز QR أسفل الصفحة.</p>
           <div class="theater-screen">
             <div class="theater-visual" id="sb-visual"></div>
             <div id="sb-stage" aria-live="polite"></div>
@@ -599,17 +601,17 @@
       <div class="panel panel-crimson">
         <div class="panel-head">${I('alert')} <span>محاكي الاستجابة لحادثة فدية</span></div>
         <div class="panel-body">
-          <p class="prose" style="font-size:0.88rem;">اضغط على الخطوات الأربع بالترتيب الصحيح وفق إرشادات <bdi dir="ltr">NIST</bdi> لاحتواء الإصابة وحماية أجهزة المعمل:</p>
+          <p class="prose" style="font-size:0.86rem;">رتّب الخطوات الأربع لاحتواء الإصابة (<bdi dir="ltr">NIST</bdi>):</p>
           <div class="lab-grid-2" id="incident-grid">
             ${displayOrder.map((s) => `
               <button type="button" class="btn" data-step="${s.key}" data-order="${s.order}" style="justify-content:flex-start; text-align:start; padding:0.65rem 0.8rem;">
                 ${esc(s.title)}
               </button>`).join('')}
           </div>
-          <div id="incident-feedback" class="feedback-note" aria-live="polite">اختر الخطوة رقم (١) لبدء الاحتواء.</div>
+          <div id="incident-feedback" class="feedback-note" style="display:none;" aria-live="polite"></div>
           <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-block-start:0.55rem;" data-print-hide="true">
-            <button type="button" class="btn btn-sm btn-primary" id="incident-sim-btn">${I('play', 14)} عرض تسلسل ٦٠ ثانية</button>
-            <button type="button" class="btn btn-sm" id="incident-reset">إعادة المحاولة</button>
+            <button type="button" class="btn btn-sm btn-primary" id="incident-sim-btn">${I('play', 14)} عرض التسلسل</button>
+            <button type="button" class="btn btn-sm" id="incident-reset">إعادة</button>
           </div>
         </div>
       </div>`;
@@ -618,7 +620,7 @@
     const simBtn = container.querySelector('#incident-sim-btn');
     const stopSim = () => {
       if (simTimer) { clearInterval(simTimer); simTimer = null; }
-      simBtn.innerHTML = `${I('play', 14)} عرض تسلسل ٦٠ ثانية`;
+      simBtn.innerHTML = `${I('play', 14)} عرض التسلسل`;
     };
     const reset = () => {
       stopSim();
@@ -628,7 +630,8 @@
         b.classList.remove('btn-emerald');
       });
       fb.className = 'feedback-note';
-      fb.textContent = 'اختر الخطوة رقم (١) لبدء الاحتواء.';
+      fb.textContent = '';
+      fb.style.display = 'none';
     };
 
     simBtn.addEventListener('click', () => {
@@ -637,6 +640,7 @@
       simBtn.innerHTML = `${I('pause', 14)} إيقاف العرض`;
       const show = () => {
         const s = steps[simIdx];
+        fb.style.display = 'block';
         fb.className = 'feedback-note feedback-ok';
         fb.textContent = `(${s.duration}) خطوة ${s.order}: ${s.title}. ${s.detail}`;
       };
@@ -661,6 +665,7 @@
         btn.disabled = true;
         btn.classList.add('btn-emerald');
         nextExpected++;
+        fb.style.display = 'block';
         if (nextExpected > steps.length) {
           sfx('done');
           fb.className = 'feedback-note feedback-ok';
@@ -673,6 +678,7 @@
         }
       } else {
         sfx('err');
+        fb.style.display = 'block';
         fb.className = 'feedback-note feedback-err';
         fb.textContent = `✗ ترتيب خطأ: ${stepObj.wrongHint}`;
       }
