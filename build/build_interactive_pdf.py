@@ -186,7 +186,7 @@ def main():
             page.insert_image(qr_rect, filename=qr_path)
 
             cap_txt = f"النسخة التفاعلية: {route['label']}"
-            sub_txt = f"رابط مباشر: {route['hash']}" if not base_url else f"امسح أو انقر لفتح المختبر ({route['hash']})"
+            sub_txt = "نسخة محلية غير متصلة" if not base_url else "امسح الرمز أو انقر لفتح النسخة التفاعلية مباشرة"
             cap_bytes = pil_to_png_bytes(make_badge_png(cap_txt, 740, 62, bg='#EFF6FF', fg='#1E3A8A', border='#1D4ED8', font_size=24, align='right'))
             sub_bytes = pil_to_png_bytes(make_badge_png(sub_txt, 740, 44, bg='#FFFFFF', fg='#475569', border='#DCE4EE', font_size=19, bold=False, align='right'))
             r_cap = pymupdf.Rect(box_x0 + 50, strip_top + 7, box_x0 + 275, strip_top + 28)

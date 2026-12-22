@@ -321,7 +321,7 @@
       <div class="panel" data-print-compact="true">
         <div class="panel-head">${I('video')} <span>${esc(W.title)}</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">جولة تطبيقية من ثلاثة محاور (١٢٠ ثانية): رمز TOTP متجدد كل ٣٠ ثانية، وفحص شهادة HTTPS/TLS، وضبط قواعد جدار الحماية للمنافذ 3389 و445 و443. متاحة عبر رمز QR.</p>
+          <p class="print-media-summary">جولة تطبيقية: رمز TOTP متجدد، وفحص شهادة HTTPS/TLS، وضبط المنافذ (3389، 445، 443)، متاحة عبر رمز QR.</p>
           <div class="tab-strip" role="tablist" aria-label="خطوات الجولة التطبيقية">
             <button type="button" id="u4w-tab-totp" class="tab-chip" role="tab" data-wtab="totp" aria-selected="true" tabindex="0">${esc(W.totp.label)}</button>
             <button type="button" id="u4w-tab-tls" class="tab-chip" role="tab" data-wtab="tls" aria-selected="false" tabindex="-1">${esc(W.tls.label)}</button>
