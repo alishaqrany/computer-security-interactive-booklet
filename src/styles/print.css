@@ -10,28 +10,30 @@
     color-scheme: light !important;
     --bg-page: #ffffff !important;
     --bg-surface: #ffffff !important;
-    --bg-subtle: #f8fafc !important;
-    --bg-tint-blue: #eff6ff !important;
-    --bg-tint-teal: #f0fdfa !important;
-    --bg-tint-amber: #fffbeb !important;
-    --bg-tint-emerald: #ecfdf5 !important;
-    --bg-tint-crimson: #fef2f2 !important;
-    --border: #d5dfea !important;
-    --border-strong: #b8c7da !important;
-    --text-main: #1e293b !important;
-    --text-muted: #475569 !important;
-    --brand-primary: #1d4ed8 !important;
+    --bg-subtle: #faf8f3 !important;
+    --bg-tint-blue: #ebf2ff !important;
+    --bg-tint-teal: #e6f7f2 !important;
+    --bg-tint-amber: #fef5e4 !important;
+    --bg-tint-emerald: #e7f7ee !important;
+    --bg-tint-crimson: #fdecef !important;
+    --border: #dfd7c8 !important;
+    --border-strong: #c4b8a3 !important;
+    --text-main: #182230 !important;
+    --text-muted: #4e5b6b !important;
+    --brand-primary: #1246a6 !important;
     --brand-primary-fg: #ffffff !important;
-    --brand-sapphire: #1e3a8a !important;
+    --brand-sapphire: #0f2e6b !important;
     --brand-sapphire-fg: #ffffff !important;
-    --brand-teal: #0f766e !important;
+    --brand-teal: #0b7a68 !important;
     --brand-teal-fg: #ffffff !important;
-    --brand-emerald: #047857 !important;
+    --brand-emerald: #0a7b4e !important;
     --brand-emerald-fg: #ffffff !important;
-    --brand-amber: #b45309 !important;
+    --brand-amber: #a85200 !important;
     --brand-amber-fg: #ffffff !important;
-    --brand-crimson: #be123c !important;
+    --brand-crimson: #b81d3a !important;
     --brand-crimson-fg: #ffffff !important;
+    --table-head-bg: #123c8c !important;
+    --table-head-fg: #ffffff !important;
   }
 
   * {

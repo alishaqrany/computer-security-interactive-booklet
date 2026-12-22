@@ -324,8 +324,8 @@
   inline-size: 26px;
   block-size: 26px;
   border-radius: 50%;
-  background: var(--bg-tint-blue);
-  color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--brand-primary-fg);
   font-weight: 800;
   font-size: 0.82rem;
 }
@@ -508,10 +508,10 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background: var(--bg-tint-blue);
-  color: var(--brand-sapphire);
+  background: var(--table-head-bg);
+  color: var(--table-head-fg);
   font-weight: 700;
-  padding: 0.58rem 0.7rem;
+  padding: 0.62rem 0.72rem;
   text-align: start;
   border-block-end: 2px solid var(--brand-primary);
 }

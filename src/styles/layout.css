@@ -51,6 +51,7 @@ body {
   padding-inline: clamp(0.75rem, 2vw, 1.25rem);
   padding-block: 0.3rem;
   background-color: var(--bg-surface);
+  border-block-start: 3px solid var(--brand-primary);
   border-block-end: 1px solid var(--border);
   transition: transform 0.22s ease;
 }
@@ -465,6 +466,7 @@ progress.book-progress::-moz-progress-bar {
 
 .toc-link[aria-current="page"] {
   background: var(--bg-tint-blue);
+  border-inline-start-width: 3px;
   border-inline-start-color: var(--brand-primary);
   color: var(--brand-sapphire);
   font-weight: 700;

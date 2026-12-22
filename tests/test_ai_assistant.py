@@ -151,6 +151,7 @@ class TestAIAssistant(unittest.TestCase):
 
             # Capture clean offline dark screenshot
             page.evaluate('document.querySelector("meta[name=color-scheme]").content = "dark"')
+            page.wait_for_timeout(250)
             page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'assistant_offline_clean_dark.png'))
             browser.close()
 
@@ -163,6 +164,7 @@ class TestAIAssistant(unittest.TestCase):
             page.evaluate("""
                 document.querySelector('meta[name="color-scheme"]').content = 'dark';
             """)
+            page.wait_for_timeout(250)
             page.click('#assistant-open')
             page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'assistant_dark_desktop.png'))
 

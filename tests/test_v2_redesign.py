@@ -30,8 +30,8 @@ class TestV2Redesign(unittest.TestCase):
         with open(TOKENS_CSS, 'r', encoding='utf-8') as f:
             css = f.read().lower()
         self.assertNotIn('#133a2e', css, 'Legacy murky dark-green token must be removed')
-        self.assertIn('#1d4ed8', css, 'Cobalt primary token missing')
-        self.assertIn('#0f766e', css, 'Cyber teal token missing')
+        self.assertIn('#1246a6', css, 'Royal lapis primary token missing')
+        self.assertIn('#0b7a68', css, 'Malachite teal token missing')
 
         page = self.browser.new_page(viewport={'width': 1440, 'height': 900})
         try:
