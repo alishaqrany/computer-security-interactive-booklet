@@ -1,7 +1,7 @@
 {
-  "mode": "github_pages",
-  "recommendedHost": "github_pages",
-  "baseUrl": "https://alishaqrany.github.io/computer-security-interactive-booklet",
+  "mode": "cloudflare_pages",
+  "recommendedHost": "cloudflare_pages",
+  "baseUrl": "https://sec-booklet.pages.dev",
   "offlineCodePrefix": "BOOKLET:AMN-ALHASEB",
   "pdfFileName": "الكتيب-التفاعلي-أمن-الحاسب.pdf",
   "htmlFileName": "الكتيب-التفاعلي-أمن-الحاسب.html",

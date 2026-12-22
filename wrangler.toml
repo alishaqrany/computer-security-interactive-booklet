@@ -1,0 +1,4 @@
+name = "sec-booklet"
+pages_build_output_dir = "dist/web"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]

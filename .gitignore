@@ -3,3 +3,8 @@ __pycache__/
 .pytest_cache/
 tests/artifacts/
 *.tmp
+node_modules/
+.dev.vars
+.wrangler/
+.env
+.env.*

@@ -1,0 +1,16 @@
+{
+  "name": "sec-booklet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:api": "node --test tests/tutor_api.test.mjs",
+    "dev:pages": "wrangler pages dev dist/web",
+    "deploy:pages": "wrangler pages deploy dist/web --project-name sec-booklet"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}

@@ -69,6 +69,8 @@
   [id^="act-reveal-"],
   [id^="act-model-"],
   .short-reveal-btn,
+  #assistant-open,
+  .assistant-panel,
   [data-ai-assistant-slot],
   [data-print-hide="true"] {
     display: none !important;
