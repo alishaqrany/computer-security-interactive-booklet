@@ -84,27 +84,19 @@
     const stage = document.getElementById('book-stage');
 
     const pagesHtml = [
-      /* PAGE 1: AUTHENTIC PUBLISHED TEXTBOOK COVER (NO Word spec table!) */
-      `<section class="book-page" data-book-page="1" data-active="true" aria-label="الغلاف">
+      /* PAGE 1: MINIMAL PUBLISHED TEXTBOOK COVER */
+      `<section class="book-page cover-page" data-book-page="1" data-active="true" aria-label="الغلاف">
         <div class="cover-crest">
           <img class="cover-logo" src="../assets/logos/logo_minia_univ.png" alt="شعار جامعة المنيا" />
-          <div class="cover-inst">
-            <strong>${esc(M.university)}</strong>
-            <span>${esc(M.faculty)}، ${esc(M.department)}</span>
-          </div>
           <img class="cover-logo" src="../assets/logos/logo_faculty.png" alt="شعار كلية التربية النوعية بجامعة المنيا" />
         </div>
 
         <div class="cover-grid">
           <div>
-            <span class="cover-eyebrow">${esc(M.kicker)}</span>
             <h1 class="cover-title">${esc(M.title)}</h1>
             <p class="cover-subtitle">${esc(M.subtitle)}</p>
-            <p class="cover-tagline">${esc(M.tagline)}</p>
             <div class="cover-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-goto="2">${I('arrowLeft', 15)} ابدأ الكتيب التفاعلي</button>
-              <button type="button" class="btn btn-soft btn-sm" data-goto="4">الوحدة الأولى</button>
-              <button type="button" class="btn btn-sm" id="cover-print-btn">${I('printer', 15)} طباعة / PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" data-goto="2">${I('arrowLeft', 15)} ابدأ القراءة</button>
             </div>
           </div>
           <div class="cover-art-frame">
@@ -112,34 +104,11 @@
           </div>
         </div>
 
-        <div class="cover-units" aria-label="وحدات الكتيب الأربع">
-          <button type="button" class="unit-card" data-goto="4">
-            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الأولى</span><span class="unit-card-pages">ص ٤–٦</span></span>
-            <strong>مثلث الحماية (CIA)</strong>
-            <small>المفاهيم، ومحاكي <bdi dir="ltr">SHA-256</bdi>، والمطابقة</small>
-          </button>
-          <button type="button" class="unit-card" data-goto="7">
-            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الثانية</span><span class="unit-card-pages">ص ٧–٨</span></span>
-            <strong>البرمجيات الخبيثة والاستجابة</strong>
-            <small>سبع فئات وبروتوكول الاستجابة</small>
-          </button>
-          <button type="button" class="unit-card" data-goto="9">
-            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الثالثة</span><span class="unit-card-pages">ص ٩–١٠</span></span>
-            <strong>الهندسة الاجتماعية والتصيد</strong>
-            <small>مختبر البريد ومحاكاة المكالمة</small>
-          </button>
-          <button type="button" class="unit-card" data-goto="11">
-            <span class="unit-card-meta"><span class="unit-card-num">الوحدة الرابعة</span><span class="unit-card-pages">ص ١١–١٣</span></span>
-            <strong>كلمات المرور والنسخ الاحتياطي</strong>
-            <small>الإنتروبيا، جدار الحماية، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi></small>
-          </button>
-        </div>
-
         <div class="cover-colophon">
-          <span><strong>الفئة المستهدفة:</strong> طلاب الفرقة الرابعة حاسب آلي، جامعة المنيا</span>
           <span><strong>إعداد:</strong> ${esc(M.researcher)}</span>
           <span><strong>إشراف:</strong> ${esc(M.supervisor)}</span>
-          <span><strong>١٥ صفحة</strong>، ${esc(M.year)}</span>
+          <span>الفرقة الرابعة حاسب آلي</span>
+          <span>${esc(M.year)}</span>
         </div>
         ${printFooterHtml(1)}
       </section>`,
@@ -771,7 +740,6 @@
         window.print();
       }
     };
-    document.getElementById('cover-print-btn')?.addEventListener('click', triggerPrint);
     document.getElementById('settings-print-btn')?.addEventListener('click', triggerPrint);
 
     /* RTL book keyboard shortcuts: ArrowLeft = Next, ArrowRight = Prev */

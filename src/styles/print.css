@@ -211,23 +211,25 @@
   }
 
   /* Cover A4 layout */
+  .cover-page {
+    justify-content: space-between !important;
+  }
   .cover-grid {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
-    margin-block: 10mm 8mm !important;
+    margin-block: auto !important;
+    padding-block: 10mm !important;
   }
   .cover-title {
-    font-size: 3rem !important;
+    font-size: 3.4rem !important;
   }
   .cover-art-frame img {
-    max-block-size: 72mm !important;
+    max-block-size: 86mm !important;
   }
-  .cover-units {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 0.5rem !important;
-    margin-block: 6mm 8mm !important;
+  .cover-colophon {
+    margin-block-end: 8mm !important;
   }
-  .unit-card {
-    padding: 0.6rem !important;
+  .cover-page .print-running-footer {
+    margin-block-start: 0 !important;
   }
 
   /* Page 2 roadmap & chapter grid */

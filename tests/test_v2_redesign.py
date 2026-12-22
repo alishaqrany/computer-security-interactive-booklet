@@ -39,7 +39,16 @@ class TestV2Redesign(unittest.TestCase):
             p1_text = page.locator('[data-book-page="1"]').inner_text()
             self.assertNotIn('مواصفة الكتيب التفاعلي', p1_text, 'Word planning spec table must not appear on cover')
             self.assertEqual(page.locator('[data-book-page="1"] .cover-art-frame img').count(), 1)
-            self.assertEqual(page.locator('[data-book-page="1"] .unit-card').count(), 4)
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-logo').count(), 2)
+            self.assertEqual(page.locator('[data-book-page="1"] .unit-card').count(), 0)
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-eyebrow').count(), 0)
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-inst').count(), 0)
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-tagline').count(), 0)
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-actions button').count(), 1)
+            self.assertNotIn('طلاب', p1_text)
+            self.assertNotIn('١٥ صفحة', p1_text)
+            self.assertNotIn('الفئة المستهدفة', p1_text)
+            self.assertIn('الفرقة الرابعة حاسب آلي', p1_text)
 
             # Page 2 must NOT contain literal [...] bracket placeholders
             page.goto(file_url(INDEX_HTML, '#page=2'))
@@ -129,12 +138,9 @@ class TestV2Redesign(unittest.TestCase):
         page = self.browser.new_page(viewport={'width': 1440, 'height': 900})
         try:
             page.goto(file_url(INDEX_HTML, '#page=1'))
-            # Cover eyebrow must be plain unboxed text (no pill radius/border)
-            eyebrow_style = page.locator('.cover-eyebrow').evaluate(
-                'el => { const cs = getComputedStyle(el); return { radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, bg: cs.backgroundColor }; }'
-            )
-            self.assertEqual(eyebrow_style['border'], '0px')
-            self.assertIn(eyebrow_style['bg'], ('rgba(0, 0, 0, 0)', 'transparent'))
+            # Cover must stay minimal without eyebrow/unit-card clutter
+            self.assertEqual(page.locator('[data-book-page="1"] .cover-eyebrow').count(), 0)
+            self.assertEqual(page.locator('[data-book-page="1"] .unit-card').count(), 0)
 
             # Unit hero tag must not be a pill bubble
             page.goto(file_url(INDEX_HTML, '#page=4'))

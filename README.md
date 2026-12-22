@@ -13,7 +13,7 @@
 - 5 bespoke editorial illustrations and 4 interactive theme-aware vector SVG diagrams (Security Domains, CIA Triad, 7 Malware Classes + NIST response, 3-2-1 Backup).
 - Interactive labs: live FIPS 180-4 SHA-256 avalanche lab, 5-scenario CIA drag/tap match, 4-scene visual explainer, 7-class malware explorer and 3-way comparator, NIST incident-response drill, 5-flag phishing inspector with URL popover tooltip, Vishing call simulator, password entropy calculator, Firewall vs. EDR toggle, TOTP/TLS/Firewall walkthrough, and 3-2-1 backup validator.
 - Auto-graded unit quizzes (Units 1–4), analytical short-answer items, comprehensive final exam with case study, mastery dashboard, and 7 verified references.
-- 15-page companion A4 Interactive PDF with 71 internal `LINK_GOTO` links, 24 `AcroForm` widgets, and 12 ISO/IEC 18004 QR codes linked to the live GitHub Pages URLs.
+- 15-page companion A4 Interactive PDF with 67 internal `LINK_GOTO` links, 12 live `LINK_URI` links, 24 `AcroForm` widgets, and 12 ISO/IEC 18004 QR codes linked to the live GitHub Pages URLs.
 
 ## Build & Test
 Requires Python 3.13 with `playwright` (Chromium), `pymupdf`, `pillow`, `arabic-reshaper`, and `python-bidi`:
