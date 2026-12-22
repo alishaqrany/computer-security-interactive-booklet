@@ -481,30 +481,145 @@ progress.book-progress::-moz-progress-bar {
   display: none;
 }
 
-/* Single unified book pagination bar */
+/* Bottom Page Navigation — switchable between Editorial (VitePress-like) & Minimal (Apple Books-like) */
 .pager-bar {
   inline-size: 100%;
   max-inline-size: 920px;
   margin-inline: auto;
-  margin-block-start: 0.85rem;
-  display: flex;
-  flex-wrap: nowrap;
+  margin-block-start: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.48rem 0.75rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--sheet-shadow);
+  gap: 0.75rem;
+  padding-block: 0.7rem 0.25rem;
+  padding-inline: 0.2rem;
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.35rem 0.55rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pager-btn:hover:not(:disabled) {
+  background: var(--bg-tint-blue);
+  color: var(--brand-primary);
+}
+
+.pager-prev {
+  justify-self: start;
+  text-align: start;
+}
+
+.pager-next {
+  justify-self: end;
+  text-align: end;
+}
+
+.pager-btn:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pager-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.pager-btn:hover:not(:disabled) .pager-chevron {
+  color: var(--brand-primary);
+}
+
+.pager-copy {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.28;
+}
+
+.pager-dir {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pager-sub {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--brand-sapphire);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pager-btn:hover:not(:disabled) .pager-sub {
+  color: var(--brand-primary);
 }
 
 .pager-info {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--brand-sapphire);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  justify-self: center;
+}
+
+/* Minimal Reader Mode (Apple Books / Kindle-inspired) */
+.pager-bar[data-pager-style="minimal"] {
+  border-block-start: 0;
+  margin-block-start: 0.65rem;
+  padding-block: 0.35rem;
+  justify-content: center;
+  grid-template-columns: auto auto auto;
+  gap: 1.25rem;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-copy {
+  display: none;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-btn {
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-btn:disabled {
+  visibility: visible;
+  opacity: 0.25;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-chevron {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+@media (max-width: 600px) {
+  .pager-sub {
+    display: none;
+  }
+  .pager-dir {
+    font-size: 0.84rem;
+    color: var(--brand-sapphire);
+  }
 }
 
 /* Ultra-compact TOC list — fits all 15 pages inside ~480px with zero scrollbar */
@@ -2359,10 +2474,22 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
     <main id="main-content" class="reader-column">
       <div id="book-stage" class="book-stage"></div>
 
-      <nav class="pager-bar" aria-label="التنقل بين الصفحات">
-        <button type="button" id="btn-prev-page" class="btn btn-sm" title="السهم الأيمن">→ السابقة</button>
-        <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
-        <button type="button" id="btn-next-page" class="btn btn-primary btn-sm" title="السهم الأيسر">التالية ←</button>
+      <nav id="pager-bar" class="pager-bar" data-pager-style="editorial" aria-label="التنقل بين الصفحات">
+        <button type="button" id="btn-prev-page" class="pager-btn pager-prev" aria-label="الصفحة السابقة" title="السهم الأيمن">
+          <svg class="ui-icon pager-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <span class="pager-copy">
+            <span class="pager-dir">السابقة</span>
+            <span id="pager-prev-title" class="pager-sub"></span>
+          </span>
+        </button>
+        <span id="pager-info" class="pager-info" aria-live="polite">١ / ١٥</span>
+        <button type="button" id="btn-next-page" class="pager-btn pager-next" aria-label="الصفحة التالية" title="السهم الأيسر">
+          <span class="pager-copy">
+            <span class="pager-dir">التالية</span>
+            <span id="pager-next-title" class="pager-sub"></span>
+          </span>
+          <svg class="ui-icon pager-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
       </nav>
     </main>
   </div>
@@ -2403,6 +2530,14 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
         <button type="button" class="tab-chip" data-font-scale="100" aria-pressed="true">١٠٠٪</button>
         <button type="button" class="tab-chip" data-font-scale="115" aria-pressed="false">١١٥٪</button>
         <button type="button" class="tab-chip" data-font-scale="130" aria-pressed="false">١٣٠٪</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">نمط شريط التنقل السفلي</span>
+      <div class="radio-row" role="radiogroup" aria-label="نمط شريط التنقل السفلي">
+        <label class="radio-pill"><input type="radio" name="pager-style" value="editorial" checked /> <span>تفصيلي بالعناوين</span></label>
+        <label class="radio-pill"><input type="radio" name="pager-style" value="minimal" /> <span>بسيط بالأسهم فقط</span></label>
       </div>
     </div>
 
@@ -3041,6 +3176,7 @@ window.BOOKLET_DATA = {
   const DEFAULT_STATE = {
     visited: [1],
     fontScale: '100',
+    pagerStyle: 'editorial',
     soundMuted: false,
     preDiagnostic: {},
     quizzes: {},
@@ -3055,6 +3191,7 @@ window.BOOKLET_DATA = {
   };
 
   const VALID_SCALES = new Set(['90', '100', '115', '130']);
+  const VALID_PAGER_STYLES = new Set(['editorial', 'minimal']);
   const VALID_PD_KEYS = new Set(['pd1', 'pd2', 'pd3']);
   const VALID_PD_VALS = new Set(['yes', 'no']);
   const VALID_DM_KEYS = new Set(['dm1', 'dm2', 'dm3', 'dm4', 'dm5']);
@@ -3077,6 +3214,9 @@ window.BOOKLET_DATA = {
     }
     if (VALID_SCALES.has(String(raw.fontScale))) {
       clean.fontScale = String(raw.fontScale);
+    }
+    if (VALID_PAGER_STYLES.has(String(raw.pagerStyle))) {
+      clean.pagerStyle = String(raw.pagerStyle);
     }
     if (typeof raw.soundMuted === 'boolean') {
       clean.soundMuted = raw.soundMuted;
@@ -3239,12 +3379,27 @@ window.BOOKLET_DATA = {
 
     const toAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
     const pagerInfo = document.getElementById('pager-info');
-    if (pagerInfo) pagerInfo.textContent = `صفحة ${toAr(page)} من ${toAr(TOTAL)}`;
+    if (pagerInfo) pagerInfo.textContent = `${toAr(page)} / ${toAr(TOTAL)}`;
+
+    const pagesMeta = (window.BOOKLET_DATA && window.BOOKLET_DATA.pages) || [];
+    const prevMeta = page > 1 ? pagesMeta.find((p) => p.num === page - 1) : null;
+    const nextMeta = page < TOTAL ? pagesMeta.find((p) => p.num === page + 1) : null;
+
+    const prevTitleEl = document.getElementById('pager-prev-title');
+    const nextTitleEl = document.getElementById('pager-next-title');
+    if (prevTitleEl) prevTitleEl.textContent = prevMeta ? prevMeta.tocLabel : '';
+    if (nextTitleEl) nextTitleEl.textContent = nextMeta ? nextMeta.tocLabel : '';
 
     const prevBtn = document.getElementById('btn-prev-page');
     const nextBtn = document.getElementById('btn-next-page');
-    if (prevBtn) prevBtn.disabled = page <= 1;
-    if (nextBtn) nextBtn.disabled = page >= TOTAL;
+    if (prevBtn) {
+      prevBtn.disabled = page <= 1;
+      prevBtn.setAttribute('aria-label', prevMeta ? `السابقة: ${prevMeta.tocLabel}` : 'الصفحة السابقة');
+    }
+    if (nextBtn) {
+      nextBtn.disabled = page >= TOTAL;
+      nextBtn.setAttribute('aria-label', nextMeta ? `التالية: ${nextMeta.tocLabel}` : 'الصفحة التالية');
+    }
 
     if (window.BookletStorage) {
       const st = window.BookletStorage.loadState();
@@ -5700,6 +5855,23 @@ window.BOOKLET_DATA = {
     });
   }
 
+  function setupPagerStyleControl() {
+    const pager = document.getElementById('pager-bar');
+    if (!pager) return;
+    const applyStyle = (style) => {
+      const safe = style === 'minimal' ? 'minimal' : 'editorial';
+      pager.setAttribute('data-pager-style', safe);
+      const radio = document.querySelector(`input[name="pager-style"][value="${safe}"]`);
+      if (radio) radio.checked = true;
+      if (window.BookletStorage) window.BookletStorage.saveState({ pagerStyle: safe });
+    };
+    const saved = window.BookletStorage ? window.BookletStorage.loadState().pagerStyle : 'editorial';
+    applyStyle(saved);
+    document.querySelectorAll('input[name="pager-style"]').forEach((input) => {
+      input.addEventListener('change', () => applyStyle(input.value));
+    });
+  }
+
   function setupSoundToggle() {
     const chk = document.getElementById('settings-sound-toggle');
     if (!chk) return;
@@ -5954,6 +6126,7 @@ window.BOOKLET_DATA = {
     buildTocLists();
     setupThemeControl();
     setupFontScale();
+    setupPagerStyleControl();
     setupSoundToggle();
     setupDrawer();
     setupDialogs();

@@ -4,6 +4,7 @@
   const DEFAULT_STATE = {
     visited: [1],
     fontScale: '100',
+    pagerStyle: 'editorial',
     soundMuted: false,
     preDiagnostic: {},
     quizzes: {},
@@ -18,6 +19,7 @@
   };
 
   const VALID_SCALES = new Set(['90', '100', '115', '130']);
+  const VALID_PAGER_STYLES = new Set(['editorial', 'minimal']);
   const VALID_PD_KEYS = new Set(['pd1', 'pd2', 'pd3']);
   const VALID_PD_VALS = new Set(['yes', 'no']);
   const VALID_DM_KEYS = new Set(['dm1', 'dm2', 'dm3', 'dm4', 'dm5']);
@@ -40,6 +42,9 @@
     }
     if (VALID_SCALES.has(String(raw.fontScale))) {
       clean.fontScale = String(raw.fontScale);
+    }
+    if (VALID_PAGER_STYLES.has(String(raw.pagerStyle))) {
+      clean.pagerStyle = String(raw.pagerStyle);
     }
     if (typeof raw.soundMuted === 'boolean') {
       clean.soundMuted = raw.soundMuted;

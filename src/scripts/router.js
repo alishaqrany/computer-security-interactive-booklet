@@ -42,12 +42,27 @@
 
     const toAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
     const pagerInfo = document.getElementById('pager-info');
-    if (pagerInfo) pagerInfo.textContent = `صفحة ${toAr(page)} من ${toAr(TOTAL)}`;
+    if (pagerInfo) pagerInfo.textContent = `${toAr(page)} / ${toAr(TOTAL)}`;
+
+    const pagesMeta = (window.BOOKLET_DATA && window.BOOKLET_DATA.pages) || [];
+    const prevMeta = page > 1 ? pagesMeta.find((p) => p.num === page - 1) : null;
+    const nextMeta = page < TOTAL ? pagesMeta.find((p) => p.num === page + 1) : null;
+
+    const prevTitleEl = document.getElementById('pager-prev-title');
+    const nextTitleEl = document.getElementById('pager-next-title');
+    if (prevTitleEl) prevTitleEl.textContent = prevMeta ? prevMeta.tocLabel : '';
+    if (nextTitleEl) nextTitleEl.textContent = nextMeta ? nextMeta.tocLabel : '';
 
     const prevBtn = document.getElementById('btn-prev-page');
     const nextBtn = document.getElementById('btn-next-page');
-    if (prevBtn) prevBtn.disabled = page <= 1;
-    if (nextBtn) nextBtn.disabled = page >= TOTAL;
+    if (prevBtn) {
+      prevBtn.disabled = page <= 1;
+      prevBtn.setAttribute('aria-label', prevMeta ? `السابقة: ${prevMeta.tocLabel}` : 'الصفحة السابقة');
+    }
+    if (nextBtn) {
+      nextBtn.disabled = page >= TOTAL;
+      nextBtn.setAttribute('aria-label', nextMeta ? `التالية: ${nextMeta.tocLabel}` : 'الصفحة التالية');
+    }
 
     if (window.BookletStorage) {
       const st = window.BookletStorage.loadState();

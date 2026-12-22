@@ -514,6 +514,23 @@
     });
   }
 
+  function setupPagerStyleControl() {
+    const pager = document.getElementById('pager-bar');
+    if (!pager) return;
+    const applyStyle = (style) => {
+      const safe = style === 'minimal' ? 'minimal' : 'editorial';
+      pager.setAttribute('data-pager-style', safe);
+      const radio = document.querySelector(`input[name="pager-style"][value="${safe}"]`);
+      if (radio) radio.checked = true;
+      if (window.BookletStorage) window.BookletStorage.saveState({ pagerStyle: safe });
+    };
+    const saved = window.BookletStorage ? window.BookletStorage.loadState().pagerStyle : 'editorial';
+    applyStyle(saved);
+    document.querySelectorAll('input[name="pager-style"]').forEach((input) => {
+      input.addEventListener('change', () => applyStyle(input.value));
+    });
+  }
+
   function setupSoundToggle() {
     const chk = document.getElementById('settings-sound-toggle');
     if (!chk) return;
@@ -768,6 +785,7 @@
     buildTocLists();
     setupThemeControl();
     setupFontScale();
+    setupPagerStyleControl();
     setupSoundToggle();
     setupDrawer();
     setupDialogs();

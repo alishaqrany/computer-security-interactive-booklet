@@ -57,10 +57,22 @@
     <main id="main-content" class="reader-column">
       <div id="book-stage" class="book-stage"></div>
 
-      <nav class="pager-bar" aria-label="التنقل بين الصفحات">
-        <button type="button" id="btn-prev-page" class="btn btn-sm" title="السهم الأيمن">→ السابقة</button>
-        <span id="pager-info" class="pager-info" aria-live="polite">صفحة ١ من ١٥</span>
-        <button type="button" id="btn-next-page" class="btn btn-primary btn-sm" title="السهم الأيسر">التالية ←</button>
+      <nav id="pager-bar" class="pager-bar" data-pager-style="editorial" aria-label="التنقل بين الصفحات">
+        <button type="button" id="btn-prev-page" class="pager-btn pager-prev" aria-label="الصفحة السابقة" title="السهم الأيمن">
+          <svg class="ui-icon pager-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <span class="pager-copy">
+            <span class="pager-dir">السابقة</span>
+            <span id="pager-prev-title" class="pager-sub"></span>
+          </span>
+        </button>
+        <span id="pager-info" class="pager-info" aria-live="polite">١ / ١٥</span>
+        <button type="button" id="btn-next-page" class="pager-btn pager-next" aria-label="الصفحة التالية" title="السهم الأيسر">
+          <span class="pager-copy">
+            <span class="pager-dir">التالية</span>
+            <span id="pager-next-title" class="pager-sub"></span>
+          </span>
+          <svg class="ui-icon pager-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
       </nav>
     </main>
   </div>
@@ -101,6 +113,14 @@
         <button type="button" class="tab-chip" data-font-scale="100" aria-pressed="true">١٠٠٪</button>
         <button type="button" class="tab-chip" data-font-scale="115" aria-pressed="false">١١٥٪</button>
         <button type="button" class="tab-chip" data-font-scale="130" aria-pressed="false">١٣٠٪</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">نمط شريط التنقل السفلي</span>
+      <div class="radio-row" role="radiogroup" aria-label="نمط شريط التنقل السفلي">
+        <label class="radio-pill"><input type="radio" name="pager-style" value="editorial" checked /> <span>تفصيلي بالعناوين</span></label>
+        <label class="radio-pill"><input type="radio" name="pager-style" value="minimal" /> <span>بسيط بالأسهم فقط</span></label>
       </div>
     </div>
 

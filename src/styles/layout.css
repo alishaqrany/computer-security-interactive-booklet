@@ -279,30 +279,145 @@ progress.book-progress::-moz-progress-bar {
   display: none;
 }
 
-/* Single unified book pagination bar */
+/* Bottom Page Navigation — switchable between Editorial (VitePress-like) & Minimal (Apple Books-like) */
 .pager-bar {
   inline-size: 100%;
   max-inline-size: 920px;
   margin-inline: auto;
-  margin-block-start: 0.85rem;
-  display: flex;
-  flex-wrap: nowrap;
+  margin-block-start: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.48rem 0.75rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--sheet-shadow);
+  gap: 0.75rem;
+  padding-block: 0.7rem 0.25rem;
+  padding-inline: 0.2rem;
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.35rem 0.55rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pager-btn:hover:not(:disabled) {
+  background: var(--bg-tint-blue);
+  color: var(--brand-primary);
+}
+
+.pager-prev {
+  justify-self: start;
+  text-align: start;
+}
+
+.pager-next {
+  justify-self: end;
+  text-align: end;
+}
+
+.pager-btn:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pager-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.pager-btn:hover:not(:disabled) .pager-chevron {
+  color: var(--brand-primary);
+}
+
+.pager-copy {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.28;
+}
+
+.pager-dir {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pager-sub {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--brand-sapphire);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pager-btn:hover:not(:disabled) .pager-sub {
+  color: var(--brand-primary);
 }
 
 .pager-info {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--brand-sapphire);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  justify-self: center;
+}
+
+/* Minimal Reader Mode (Apple Books / Kindle-inspired) */
+.pager-bar[data-pager-style="minimal"] {
+  border-block-start: 0;
+  margin-block-start: 0.65rem;
+  padding-block: 0.35rem;
+  justify-content: center;
+  grid-template-columns: auto auto auto;
+  gap: 1.25rem;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-copy {
+  display: none;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-btn {
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-btn:disabled {
+  visibility: visible;
+  opacity: 0.25;
+}
+
+.pager-bar[data-pager-style="minimal"] .pager-chevron {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+@media (max-width: 600px) {
+  .pager-sub {
+    display: none;
+  }
+  .pager-dir {
+    font-size: 0.84rem;
+    color: var(--brand-sapphire);
+  }
 }
 
 /* Ultra-compact TOC list — fits all 15 pages inside ~480px with zero scrollbar */
