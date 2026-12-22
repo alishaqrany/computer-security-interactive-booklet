@@ -110,6 +110,9 @@ class TestAIAssistant(unittest.TestCase):
             page.wait_for_selector('.assistant-msg[data-role="assistant"]')
 
             self.assertEqual(page.get_attribute('#assistant-status', 'data-mode'), 'offline')
+            self.assertEqual(page.locator('#assistant-status').text_content().strip(), 'محلي')
+            self.assertNotIn('—', page.locator('#assistant-context').text_content())
+            self.assertEqual(page.locator('.assistant-msg-note').count(), 0)
             reply_text = page.locator('.assistant-msg[data-role="assistant"] .assistant-msg-text').text_content()
             self.assertIn('3-2-1', reply_text)
             self.assertGreaterEqual(page.locator('.assistant-page-chip').count(), 1)
@@ -117,6 +120,39 @@ class TestAIAssistant(unittest.TestCase):
         # Filter out expected aborted-fetch browser notice if Chromium logs net::ERR_INTERNET_DISCONNECTED
         real_errors = [e for e in errors if 'ERR_INTERNET_DISCONNECTED' not in e and 'Failed to fetch' not in e]
         self.assertEqual(real_errors, [], f'Unexpected runtime errors: {real_errors}')
+
+    def test_offline_curated_starter_and_full_cover_search(self):
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.route('**/api/tutor', lambda route: route.abort('internetdisconnected'))
+            page.goto(BUNDLE_URI + '#page=1')
+            page.click('#assistant-open')
+
+            # Starter chip on cover must return curated 4-unit overview, NOT page 14 garbage
+            page.locator('.assistant-chip').first.click()
+            page.wait_for_selector('.assistant-msg[data-role="assistant"]')
+            reply1 = page.locator('.assistant-msg[data-role="assistant"] .assistant-msg-text').text_content()
+            self.assertIn('وحدات', reply1)
+            self.assertIn('CIA', reply1)
+            self.assertIn('3-2-1', reply1)
+            self.assertNotIn('بحث معجمي', page.locator('#assistant-log').text_content())
+            self.assertNotIn('—', page.locator('#assistant-context').text_content())
+
+            # Asking about cover metadata returns researcher & supervisor with page 1 chip
+            page.fill('#assistant-input', 'من معد الكتيب ومن المشرف؟')
+            page.click('#assistant-send')
+            page.wait_for_function('document.querySelectorAll(".assistant-msg[data-role=assistant]").length >= 2')
+            reply2 = page.locator('.assistant-msg[data-role="assistant"]').nth(1).locator('.assistant-msg-text').text_content()
+            self.assertIn('علي شقراني محمود', reply2)
+            self.assertIn('وفاء إبراهيم الدسوقي', reply2)
+            page_chips = page.locator('.assistant-msg[data-role="assistant"]').nth(1).locator('.assistant-page-chip').all_text_contents()
+            self.assertIn('ص ١', page_chips)
+
+            # Capture clean offline dark screenshot
+            page.evaluate('document.querySelector("meta[name=color-scheme]").content = "dark"')
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'assistant_offline_clean_dark.png'))
+            browser.close()
 
     def test_dark_mode_mobile_overflow_and_print_hidden(self):
         with sync_playwright() as pw:
