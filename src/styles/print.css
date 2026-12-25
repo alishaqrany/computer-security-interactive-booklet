@@ -350,7 +350,13 @@
   }
 
   /* Fine-tuned balanced A4 pages (0px overflow, ~80-96% fill) */
-  [data-book-page="2"] .photo-figure img { max-block-size: 62mm !important; }
+  [data-book-page="2"] .subhead { margin: 1.05rem 0 0.5rem !important; font-size: 1.02rem !important; }
+  [data-book-page="2"] .roadmap-grid { gap: 0.5rem !important; }
+  [data-book-page="2"] .roadmap-step { padding: 0.85rem 0.65rem !important; }
+  [data-book-page="2"] .legend-grid { gap: 0.55rem !important; }
+  [data-book-page="2"] .legend-card { padding: 0.8rem 0.65rem !important; }
+  [data-book-page="2"] .chapter-grid { gap: 0.6rem !important; }
+  [data-book-page="2"] .chapter-card { padding: 0.9rem 0.85rem !important; }
   [data-book-page="3"] .data-table td, [data-book-page="3"] .data-table th { padding: 0.42rem 0.52rem !important; line-height: 1.44 !important; }
   [data-book-page="4"] { font-size: 92% !important; }
   [data-book-page="4"] .unit-hero img { max-block-size: 28mm !important; }

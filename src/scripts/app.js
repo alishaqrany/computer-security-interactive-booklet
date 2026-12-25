@@ -251,7 +251,6 @@
           <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>، وتقويم ٤.</span></button>
           <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، وسبعة مراجع معتمدة.</span></button>
         </div>
-        ${photoFigHtml('../assets/photos/photo_univ_lab.jpg', 'معمل حاسب جامعي حديث يضم شاشات ومكاتب منظمة', 'معمل حاسب جامعي لتطبيق أنشطة أمن الحاسب والمختبرات العملية')}
         ${printFooterHtml(2)}
       </section>`,
 
