@@ -61,5 +61,33 @@
     tone(783.99, 0.16, 0.28, 0.055);
   }
 
-  window.BookletSound = { playCorrect, playWrong, playComplete, isMuted };
+  function playJump() {
+    if (isMuted()) return;
+    const ac = getCtx();
+    if (!ac) return;
+    try {
+      if (ac.state === 'suspended') ac.resume().catch(() => { /* ignore */ });
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(260, ac.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(520, ac.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.0001, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(ac.currentTime);
+      osc.stop(ac.currentTime + 0.16);
+    } catch (_err) {
+      return;
+    }
+  }
+
+  function playClick() {
+    if (isMuted()) return;
+    tone(680, 0, 0.055, 0.032);
+  }
+
+  window.BookletSound = { playCorrect, playWrong, playComplete, playJump, playClick, isMuted };
 })();

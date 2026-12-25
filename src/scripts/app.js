@@ -251,7 +251,7 @@
           <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>، وتقويم ٤.</span></button>
           <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، وسبعة مراجع معتمدة.</span></button>
         </div>
-        ${photoFigHtml('../assets/photos/photo_univ_lab.jpg', 'صورة واقعية لمعمل حاسب جامعي حديث مضاء بضوء النهار يضم شاشات ومكاتب منظمة', 'بيئة التعلم التطبيقية: معمل حاسب جامعي لتطبيق أنشطة أمن الحاسب والمختبرات')}
+        ${photoFigHtml('../assets/photos/photo_univ_lab.jpg', 'معمل حاسب جامعي حديث يضم شاشات ومكاتب منظمة', 'معمل حاسب جامعي لتطبيق أنشطة أمن الحاسب والمختبرات العملية')}
         ${printFooterHtml(2)}
       </section>`,
 
@@ -317,7 +317,7 @@
         ${bannerHtml('الوحدة الأولى: الآليات والمختبرات', 'تطبيق مثلث الحماية ومحاكي التجزئة SHA-256')}
         <div class="media-grid-2">
           ${editorialFigHtml('../assets/illustrations/p05_encryption_keys.jpg', 'مفتاح ذهبي مفرد للتشفير المتماثل ومفتاحان عام وخاص مع ختم بصمة رقمية بلوري للتشفير غير المتماثل والتجزئة', 'التشفير المتماثل (مفتاح واحد) مقابل غير المتماثل (مفتاحان)')}
-          ${screenshotFigHtml('../assets/screenshots/screen_sha256_terminal.png', 'لقطة شاشة حقيقية من Windows PowerShell توضح اختلاف بصمة SHA-256 عند تعديل درجة واحدة في الملف', 'لقطة تطبيقية: Get-FileHash يكشف التلاعب فورياً (PowerShell)')}
+          ${screenshotFigHtml('../assets/screenshots/screen_sha256_terminal.png', 'شاشة Windows PowerShell توضح اختلاف بصمة SHA-256 عند تعديل درجة واحدة في الملف', 'التحقق من سلامة الملفات باستخدام أمر Get-FileHash في PowerShell')}
         </div>
         <div id="svg-encryption-wrap"></div>
         ${makeTable(
@@ -398,8 +398,8 @@
         ${unitHeroHtml('../assets/illustrations/unit3_phishing_hook.jpg', 'عدسة مكبرة زرقاء تفحص رسالة بريدية مشبوهة بجانب هاتف ذكي يصدر موجات مكالمة للتوعية بالتصيد الصوتي', 'الوحدة الثالثة (ص ٩–١٠)', 'الهندسة الاجتماعية والتصيد الإلكتروني (Phishing)')}
         <p class="prose">تستثمر الهندسة الاجتماعية العنصر البشري عبر التلاعب النفسي (الاستعجال المصطنع، الخوف، الطمع، وانتحال السلطة) لانتزاع بيانات سرية أو تنفيذ إجراء غير آمن <bdi dir="ltr" class="bidi-keep">(NIST, 2024)</bdi>.</p>
         ${editorialFigHtml('../assets/illustrations/p09_social_engineering.jpg', 'طالب يفحص مظروفاً مشبوهاً بعدسة مكبرة بجانب هاتف يرن وصنارة تصيد مكسورة خلف درع حماية', 'اليقظة البشرية: التحقق من المصدر والمكالمات قبل مشاركة أي معلومة حساسة')}
-        ${screenshotFigHtml('../assets/screenshots/screen_phishing_headers.png', 'لقطة شاشة لفحص رأس رسالة بريد إلكتروني تكشف فشل SPF وDKIM وDMARC ونطاقاً مزيفاً عند تمرير المؤشر', 'لقطة فحص حقيقية: فشل SPF / DKIM / DMARC ومعاينة الرابط المموّه (URL Hover)')}
-        <h3 class="subhead" data-print-hide="true">${I('diagram', 17)} <span>إنفوجرافيك تفاعلي: تشريح رسالة تصيد (انقر الأرقام ١–٥)</span></h3>
+        ${screenshotFigHtml('../assets/screenshots/screen_phishing_headers.png', 'فحص ترويسة بريد إلكتروني يكشف فشل SPF وDKIM وDMARC ونطاقاً مزيفاً عند تمرير المؤشر', 'نتائج فحص سجلات SPF وDKIM وDMARC ومعاينة الرابط عند تمرير المؤشر')}
+        <h3 class="subhead" data-print-hide="true">${I('diagram', 17)} <span>تشريح رسالة التصيد الإلكتروني (انقر الأرقام ١–٥)</span></h3>
         <div id="svg-phishing-anatomy-wrap"></div>
         ${phishingFlipCardsHtml(D.phishingChannels)}
         ${makeTable(
@@ -486,8 +486,8 @@
         ${bookRunningBarHtml(12, 'الوحدة ٤: ص ١٢')}
         ${bannerHtml('الوحدة الرابعة: النسخ الاحتياطي', 'أنواع النسخ الاحتياطي وقاعدة النسخ الذهبية (3-2-1)')}
         <div class="media-grid-2">
-          ${photoFigHtml('../assets/photos/photo_hardware_backup.jpg', 'صورة واقعية لحاسوب محمول متصل بقرص SSD خارجي ومفتاح أمان USB على مكتب خشبي', 'لقطة واقعية: النسخ المحلي والوسيط الخارجي ومفتاح الأمان')}
-          ${photoFigHtml('../assets/photos/photo_server_rack.jpg', 'صورة واقعية لخزانة خوادم حديثة مع أقراص RAID وكابلات شبكة زرقاء منظمة', 'لقطة واقعية: خوادم RAID والتكرار لضمان التوافر')}
+          ${photoFigHtml('../assets/photos/photo_hardware_backup.jpg', 'حاسوب محمول متصل بقرص SSD خارجي ومفتاح أمان USB على مكتب عمل', 'التخزين المحلي والوسيط الخارجي ومفتاح الأمان المادي (USB)')}
+          ${photoFigHtml('../assets/photos/photo_server_rack.jpg', 'خزانة خوادم حديثة مع أقراص RAID وكابلات شبكة منظمة', 'خوادم تخزين مزودة بمصفوفات RAID لضمان التوافر والتكرار')}
         </div>
         ${editorialFigHtml('../assets/illustrations/p12_backup_321.jpg', 'حاسوب محمول متصل بقرص SSD خارجي وخزنة سحابية مشفرة تمثل طبقات النسخ الاحتياطي الثلاث', 'طبقات النسخ الاحتياطي الثلاث: الجهاز المحلي، الوسيط الخارجي، والسحابة المشفّرة')}
         <p class="prose">يمثل النسخ الاحتياطي خط الدفاع الأخير ضد أعطال الأجهزة وبرمجيات الفدية؛ ويُختار نوعه وفق حجم البيانات وزمن الاسترداد المطلوب (<bdi dir="ltr">RTO</bdi>):</p>
@@ -525,7 +525,7 @@
       `<section class="book-page" data-book-page="14" data-active="false" aria-label="التقويم الشامل ودراسة الحالة">
         ${bookRunningBarHtml(14, 'الختام: ص ١٤')}
         ${bannerHtml('التقويم الختامي', 'التقويم البنائي الشامل لوحدات الكتيب الأربع')}
-        ${editorialFigHtml('../assets/illustrations/p14_case_study.jpg', 'مشهد دراسة الحالة: طالبة تعمل في مقهى تحت إشارة واي فاي مفتوحة مع رسالة مشبوهة وقرص وحيد', 'مشهد دراسة الحالة: واي فاي عام دون VPN، رسالة تصيد عاجلة، ونسخة واحدة فقط من المشروع')}
+        ${editorialFigHtml('../assets/illustrations/p14_case_study.jpg', 'طالبة تعمل في مقهى على شبكة واي فاي مفتوحة مع رسالة تصيد وقرص وحيد', 'عناصر المخاطرة في دراسة الحالة: شبكة عامة غير مشفّرة، رسالة تصيد، ونسخة وحيدة من المشروع')}
         <div data-quiz-id="final" id="quiz-final"></div>
         ${printFooterHtml(14)}
       </section>`,
@@ -929,6 +929,7 @@
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (document.querySelector('dialog[open]')) return;
+      if (window.BookletGames && typeof window.BookletGames.hasActiveGame === 'function' && window.BookletGames.hasActiveGame()) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         window.BookletRouter.stepPage(1);

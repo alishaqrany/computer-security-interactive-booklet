@@ -57,39 +57,58 @@ class TestEbookV3(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_four_educational_games_playable_and_score(self):
+        errors = []
         with self.browser.new_page(viewport={'width': 1280, 'height': 850}) as page:
-            # Game 1 (p5): CIA Shield Catcher Arena
+            page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+            page.on('pageerror', lambda e: errors.append(str(e)))
+
+            # Verify no meta-slop captions remain anywhere in HTML
+            page.goto(BUNDLE_URI + '#page=1')
+            body_html = page.content()
+            for banned in ('لقطة واقعية:', 'لقطة تطبيقية:', 'لقطة فحص حقيقية:', 'مشهد دراسة الحالة:'):
+                self.assertNotIn(banned, body_html)
+
+            # Game 1 (p5): Airplane (Qafza shooter) — round 1 answer is lane 1 ('السرية')
             page.goto(BUNDLE_URI + '#page=5')
             page.locator('[data-game-start="cia"]').click()
-            page.locator('#game-cia-defender [data-opt-val="C"]').click()
-            self.assertIn('تم الصد', page.locator('#game-cia-fb').inner_text())
-            self.assertIn('١/٦', page.locator('[data-game-score="cia"]').inner_text())
+            page.wait_for_selector('#game-cia-defender canvas')
+            page.wait_for_timeout(450)
             page.locator('#game-cia-card').scroll_into_view_if_needed()
-            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game1_cia.png'))
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v5_game1_airplane.png'))
+            page.keyboard.press('1')
+            page.wait_for_function('document.querySelector("[data-game-score=\\"cia\\"]")?.innerText.includes("١/٦")', timeout=8000)
 
-            # Game 2 (p8): 3x3 Lab Infection Containment Grid
+            # Game 2 (p8): Maze Chase (Qafza maze) — round 1 answer is chamber 1 ('برمجية الفدية')
             page.goto(BUNDLE_URI + '#page=8')
             page.locator('[data-game-start="malware"]').click()
-            page.locator('#game-malware-radar [data-opt-val="isolate"]').click()
-            self.assertIn('احتواء', page.locator('#game-radar-fb').inner_text())
+            page.wait_for_selector('#game-malware-radar canvas')
+            page.wait_for_timeout(450)
             page.locator('#game-radar-card').scroll_into_view_if_needed()
-            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game2_lab.png'))
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v5_game2_maze.png'))
+            page.locator('#game-malware-radar [data-mz-chamber="1"]').click()
+            page.wait_for_function('document.querySelector("[data-game-score=\\"malware\\"]")?.innerText.includes("١/٦")', timeout=8000)
 
-            # Game 3 (p10): Phishing Hunter Swipe & Stamp Desk
+            # Game 3 (p10): Penalty Shootout (Qafza penalty) — round 1 answer is corner 3 ('التصيد الصوتي')
             page.goto(BUNDLE_URI + '#page=10')
             page.locator('[data-game-start="phishing"]').click()
-            page.locator('#game-phishing-hunter [data-opt-val="phish"]').click()
-            self.assertIn('دقيق', page.locator('#game-phish-fb').inner_text())
+            page.wait_for_selector('#game-phishing-hunter canvas')
+            page.wait_for_timeout(450)
             page.locator('#game-phish-card').scroll_into_view_if_needed()
-            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game3_stamp.png'))
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v5_game3_penalty.png'))
+            page.keyboard.press('3')
+            page.wait_for_function('document.querySelector("[data-game-score=\\"phishing\\"]")?.innerText.includes("١/٦")', timeout=8000)
 
-            # Game 4 (p11): Firewall & EDR Packet Highway
+            # Game 4 (p11): Turbo Rally Racing (Qafza racing) — round 1 answer is lane 2 ('نفق VPN')
             page.goto(BUNDLE_URI + '#page=11')
             page.locator('[data-game-start="firewall"]').click()
-            page.locator('#game-firewall-guard [data-opt-val="allow"]').click()
-            self.assertIn('صائب', page.locator('#game-fw-fb').inner_text())
+            page.wait_for_selector('#game-firewall-guard canvas')
+            page.wait_for_timeout(450)
             page.locator('#game-fw-card').scroll_into_view_if_needed()
-            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game4_highway.png'))
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v5_game4_racing.png'))
+            page.keyboard.press('2')
+            page.wait_for_function('document.querySelector("[data-game-score=\\"firewall\\"]")?.innerText.includes("١/٦")', timeout=8000)
+
+        self.assertEqual(errors, [])
 
     def test_tactile_page_turn_corner_and_drag(self):
         with self.browser.new_page(viewport={'width': 1280, 'height': 850}) as page:
