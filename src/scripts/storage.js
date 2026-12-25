@@ -16,6 +16,10 @@
     storyboardStep: 1,
     readinessChecks: [],
     backupPlan: { copies: 1, media: 1, offsite: false },
+    bookmarks: [],
+    notes: {},
+    spreadMode: false,
+    games: {},
   };
 
   const VALID_SCALES = new Set(['90', '100', '115', '130']);
@@ -24,6 +28,7 @@
   const VALID_PD_VALS = new Set(['yes', 'no']);
   const VALID_DM_KEYS = new Set(['dm1', 'dm2', 'dm3', 'dm4', 'dm5']);
   const VALID_DM_VALS = new Set(['C', 'I', 'A']);
+  const VALID_GAME_KEYS = new Set(['cia', 'malware', 'phishing', 'firewall']);
 
   function safeClone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -111,6 +116,35 @@
         media: Number.isFinite(Number(raw.backupPlan.media)) ? Number(raw.backupPlan.media) : 1,
         offsite: Boolean(raw.backupPlan.offsite),
       };
+    }
+    if (Array.isArray(raw.bookmarks)) {
+      clean.bookmarks = Array.from(
+        new Set(raw.bookmarks.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 15))
+      ).sort((a, b) => a - b);
+    }
+    if (isPlainObject(raw.notes)) {
+      Object.keys(raw.notes).forEach((k) => {
+        const p = Number(k);
+        if (Number.isInteger(p) && p >= 1 && p <= 15 && typeof raw.notes[k] === 'string') {
+          const val = raw.notes[k].slice(0, 1000);
+          if (val.trim()) clean.notes[String(p)] = val;
+        }
+      });
+    }
+    if (typeof raw.spreadMode === 'boolean') {
+      clean.spreadMode = raw.spreadMode;
+    }
+    if (isPlainObject(raw.games)) {
+      Object.keys(raw.games).forEach((gk) => {
+        if (!VALID_GAME_KEYS.has(gk) || !isPlainObject(raw.games[gk])) return;
+        const g = raw.games[gk];
+        clean.games[gk] = {
+          score: Number.isFinite(Number(g.score)) ? Math.max(0, Number(g.score)) : 0,
+          total: Number.isFinite(Number(g.total)) ? Math.max(0, Number(g.total)) : 0,
+          best: Number.isFinite(Number(g.best)) ? Math.max(0, Number(g.best)) : 0,
+          medal: Boolean(g.medal),
+        };
+      });
     }
     return clean;
   }

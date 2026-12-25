@@ -25,6 +25,12 @@ ASSET_MAP = {
     '../assets/illustrations/unit2_malware_shield.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit2_malware_shield.jpg'),
     '../assets/illustrations/unit3_phishing_hook.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit3_phishing_hook.jpg'),
     '../assets/illustrations/unit4_vault_backup.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'unit4_vault_backup.jpg'),
+    '../assets/illustrations/p05_encryption_keys.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p05_encryption_keys.jpg'),
+    '../assets/illustrations/p08_incident_response.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p08_incident_response.jpg'),
+    '../assets/illustrations/p09_social_engineering.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p09_social_engineering.jpg'),
+    '../assets/illustrations/p11_vpn_firewall.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p11_vpn_firewall.jpg'),
+    '../assets/illustrations/p12_backup_321.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p12_backup_321.jpg'),
+    '../assets/illustrations/p14_case_study.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p14_case_study.jpg'),
 }
 
 

@@ -189,7 +189,18 @@ class TestV2Redesign(unittest.TestCase):
         try:
             page.goto(file_url(INDEX_HTML, '#page=1'))
             page.wait_for_timeout(100)
-            # Sidebar must fit all 15 pages with zero vertical scrollbar on a 720p laptop screen
+            # Sidebar defaults to collapsed for focused book reading, then expands with zero scrollbar at 720p
+            self.assertEqual(page.locator('#app-shell').get_attribute('data-sidebar'), 'collapsed')
+            self.assertEqual(page.locator('#drawer-open').get_attribute('aria-expanded'), 'false')
+            self.assertFalse(page.locator('#toc-sidebar').is_visible())
+            main_w = page.locator('#main-content').evaluate('el => el.getBoundingClientRect().width')
+            self.assertGreater(main_w, 900, f'Main reader collapsed to {main_w}px when sidebar hidden!')
+
+            page.locator('#drawer-open').click()
+            self.assertEqual(page.locator('#app-shell').get_attribute('data-sidebar'), 'open')
+            self.assertEqual(page.locator('#drawer-open').get_attribute('aria-expanded'), 'true')
+            self.assertTrue(page.locator('#toc-sidebar').is_visible())
+
             sb_metrics = page.locator('#toc-sidebar').evaluate(
                 'el => ({ sh: el.scrollHeight, ch: el.clientHeight, text: el.innerText })'
             )
@@ -200,20 +211,6 @@ class TestV2Redesign(unittest.TestCase):
             )
             self.assertNotIn('١٥ ص', sb_metrics['text'])
             self.assertNotIn('✓', sb_metrics['text'])
-
-            # Collapses via header button and re-expands cleanly
-            self.assertEqual(page.locator('#app-shell').get_attribute('data-sidebar'), 'open')
-            self.assertEqual(page.locator('#drawer-open').get_attribute('aria-expanded'), 'true')
-            page.locator('#drawer-open').click()
-            self.assertEqual(page.locator('#app-shell').get_attribute('data-sidebar'), 'collapsed')
-            self.assertEqual(page.locator('#drawer-open').get_attribute('aria-expanded'), 'false')
-            self.assertFalse(page.locator('#toc-sidebar').is_visible())
-            main_w = page.locator('#main-content').evaluate('el => el.getBoundingClientRect().width')
-            self.assertGreater(main_w, 900, f'Main reader collapsed to {main_w}px when sidebar hidden!')
-
-            page.locator('#drawer-open').click()
-            self.assertEqual(page.locator('#app-shell').get_attribute('data-sidebar'), 'open')
-            self.assertTrue(page.locator('#toc-sidebar').is_visible())
 
             # Collapses via internal sidebar collapse button too
             page.locator('#toc-collapse').click()

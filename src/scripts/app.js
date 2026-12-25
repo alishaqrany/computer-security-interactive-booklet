@@ -69,6 +69,84 @@
       </div>`;
   }
 
+  function editorialFigHtml(imgPath, altText, caption) {
+    return `
+      <figure class="editorial-figure">
+        <img src="${imgPath}" alt="${esc(altText)}" />
+        <figcaption>${esc(caption)}</figcaption>
+      </figure>`;
+  }
+
+  function bookRunningBarHtml(num, label) {
+    return `
+      <div class="book-running-bar" data-running-page="${num}">
+        <span class="book-running-label">${esc(label)}</span>
+        <div class="book-running-actions">
+          <button type="button" class="book-tool-btn" data-bookmark-btn="${num}" aria-pressed="false" aria-label="إشارة مرجعية لصفحة ${AR_NUM(num)}">
+            ${I('bookmark', 14)} <span>إشارة</span>
+          </button>
+          <button type="button" class="book-tool-btn" data-note-btn="${num}" aria-expanded="false" aria-controls="note-drawer-${num}" aria-label="ملاحظات صفحة ${AR_NUM(num)}">
+            ${I('note', 14)} <span>ملاحظة</span>
+          </button>
+          <button type="button" class="book-tool-btn" data-speak-page="${num}" aria-pressed="false" aria-label="قراءة صوتية لصفحة ${AR_NUM(num)}">
+            ${I('volume', 14)} <span>استماع</span>
+          </button>
+        </div>
+      </div>
+      <div class="page-note-drawer" id="note-drawer-${num}" hidden>
+        <label for="note-input-${num}">ملاحظاتك الخاصة على صفحة ${AR_NUM(num)} (تُحفظ محلياً):</label>
+        <textarea id="note-input-${num}" data-note-input="${num}" maxlength="1000" placeholder="دوّن خلاصتك أو سؤالك للمراجعة..."></textarea>
+      </div>`;
+  }
+
+  function malwareFlipCardsHtml(classes) {
+    const quick = classes.slice(0, 4);
+    return `
+      <h3 class="subhead">${I('flip', 17)} <span>بطاقات مراجعة سريعة (انقر لقلب البطاقة)</span></h3>
+      <div class="flip-grid">
+        ${quick.map((m) => `
+          <button type="button" class="flip-card" aria-pressed="false" aria-label="${esc(m.ar)} — انقر لقلب البطاقة">
+            <span class="flip-face flip-front">
+              ${I('bug', 20)}
+              <strong>${esc(m.ar)}</strong>
+              <small class="mono-ltr">${esc(m.en)}</small>
+              <span class="flip-hint">اضغط للمعرفة</span>
+            </span>
+            <span class="flip-face flip-back">
+              <strong>الإجراء الأول:</strong>
+              <span>${esc(m.firstAction)}</span>
+            </span>
+          </button>`).join('')}
+      </div>`;
+  }
+
+  function phishingFlipCardsHtml(channels) {
+    const iconMap = ['mail', 'shield', 'alert', 'phone'];
+    const defenseMap = [
+      'افحص نطاق المرسل بعد @ ولا تنقر الروابط المختصرة.',
+      'تحقق من أي طلب غير معتاد عبر قناة تواصل مستقلة وموثقة.',
+      'تجاهل رسائل الجوائز والشحنات عبر SMS ولا تدخل بيانات بطاقتك.',
+      'انهِ المكالمة فوراً ولا تفصح عن رمز OTP أبداً عبر الهاتف.',
+    ];
+    return `
+      <h3 class="subhead">${I('flip', 17)} <span>بطاقات قنوات التصيد الأربع (انقر لقلب البطاقة)</span></h3>
+      <div class="flip-grid">
+        ${channels.map((ch, idx) => `
+          <button type="button" class="flip-card" aria-pressed="false" aria-label="${esc(ch.ar)} — انقر لقلب البطاقة">
+            <span class="flip-face flip-front">
+              ${I(iconMap[idx] || 'alert', 20)}
+              <strong>${esc(ch.ar)}</strong>
+              <small>${esc(ch.medium)}</small>
+              <span class="flip-hint">كيف تحمي نفسك؟</span>
+            </span>
+            <span class="flip-face flip-back">
+              <strong>الوقاية الفورية:</strong>
+              <span>${esc(defenseMap[idx] || ch.desc)}</span>
+            </span>
+          </button>`).join('')}
+      </div>`;
+  }
+
   function printFooterHtml(num) {
     return `
       <footer class="print-running-footer">
@@ -115,6 +193,7 @@
 
       /* PAGE 2: VISUAL ROADMAP, SVG ICON LEGEND, CHAPTER CARDS */
       `<section class="book-page" data-book-page="2" data-active="false" aria-label="إرشادات الاستخدام">
+        ${bookRunningBarHtml(2, 'التمهيد: ص ٢')}
         ${bannerHtml('دليل المتعلم', 'إرشادات الاستخدام وخارطة التنقل داخل الكتيب')}
         <p class="prose">دليل علمي وتطبيقي في أمن الحاسب لطلاب الفرقة الرابعة حاسب آلي بجامعة المنيا.</p>
 
@@ -151,6 +230,7 @@
 
       /* PAGE 3: GOAL, 8 OBJECTIVES MATRIX, INTERACTIVE PRE-DIAGNOSTIC */
       `<section class="book-page" data-book-page="3" data-active="false" aria-label="الهدف العام والأهداف الإجرائية">
+        ${bookRunningBarHtml(3, 'التمهيد: ص ٣')}
         ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية ومصفوفة التقويم')}
         <div class="panel">
           <div class="panel-head">${I('compass')} <span>الهدف العام للكتيب</span></div>
@@ -176,6 +256,7 @@
 
       /* PAGE 4: UNIT 1 OPENER + INTERACTIVE DOMAINS SVG + CIA TRIAD SVG */
       `<section class="book-page" data-book-page="4" data-active="false" aria-label="الوحدة الأولى: المفهوم ومثلث CIA">
+        ${bookRunningBarHtml(4, 'الوحدة ١: ص ٤')}
         ${unitHeroHtml('../assets/illustrations/unit1_cia_lab.jpg', 'بيئة معمل حاسب حديثة تمثل ركائز الحماية الثلاث: القفل والختم الموثّق ومؤشر التوافر', 'الوحدة الأولى (ص ٤–٦)', 'مفهوم أمن الحاسب ومثلث الحماية (CIA Triad)')}
         <h3 class="subhead">${I('diagram', 17)} <span>١. الفرق بين أمن الحاسب وأمن المعلومات والأمن السيبراني</span></h3>
         <p class="prose">يميز التخصص الأكاديمي بين نطاق كل مصطلح بدقة (<bdi dir="ltr">Stallings &amp; Brown, 2018; NIST, 2024</bdi>).</p>
@@ -203,9 +284,12 @@
         ${printFooterHtml(4)}
       </section>`,
 
-      /* PAGE 5: UNIT 1 PART 2 — MECHANISMS + SHA-256 + DRAG-MATCH + THEATER + WORKED EXAMPLE */
+      /* PAGE 5: UNIT 1 PART 2 — MECHANISMS + ENCRYPTION INFOGRAPHIC + SHA-256 + GAME 1 + DRAG-MATCH + THEATER */
       `<section class="book-page" data-book-page="5" data-active="false" aria-label="الوحدة الأولى: الآليات التقنية ومحاكي SHA-256">
+        ${bookRunningBarHtml(5, 'الوحدة ١: ص ٥')}
         ${bannerHtml('الوحدة الأولى: الآليات والمختبرات', 'تطبيق مثلث الحماية ومحاكي التجزئة SHA-256')}
+        ${editorialFigHtml('../assets/illustrations/p05_encryption_keys.jpg', 'مفتاح ذهبي مفرد للتشفير المتماثل ومفتاحان عام وخاص مع ختم بصمة رقمية بلوري للتشفير غير المتماثل والتجزئة', 'الشكل التوضيحي: التشفير المتماثل (مفتاح واحد) مقابل غير المتماثل (مفتاحان) وختم التجزئة الرقمي')}
+        <div id="svg-encryption-wrap"></div>
         ${makeTable(
           'الآليات التقنية لكل ضلع في مثلث CIA',
           ['ضلع المثلث', 'الآلية التقنية الأساسية', 'كيف تعمل تقنياً؟'],
@@ -216,6 +300,7 @@
           ])
         )}
         <div data-lab-id="sha256" id="lab-sha256"></div>
+        <div id="game-cia-defender"></div>
         <div class="panel">
           <div class="panel-head">${I('example')} <span>مثال محلول: تشخيص انتهاك مثلث CIA</span></div>
           <div class="panel-body">
@@ -230,14 +315,16 @@
 
       /* PAGE 6: UNIT 1 ACTIVITY + QUIZ (with Q4) */
       `<section class="book-page" data-book-page="6" data-active="false" aria-label="نشاط وتقويم الوحدة الأولى">
+        ${bookRunningBarHtml(6, 'الوحدة ١: ص ٦')}
         ${bannerHtml('تطبيق وتقويم الوحدة الأولى', 'النشاط التطبيقي والتقويم البنائي للوحدة الأولى')}
         <div id="activity-a1"></div>
         <div data-quiz-id="u1" id="quiz-u1"></div>
         ${printFooterHtml(6)}
       </section>`,
 
-      /* PAGE 7: UNIT 2 OPENER + 7-CLASS SVG + EXPLORER + 3-WAY COMPARATOR + TABLE */
+      /* PAGE 7: UNIT 2 OPENER + 7-CLASS SVG + FLIP CARDS + EXPLORER + 3-WAY COMPARATOR + TABLE */
       `<section class="book-page" data-book-page="7" data-active="false" aria-label="الوحدة الثانية: التهديدات والبرمجيات الخبيثة">
+        ${bookRunningBarHtml(7, 'الوحدة ٢: ص ٧')}
         ${unitHeroHtml('../assets/illustrations/unit2_malware_shield.jpg', 'حاسوب محمول معزول داخل حلقة فحص فيروزية ومنفصل عن موجه الشبكة لمنع انتشار التهديد', 'الوحدة الثانية (ص ٧–٨)', 'التهديدات الأمنية وتصنيف البرمجيات الخبيثة')}
         <ul class="clean-list" style="font-size:0.9rem;">
           <li><strong>التهديدات البشرية:</strong> أخطاء غير متعمدة (حذف ملف أو فتح مرفق مشبوه) أو هجمات متعمدة موجهة.</li>
@@ -248,6 +335,7 @@
           <figcaption>${I('diagram', 15)} <span>شكل (٢): خريطة الفئات السبع للبرمجيات الخبيثة وبروتوكول الاستجابة الفورية</span></figcaption>
           <div id="svg-malware-wrap"></div>
         </figure>
+        ${malwareFlipCardsHtml(D.malwareClasses)}
         <div data-lab-id="malware" id="lab-malware-explorer"></div>
         <div id="lab-malware-cmp"></div>
         ${makeTable(
@@ -262,19 +350,27 @@
         ${printFooterHtml(7)}
       </section>`,
 
-      /* PAGE 8: UNIT 2 PART 2 — INCIDENT DRILL + ACTIVITY 2 + QUIZ 2 (with Q4) */
+      /* PAGE 8: UNIT 2 PART 2 — ILLUSTRATION + RADAR GAME + INCIDENT DRILL + ACTIVITY 2 + QUIZ 2 */
       `<section class="book-page" data-book-page="8" data-active="false" aria-label="الوحدة الثانية: الاستجابة والنشاط والتقويم">
+        ${bookRunningBarHtml(8, 'الوحدة ٢: ص ٨')}
         ${bannerHtml('الوحدة الثانية: التطبيق والاستجابة', 'بروتوكول الاستجابة الفورية ونشاط وتقويم الوحدة الثانية')}
+        ${editorialFigHtml('../assets/illustrations/p08_incident_response.jpg', 'حاسوب معزول داخل قبة حماية فيروزية وكابل شبكة مفصول وعدسة فحص وكاميرا توثيق وقرص نسخ احتياطي نظيف', 'الاستجابة الفورية: عزل الشبكة، توثيق الأدلة، الفحص الآمن، والاستعادة من نسخة نظيفة')}
+        <div id="game-malware-radar"></div>
         <div data-lab-id="incident" id="lab-incident-drill"></div>
         <div id="activity-a2"></div>
         <div data-quiz-id="u2" id="quiz-u2"></div>
         ${printFooterHtml(8)}
       </section>`,
 
-      /* PAGE 9: UNIT 3 OPENER + CHANNELS + TECHNICAL INDICATORS + RED FLAGS */
+      /* PAGE 9: UNIT 3 OPENER + ILLUSTRATION + ANATOMY INFOGRAPHIC + FLIP CARDS + CHANNELS + RED FLAGS */
       `<section class="book-page" data-book-page="9" data-active="false" aria-label="الوحدة الثالثة: الهندسة الاجتماعية والتصيد">
+        ${bookRunningBarHtml(9, 'الوحدة ٣: ص ٩')}
         ${unitHeroHtml('../assets/illustrations/unit3_phishing_hook.jpg', 'عدسة مكبرة زرقاء تفحص رسالة بريدية مشبوهة بجانب هاتف ذكي يصدر موجات مكالمة للتوعية بالتصيد الصوتي', 'الوحدة الثالثة (ص ٩–١٠)', 'الهندسة الاجتماعية والتصيد الإلكتروني (Phishing)')}
         <p class="prose">تستثمر الهندسة الاجتماعية العنصر البشري عبر التلاعب النفسي (الاستعجال المصطنع، الخوف، الطمع، وانتحال السلطة) لانتزاع بيانات سرية أو تنفيذ إجراء غير آمن <bdi dir="ltr" class="bidi-keep">(NIST, 2024)</bdi>.</p>
+        ${editorialFigHtml('../assets/illustrations/p09_social_engineering.jpg', 'طالب يفحص مظروفاً مشبوهاً بعدسة مكبرة بجانب هاتف يرن وصنارة تصيد مكسورة خلف درع حماية', 'اليقظة البشرية: التحقق من المصدر والمكالمات قبل مشاركة أي معلومة حساسة')}
+        <h3 class="subhead">${I('diagram', 17)} <span>إنفوجرافيك تفاعلي: تشريح رسالة تصيد (انقر الأرقام ١–٥)</span></h3>
+        <div id="svg-phishing-anatomy-wrap"></div>
+        ${phishingFlipCardsHtml(D.phishingChannels)}
         ${makeTable(
           'قنوات التصيد الأربع',
           ['قناة التصيد', 'الوسيط المستخدم', 'الخصائص وأسلوب الاستهداف'],
@@ -305,8 +401,9 @@
         ${printFooterHtml(9)}
       </section>`,
 
-      /* PAGE 10: UNIT 3 WORKED EXAMPLE + PHISHING LAB + VISHING + ACTIVITY 3 + QUIZ 3 */
+      /* PAGE 10: UNIT 3 WORKED EXAMPLE + PHISHING HUNTER GAME + LAB + VISHING + ACTIVITY 3 + QUIZ 3 */
       `<section class="book-page" data-book-page="10" data-active="false" aria-label="الوحدة الثالثة: المثال المحلول ومختبر التصيد والتقويم">
+        ${bookRunningBarHtml(10, 'الوحدة ٣: ص ١٠')}
         ${bannerHtml('الوحدة الثالثة: المختبر والتقويم', 'المثال المحلول ومختبر التصيد ومحاكاة Vishing وتقويم ٣')}
         <div class="panel">
           <div class="panel-head">${I('example')} <span>${esc(W.title)}</span></div>
@@ -317,6 +414,7 @@
             </ol>
           </div>
         </div>
+        <div id="game-phishing-hunter"></div>
         <div data-lab-id="phishing" id="lab-phishing"></div>
         <div id="lab-vishing"></div>
         <div id="activity-a3"></div>
@@ -324,11 +422,14 @@
         ${printFooterHtml(10)}
       </section>`,
 
-      /* PAGE 11: UNIT 4 OPENER + PASSWORD LAB + FW/EDR SIM + TABLE + NETWORKS */
+      /* PAGE 11: UNIT 4 OPENER + ILLUSTRATION + PASSWORD LAB + FIREWALL GAME + FW/EDR SIM + TABLE + NETWORKS */
       `<section class="book-page" data-book-page="11" data-active="false" aria-label="الوحدة الرابعة: كلمات المرور وجدار الحماية والشبكات">
+        ${bookRunningBarHtml(11, 'الوحدة ٤: ص ١١')}
         ${unitHeroHtml('../assets/illustrations/unit4_vault_backup.jpg', 'ثلاث طبقات لحماية البيانات: حاسوب محمول وقرص SSD خارجي وسحابة مشفرة متصلة بمسارات آمنة', 'الوحدة الرابعة (ص ١١–١٣)', 'كلمات المرور وجدار الحماية والشبكات الآمنة')}
         <p class="prose">ترتفع مقاومة كلمة المرور لهجمات التخمين (<bdi dir="ltr">Brute-Force</bdi>) أُسياً بزيادة طولها وتنوع رموزها؛ فاستخدم عبارة مرور فريدة (١٤ خانة فأكثر) مع مدير كلمات مرور مشفّر ومصادقة ثنائية <bdi dir="ltr">TOTP / FIDO2</bdi> (<bdi dir="ltr">NIST, 2024</bdi>).</p>
+        ${editorialFigHtml('../assets/illustrations/p11_vpn_firewall.jpg', 'حاسوب في مقهى متصل بنفق VPN مدرّع يمر عبر جدار حماية إلى السحابة بينما يفشل متنصت في اختراق القناة', 'حماية الاتصال العام: نفق VPN مشفّر يمر عبر جدار الحماية لحجب التنصت')}
         <div data-lab-id="entropy" id="lab-password"></div>
+        <div id="game-firewall-guard"></div>
         <div id="lab-fw-edr"></div>
         ${makeTable(
           'المقارنة بين جدار الحماية وأنظمة مكافحة الفيروسات وEDR',
@@ -344,9 +445,11 @@
         ${printFooterHtml(11)}
       </section>`,
 
-      /* PAGE 12: BACKUP TYPES + RTL 3-2-1 SVG + VALIDATOR + PRACTICAL WALKTHROUGH */
+      /* PAGE 12: BACKUP TYPES + ILLUSTRATION + RTL 3-2-1 SVG + VALIDATOR + PRACTICAL WALKTHROUGH */
       `<section class="book-page" data-book-page="12" data-active="false" aria-label="الوحدة الرابعة: النسخ الاحتياطي وقاعدة 3-2-1">
+        ${bookRunningBarHtml(12, 'الوحدة ٤: ص ١٢')}
         ${bannerHtml('الوحدة الرابعة: النسخ الاحتياطي', 'أنواع النسخ الاحتياطي وقاعدة النسخ الذهبية (3-2-1)')}
+        ${editorialFigHtml('../assets/illustrations/p12_backup_321.jpg', 'حاسوب محمول متصل بقرص SSD خارجي وخزنة سحابية مشفرة تمثل طبقات النسخ الاحتياطي الثلاث', 'طبقات النسخ الاحتياطي الثلاث: الجهاز المحلي، الوسيط الخارجي، والسحابة المشفّرة')}
         <p class="prose">يمثل النسخ الاحتياطي خط الدفاع الأخير ضد أعطال الأجهزة وبرمجيات الفدية؛ ويُختار نوعه وفق حجم البيانات وزمن الاسترداد المطلوب (<bdi dir="ltr">RTO</bdi>):</p>
         ${makeTable(
           'مقارنة أنواع النسخ الاحتياطي',
@@ -370,6 +473,7 @@
 
       /* PAGE 13: UNIT 4 ACTIVITY + QUIZ 4 (with Q3 & Q4) + INTERACTIVE READINESS CHECKLIST */
       `<section class="book-page" data-book-page="13" data-active="false" aria-label="نشاط وتقويم الوحدة الرابعة">
+        ${bookRunningBarHtml(13, 'الوحدة ٤: ص ١٣')}
         ${bannerHtml('تطبيق وتقويم الوحدة الرابعة', 'النشاط التطبيقي والتقويم البنائي للوحدة الرابعة')}
         <div id="activity-a4"></div>
         <div data-quiz-id="u4" id="quiz-u4"></div>
@@ -377,15 +481,18 @@
         ${printFooterHtml(13)}
       </section>`,
 
-      /* PAGE 14: FINAL COMPREHENSIVE EXAM + CASE STUDY */
+      /* PAGE 14: FINAL COMPREHENSIVE EXAM + CASE STUDY ILLUSTRATION */
       `<section class="book-page" data-book-page="14" data-active="false" aria-label="التقويم الشامل ودراسة الحالة">
+        ${bookRunningBarHtml(14, 'الختام: ص ١٤')}
         ${bannerHtml('التقويم الختامي', 'التقويم البنائي الشامل لوحدات الكتيب الأربع')}
+        ${editorialFigHtml('../assets/illustrations/p14_case_study.jpg', 'مشهد دراسة الحالة: طالبة تعمل في مقهى تحت إشارة واي فاي مفتوحة مع رسالة مشبوهة وقرص وحيد', 'مشهد دراسة الحالة: واي فاي عام دون VPN، رسالة تصيد عاجلة، ونسخة واحدة فقط من المشروع')}
         <div data-quiz-id="final" id="quiz-final"></div>
         ${printFooterHtml(14)}
       </section>`,
 
       /* PAGE 15: MASTERY DASHBOARD + FEEDBACK KEY + 7 VERIFIED REFERENCES */
       `<section class="book-page" data-book-page="15" data-active="false" aria-label="التغذية الراجعة والمراجع">
+        ${bookRunningBarHtml(15, 'الختام: ص ١٥')}
         ${bannerHtml('الختام', 'لوحة الإتقان ومفتاح الإجابات والمراجع المعتمدة')}
         <div id="feedback-report"></div>
         ${makeTable(
@@ -566,11 +673,13 @@
       }
     };
 
-    let savedCollapsed = false;
+    let savedCollapsed = true;
     try {
-      savedCollapsed = window.localStorage.getItem(SIDEBAR_KEY) === '1';
+      const storedSb = window.localStorage.getItem(SIDEBAR_KEY);
+      if (storedSb === '0') savedCollapsed = false;
+      else if (storedSb === '1') savedCollapsed = true;
     } catch (_err) {
-      savedCollapsed = false;
+      savedCollapsed = true;
     }
     applyDesktopSidebar(savedCollapsed);
     desktopMq.addEventListener('change', () => applyDesktopSidebar(shell.getAttribute('data-sidebar') === 'collapsed'));
@@ -696,10 +805,22 @@
       window.BookletSvg.mountCiaTriangleSvg(document.getElementById('svg-cia-wrap'), (pillarId) => {
         if (typeof window.selectCiaPillar === 'function') window.selectCiaPillar(pillarId);
       });
+      if (typeof window.BookletSvg.mountEncryptionInfographic === 'function') {
+        window.BookletSvg.mountEncryptionInfographic(document.getElementById('svg-encryption-wrap'));
+      }
       window.BookletSvg.mountMalware7Svg(document.getElementById('svg-malware-wrap'), (mwId) => {
         if (typeof window.selectMalwareClass === 'function') window.selectMalwareClass(mwId);
       });
+      if (typeof window.BookletSvg.mountPhishingAnatomyInfographic === 'function') {
+        window.BookletSvg.mountPhishingAnatomyInfographic(document.getElementById('svg-phishing-anatomy-wrap'));
+      }
       window.BookletSvg.mountBackup321Svg(document.getElementById('svg-backup-wrap'), { ok3: false, ok2: false, ok1: false });
+    }
+    if (window.BookletGames) {
+      window.BookletGames.mountCiaDefenderGame(document.getElementById('game-cia-defender'));
+      window.BookletGames.mountMalwareRadarGame(document.getElementById('game-malware-radar'));
+      window.BookletGames.mountPhishingHunterGame(document.getElementById('game-phishing-hunter'));
+      window.BookletGames.mountFirewallGuardGame(document.getElementById('game-firewall-guard'));
     }
     if (window.BookletLabsU1U2) {
       window.BookletLabsU1U2.mountPreDiagnostic(document.getElementById('lab-pre-diagnostic'));
@@ -742,10 +863,10 @@
       if (Number.isInteger(p)) window.BookletRouter.goToPage(p);
     });
     document.getElementById('btn-prev-page').addEventListener('click', () => {
-      window.BookletRouter.goToPage(window.BookletRouter.getCurrentPage() - 1);
+      window.BookletRouter.stepPage(-1);
     });
     document.getElementById('btn-next-page').addEventListener('click', () => {
-      window.BookletRouter.goToPage(window.BookletRouter.getCurrentPage() + 1);
+      window.BookletRouter.stepPage(1);
     });
 
     const triggerPrint = () => {
@@ -766,10 +887,10 @@
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        window.BookletRouter.goToPage(window.BookletRouter.getCurrentPage() + 1);
+        window.BookletRouter.stepPage(1);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        window.BookletRouter.goToPage(window.BookletRouter.getCurrentPage() - 1);
+        window.BookletRouter.stepPage(-1);
       }
     });
 
@@ -780,9 +901,201 @@
     });
   }
 
+  function setupBookScrubber() {
+    const nav = document.getElementById('book-scrubber');
+    if (!nav) return;
+    const pages = (window.BOOKLET_DATA && window.BOOKLET_DATA.pages) || [];
+    nav.innerHTML = pages
+      .map(
+        (p) => `<button type="button" class="scrub-dot" data-page="${p.num}" data-goto="${p.num}" title="ص ${AR_NUM(p.num)}: ${esc(p.tocLabel)}" aria-label="انتقال إلى صفحة ${AR_NUM(p.num)}: ${esc(p.tocLabel)}">${AR_NUM(p.num)}</button>`
+      )
+      .join('');
+  }
+
+  function setupSpreadToggle() {
+    const shell = document.getElementById('app-shell');
+    const btn = document.getElementById('btn-spread-toggle');
+    if (!shell || !btn) return;
+    const apply = (on) => {
+      const safe = Boolean(on);
+      shell.setAttribute('data-spread', safe ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', safe ? 'true' : 'false');
+      btn.querySelector('span').textContent = safe ? 'صفحة واحدة' : 'صفحتان';
+      if (window.BookletStorage) window.BookletStorage.saveState({ spreadMode: safe });
+      if (window.BookletRouter && typeof window.BookletRouter.refreshView === 'function') {
+        window.BookletRouter.refreshView();
+      }
+    };
+    const st = window.BookletStorage ? window.BookletStorage.loadState() : {};
+    apply(Boolean(st.spreadMode));
+    btn.addEventListener('click', () => apply(shell.getAttribute('data-spread') !== 'true'));
+    window.addEventListener('resize', () => {
+      if (window.BookletRouter && typeof window.BookletRouter.refreshView === 'function') {
+        window.BookletRouter.refreshView();
+      }
+    });
+  }
+
+  function setupFlipCards() {
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.flip-card');
+      if (!card) return;
+      const pressed = card.getAttribute('aria-pressed') === 'true';
+      card.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+    });
+  }
+
+  function setupPageTools() {
+    const syncTools = () => {
+      if (!window.BookletStorage) return;
+      const st = window.BookletStorage.loadState();
+      const bms = st.bookmarks || [];
+      const notes = st.notes || {};
+      document.querySelectorAll('[data-bookmark-btn]').forEach((btn) => {
+        const pn = Number(btn.dataset.bookmarkBtn);
+        const on = bms.includes(pn);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.innerHTML = `${I(on ? 'bookmarkFilled' : 'bookmark', 14)} <span>${on ? 'محفوظة' : 'إشارة'}</span>`;
+      });
+      document.querySelectorAll('[data-note-input]').forEach((ta) => {
+        const pn = String(ta.dataset.noteInput);
+        if (document.activeElement !== ta) ta.value = notes[pn] || '';
+      });
+      document.querySelectorAll('#book-scrubber .scrub-dot').forEach((dot) => {
+        dot.setAttribute('data-bookmarked', bms.includes(Number(dot.dataset.page)) ? 'true' : 'false');
+      });
+    };
+
+    document.addEventListener('click', (e) => {
+      const bmBtn = e.target.closest('[data-bookmark-btn]');
+      if (bmBtn && window.BookletStorage) {
+        const pn = Number(bmBtn.dataset.bookmarkBtn);
+        const st = window.BookletStorage.loadState();
+        const set = new Set(st.bookmarks || []);
+        if (set.has(pn)) set.delete(pn);
+        else set.add(pn);
+        window.BookletStorage.saveState({ bookmarks: Array.from(set).sort((a, b) => a - b) });
+        syncTools();
+        return;
+      }
+      const noteBtn = e.target.closest('[data-note-btn]');
+      if (noteBtn) {
+        const pn = noteBtn.dataset.noteBtn;
+        const drawer = document.getElementById(`note-drawer-${pn}`);
+        if (!drawer) return;
+        const nextHidden = !drawer.hidden;
+        drawer.hidden = nextHidden;
+        noteBtn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+        if (!nextHidden) document.getElementById(`note-input-${pn}`)?.focus();
+        return;
+      }
+      const speakBtn = e.target.closest('[data-speak-page]');
+      if (speakBtn) {
+        const pn = Number(speakBtn.dataset.speakPage);
+        if (!('speechSynthesis' in window)) return;
+        const wasOn = speakBtn.getAttribute('aria-pressed') === 'true';
+        window.speechSynthesis.cancel();
+        document.querySelectorAll('[data-speak-page]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        if (wasOn) return;
+        const sec = document.querySelector(`[data-book-page="${pn}"]`);
+        if (!sec) return;
+        const text = Array.from(sec.querySelectorAll('h2, h3, p.prose'))
+          .map((el) => el.textContent.trim())
+          .filter(Boolean)
+          .slice(0, 6)
+          .join('. ');
+        if (!text) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ar-EG';
+        u.rate = 0.96;
+        u.onend = () => speakBtn.setAttribute('aria-pressed', 'false');
+        speakBtn.setAttribute('aria-pressed', 'true');
+        window.speechSynthesis.speak(u);
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      const ta = e.target.closest('[data-note-input]');
+      if (!ta || !window.BookletStorage) return;
+      const pn = String(ta.dataset.noteInput);
+      const st = window.BookletStorage.loadState();
+      const notes = Object.assign({}, st.notes || {});
+      if (ta.value.trim()) notes[pn] = ta.value;
+      else delete notes[pn];
+      window.BookletStorage.saveState({ notes });
+    });
+
+    syncTools();
+    window.syncBookletPageTools = syncTools;
+  }
+
+  function setupMedalsDialog() {
+    const dlg = document.getElementById('medals-dialog');
+    const openBtn = document.getElementById('btn-medals-open');
+    const closeBtn = document.getElementById('medals-close');
+    const bodyEl = document.getElementById('medals-dialog-body');
+    const countEl = document.getElementById('medals-count');
+    if (!dlg || !openBtn || !bodyEl) return;
+
+    const meta = (window.BookletGames && window.BookletGames.GAME_META) || {};
+    const keys = ['cia', 'malware', 'phishing', 'firewall'];
+    const pages = (window.BOOKLET_DATA && window.BOOKLET_DATA.pages) || [];
+
+    const refresh = () => {
+      const st = window.BookletStorage ? window.BookletStorage.loadState() : {};
+      const games = st.games || {};
+      const earnedCount = keys.filter((k) => games[k] && games[k].medal).length;
+      if (countEl) countEl.textContent = `${AR_NUM(earnedCount)}/${AR_NUM(4)}`;
+      const bms = st.bookmarks || [];
+
+      const cards = keys.map((k) => {
+        const g = games[k] || { best: 0, total: 6, medal: false };
+        const info = meta[k] || { medalTitle: k, page: 1 };
+        return `
+          <div class="medal-card ${g.medal ? 'is-earned' : ''}">
+            <span style="color:${g.medal ? 'var(--brand-emerald)' : 'var(--text-muted)'};">${I(g.medal ? 'trophy' : 'gamepad', 22)}</span>
+            <div>
+              <strong>${esc(info.medalTitle)}</strong>
+              <small>${g.medal ? `مكتسب (${AR_NUM(g.best)}/٦)` : `أفضل نتيجة: ${AR_NUM(g.best || 0)}/٦`}</small>
+            </div>
+          </div>`;
+      }).join('');
+
+      const bmHtml = bms.length
+        ? `<div class="bookmarks-list">${bms.map((p) => {
+            const m = pages.find((x) => x.num === p);
+            return `<button type="button" class="btn btn-sm btn-soft" data-bm-jump="${p}">ص ${AR_NUM(p)}: ${esc(m ? m.tocLabel : '')}</button>`;
+          }).join('')}</div>`
+        : '<p class="prose" style="font-size:0.84rem; margin:0.25rem 0 0; color:var(--text-muted);">لا توجد إشارات مرجعية محفوظة بعد.</p>';
+
+      bodyEl.innerHTML = `
+        <h3 class="subhead" style="margin-block-start:0;">${I('trophy', 16)} <span>أوسمة الألعاب التعليمية (${AR_NUM(earnedCount)} من ٤)</span></h3>
+        <div class="medals-grid">${cards}</div>
+        <h3 class="subhead">${I('bookmarkFilled', 16)} <span>الإشارات المرجعية</span></h3>
+        ${bmHtml}`;
+    };
+
+    openBtn.addEventListener('click', () => {
+      refresh();
+      dlg.showModal();
+    });
+    closeBtn?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+      const jump = e.target.closest('[data-bm-jump]');
+      if (jump) {
+        dlg.close();
+        window.BookletRouter.goToPage(Number(jump.dataset.bmJump));
+      }
+    });
+    window.addEventListener('booklet:gamestate', refresh);
+    refresh();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderPageSections();
     buildTocLists();
+    setupBookScrubber();
     setupThemeControl();
     setupFontScale();
     setupPagerStyleControl();
@@ -790,7 +1103,11 @@
     setupDrawer();
     setupDialogs();
     mountAllModules();
+    setupFlipCards();
+    setupPageTools();
+    setupMedalsDialog();
     wireNavigationEvents();
+    setupSpreadToggle();
 
     /* Auto-hide header fallback for engines without scroll-state container queries */
     if (!CSS.supports('container-type', 'scroll-state')) {

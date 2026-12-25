@@ -154,7 +154,7 @@
 .unit-hero img {
   display: block;
   inline-size: 100%;
-  max-block-size: 170px;
+  max-block-size: 245px;
   object-fit: cover;
 }
 
@@ -1510,4 +1510,456 @@
   .assistant-panel {
     transition: none;
   }
+}
+
+/* Editorial Figures (6 new cohesive textbook illustrations) */
+.editorial-figure {
+  margin: 0.9rem 0 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.editorial-figure img {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 310px;
+  object-fit: cover;
+}
+
+.editorial-figure figcaption {
+  padding: 0.45rem 0.78rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border-block-start: 1px solid var(--border);
+  text-align: center;
+}
+
+/* 3D Interactive Flip-Cards */
+.flip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.65rem;
+  margin-block: 0.7rem 1rem;
+  perspective: 1000px;
+}
+
+.flip-card {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-block-size: 138px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.flip-card[aria-pressed="true"] {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  padding: 0.7rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-front {
+  background: var(--bg-tint-blue);
+  color: var(--brand-sapphire);
+}
+
+.flip-back {
+  background: var(--bg-tint-teal);
+  border-color: var(--brand-teal);
+  color: var(--text-main);
+  transform: rotateY(180deg);
+  font-size: 0.79rem;
+  line-height: 1.42;
+}
+
+.flip-front strong {
+  font-size: 0.9rem;
+}
+
+.flip-front small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.flip-hint {
+  margin-block-start: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card {
+    transition: none;
+  }
+  .flip-card[aria-pressed="true"] {
+    transform: none;
+  }
+  .flip-card[aria-pressed="true"] .flip-front {
+    display: none;
+  }
+  .flip-card[aria-pressed="true"] .flip-back {
+    transform: none;
+  }
+}
+
+/* Interactive Phishing Email Anatomy Infographic */
+.phish-anatomy {
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+  margin-block: 0.65rem 1rem;
+}
+
+.anatomy-head {
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-subtle);
+  border-block-end: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+
+.anatomy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.anatomy-body {
+  padding: 0.75rem 0.85rem;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.anatomy-body p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.anatomy-link-box {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 7px;
+  border: 1px dashed var(--brand-crimson);
+  background: var(--bg-tint-crimson);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+.anatomy-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 23px;
+  block-size: 23px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--brand-crimson);
+  background: var(--bg-surface);
+  color: var(--brand-crimson);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.anatomy-pin[aria-pressed="true"] {
+  background: var(--brand-crimson);
+  color: var(--brand-crimson-fg);
+}
+
+/* 4 Educational Mini-Games */
+.panel-game {
+  border-block-start: 3px solid var(--brand-primary);
+}
+
+.game-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--bg-tint-blue);
+}
+
+.game-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.game-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-stat {
+  font-weight: 800;
+  color: var(--brand-sapphire);
+}
+
+.game-streak {
+  font-weight: 800;
+  color: var(--brand-amber);
+}
+
+.game-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.game-heart.is-full {
+  color: var(--brand-crimson);
+}
+
+.game-heart.is-lost {
+  color: var(--border-strong);
+  opacity: 0.45;
+}
+
+.game-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-end: 0.65rem;
+}
+
+.game-round-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.game-progress-track {
+  flex: 1 1 auto;
+  block-size: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.game-progress-fill {
+  block-size: 100%;
+  background: var(--brand-primary);
+  transition: inline-size 0.25s ease;
+}
+
+.game-prompt-box {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-block-end: 0.68rem;
+}
+
+.phish-card-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.phish-card-sim small {
+  color: var(--brand-crimson);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.phish-card-sim p {
+  margin: 0;
+}
+
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.48rem;
+}
+
+.game-opt-btn {
+  justify-content: flex-start;
+  text-align: start;
+  padding: 0.55rem 0.72rem;
+  line-height: 1.35;
+}
+
+.game-fb {
+  margin-block-start: 0.6rem;
+}
+
+.game-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 0.55rem;
+}
+
+.game-finish {
+  text-align: center;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.game-finish.is-win {
+  background: var(--bg-tint-emerald);
+  border-color: var(--brand-emerald);
+}
+
+.game-finish-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--brand-amber);
+  margin-block-end: 0.45rem;
+  border: 1.5px solid var(--border-strong);
+}
+
+.game-finish.is-win .game-finish-icon {
+  color: var(--brand-emerald);
+  border-color: var(--brand-emerald);
+}
+
+.game-finish h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--brand-sapphire);
+}
+
+/* Radar sweep strip for Malware Radar game */
+.radar-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block-end: 0.6rem;
+}
+
+.radar-dial {
+  position: relative;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-teal);
+  background: var(--bg-tint-teal);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 70%, rgba(11, 122, 104, 0.42) 100%);
+  animation: radarSpin 2.4s linear infinite;
+}
+
+.radar-blip {
+  position: absolute;
+  inset-block-start: 11px;
+  inset-inline-start: 22px;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--brand-crimson);
+}
+
+.radar-readout {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--brand-teal);
+}
+
+@keyframes radarSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep {
+    animation: none;
+  }
+}
+
+/* Medals & Bookmarks Dialog */
+.medals-dialog {
+  inline-size: min(92vw, 520px);
+}
+
+.medals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.55rem;
+  margin-block-end: 0.9rem;
+}
+
+.medal-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.82rem;
+}
+
+.medal-card.is-earned {
+  background: var(--bg-tint-emerald);
+  border-color: var(--brand-emerald);
+}
+
+.medal-card strong {
+  display: block;
+  color: var(--brand-sapphire);
+}
+
+.medal-card small {
+  color: var(--text-muted);
+}
+
+.bookmarks-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: 0.4rem;
 }

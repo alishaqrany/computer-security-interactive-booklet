@@ -260,10 +260,183 @@ progress.book-progress::-moz-progress-bar {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--sheet-shadow);
+  box-shadow:
+    inset -6px 0 14px -8px rgb(24 34 48 / 0.14),
+    3px 3px 0 0 rgb(255 255 255 / 0.7),
+    6px 6px 0 -1px var(--border),
+    var(--sheet-shadow);
   padding-inline: clamp(1rem, 2.8vw, 2.25rem);
-  padding-block: clamp(1.1rem, 2.4vw, 1.85rem);
+  padding-block: clamp(1rem, 2.2vw, 1.7rem);
   min-block-size: 620px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .book-page {
+  box-shadow:
+    inset -6px 0 14px -8px rgb(0 0 0 / 0.45),
+    3px 3px 0 0 #1c2a42,
+    6px 6px 0 -1px var(--border),
+    var(--sheet-shadow);
+}
+
+/* Screen-only book running bar (unit + bookmark + note + read-aloud) */
+.book-running-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-block-end: 0.5rem;
+  margin-block-end: 0.75rem;
+  border-block-end: 1px dashed var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.book-running-label {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.book-running-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.book-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.22rem 0.48rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.book-tool-btn:hover {
+  background: var(--bg-tint-blue);
+  color: var(--brand-sapphire);
+}
+
+.book-tool-btn[aria-pressed="true"] {
+  background: var(--bg-tint-amber);
+  border-color: var(--border-strong);
+  color: var(--brand-amber);
+}
+
+.page-note-drawer {
+  margin-block: 0 0.8rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tint-amber);
+}
+
+.page-note-drawer[hidden] {
+  display: none;
+}
+
+.page-note-drawer label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand-amber);
+  margin-block-end: 0.3rem;
+}
+
+.page-note-drawer textarea {
+  inline-size: 100%;
+  min-block-size: 64px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 0.84rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+/* Compact 15-page visual scrubber strip */
+.book-scrubber {
+  inline-size: 100%;
+  max-inline-size: 920px;
+  margin-inline: auto;
+  margin-block-start: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.32rem;
+}
+
+.scrub-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 28px;
+  block-size: 28px;
+  padding-inline: 0.32rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.scrub-dot:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.scrub-dot[data-visited="true"] {
+  background: var(--bg-tint-teal);
+  color: var(--brand-teal);
+  border-color: var(--border-strong);
+}
+
+.scrub-dot[data-current="true"] {
+  background: var(--brand-primary);
+  color: var(--brand-primary-fg);
+  border-color: var(--brand-primary);
+}
+
+.scrub-dot[data-bookmarked="true"]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-start: -3px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--brand-amber);
+  border: 1px solid var(--bg-surface);
+}
+
+/* Spread toggle only shown on wide desktop (ID specificity beats .btn in components.css) */
+#btn-spread-toggle {
+  display: none;
+}
+
+.medals-btn {
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.medals-btn[aria-expanded="true"],
+.spread-toggle-btn[aria-pressed="true"] {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary-fg);
 }
 
 [data-lab-id],
@@ -646,6 +819,84 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   }
   .progress-inline {
     display: flex;
+  }
+}
+
+@media (min-width: 1200px) {
+  #btn-spread-toggle {
+    display: inline-flex;
+  }
+  .app-shell[data-spread="true"] .book-stage {
+    max-inline-size: 1380px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    align-items: stretch;
+  }
+  .app-shell[data-spread="true"] .book-scrubber,
+  .app-shell[data-spread="true"] .pager-bar {
+    max-inline-size: 1380px;
+  }
+  .app-shell[data-spread="true"] .book-page[data-active="true"] {
+    min-block-size: 700px;
+    border-radius: var(--radius-md);
+  }
+  .app-shell[data-spread="true"] .book-page[data-book-page="1"] {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    max-inline-size: 920px;
+    margin-inline: auto;
+  }
+  .app-shell[data-spread="true"] .book-page[data-spread-side="right"] {
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+    border-start-start-radius: 3px;
+    border-end-start-radius: 3px;
+    box-shadow: inset 18px 0 22px -18px rgb(24 34 48 / 0.22), var(--sheet-shadow);
+  }
+  .app-shell[data-spread="true"] .book-page[data-spread-side="left"] {
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    border-inline-start: 0;
+    box-shadow: inset -18px 0 22px -18px rgb(24 34 48 / 0.22), var(--sheet-shadow);
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    gap: 0.32rem;
+    padding-inline: 0.5rem;
+  }
+  .header-group {
+    gap: 0.3rem;
+  }
+  .app-header .btn-sm {
+    padding: 0.3rem 0.48rem;
+    font-size: 0.75rem;
+  }
+  .brand-title {
+    font-size: 0.86rem;
+  }
+  .medals-btn span,
+  .book-tool-btn span {
+    display: none;
+  }
+  .book-tool-btn {
+    padding: 0.25rem;
+  }
+}
+
+@media (max-width: 420px) {
+  #drawer-open span {
+    display: none;
+  }
+  .brand-title {
+    max-inline-size: none;
+  }
+  #settings-open {
+    white-space: nowrap;
   }
 }
 

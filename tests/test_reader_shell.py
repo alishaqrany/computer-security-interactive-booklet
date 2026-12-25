@@ -106,7 +106,7 @@ class TestReaderShell(unittest.TestCase):
             page.wait_for_timeout(150)
             overflow = page.evaluate('() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1')
             self.assertFalse(overflow, 'Horizontal overflow detected at 360px viewport')
-            page.get_by_role('button', name='الفهرس').click()
+            page.get_by_role('button', name='الفهرس', exact=True).click()
             page.wait_for_timeout(200)
             self.assertTrue(page.locator('#toc-drawer').evaluate('el => el.open'))
             page.keyboard.press('Escape')

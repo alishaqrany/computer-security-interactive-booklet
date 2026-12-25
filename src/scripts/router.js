@@ -1,9 +1,21 @@
-/* Deep-link hash router with RTL directional View Transitions */
+/* Deep-link hash router with RTL directional View Transitions & Two-Page Spread support */
 (function () {
   const TOTAL = 15;
   let currentPage = 1;
   let activeTransition = null;
   let suppressHashChange = false;
+
+  const isSpreadActive = () => {
+    const shell = document.getElementById('app-shell');
+    return Boolean(shell && shell.getAttribute('data-spread') === 'true' && window.innerWidth >= 1200);
+  };
+
+  function getSpreadPair(page) {
+    if (page <= 1) return [1];
+    const even = page % 2 === 0 ? page : page - 1;
+    const odd = Math.min(TOTAL, even + 1);
+    return even === odd ? [even] : [even, odd];
+  }
 
   function parseHash() {
     const raw = (window.location.hash || '').replace(/^#/, '');
@@ -26,14 +38,23 @@
   }
 
   function applyPageDOM(page, opts) {
+    const spreadOn = isSpreadActive();
+    const visiblePages = spreadOn ? getSpreadPair(page) : [page];
+
     const sections = document.querySelectorAll('[data-book-page]');
     sections.forEach((sec) => {
-      const active = Number(sec.getAttribute('data-book-page')) === page;
+      const pNum = Number(sec.getAttribute('data-book-page'));
+      const active = visiblePages.includes(pNum);
       sec.setAttribute('data-active', active ? 'true' : 'false');
+      if (spreadOn && active && visiblePages.length === 2) {
+        sec.setAttribute('data-spread-side', pNum === visiblePages[0] ? 'right' : 'left');
+      } else {
+        sec.removeAttribute('data-spread-side');
+      }
     });
 
     document.querySelectorAll('.toc-link').forEach((btn) => {
-      if (Number(btn.dataset.page) === page) {
+      if (visiblePages.includes(Number(btn.dataset.page))) {
         btn.setAttribute('aria-current', 'page');
       } else {
         btn.removeAttribute('aria-current');
@@ -42,11 +63,17 @@
 
     const toAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
     const pagerInfo = document.getElementById('pager-info');
-    if (pagerInfo) pagerInfo.textContent = `${toAr(page)} / ${toAr(TOTAL)}`;
+    if (pagerInfo) {
+      pagerInfo.textContent = visiblePages.length === 2
+        ? `${toAr(visiblePages[0])}–${toAr(visiblePages[1])} / ${toAr(TOTAL)}`
+        : `${toAr(page)} / ${toAr(TOTAL)}`;
+    }
 
     const pagesMeta = (window.BOOKLET_DATA && window.BOOKLET_DATA.pages) || [];
-    const prevMeta = page > 1 ? pagesMeta.find((p) => p.num === page - 1) : null;
-    const nextMeta = page < TOTAL ? pagesMeta.find((p) => p.num === page + 1) : null;
+    const prevTarget = visiblePages[0] - 1;
+    const nextTarget = visiblePages[visiblePages.length - 1] + 1;
+    const prevMeta = prevTarget >= 1 ? pagesMeta.find((p) => p.num === prevTarget) : null;
+    const nextMeta = nextTarget <= TOTAL ? pagesMeta.find((p) => p.num === nextTarget) : null;
 
     const prevTitleEl = document.getElementById('pager-prev-title');
     const nextTitleEl = document.getElementById('pager-next-title');
@@ -56,23 +83,31 @@
     const prevBtn = document.getElementById('btn-prev-page');
     const nextBtn = document.getElementById('btn-next-page');
     if (prevBtn) {
-      prevBtn.disabled = page <= 1;
+      prevBtn.disabled = visiblePages[0] <= 1;
       prevBtn.setAttribute('aria-label', prevMeta ? `السابقة: ${prevMeta.tocLabel}` : 'الصفحة السابقة');
     }
     if (nextBtn) {
-      nextBtn.disabled = page >= TOTAL;
+      nextBtn.disabled = visiblePages[visiblePages.length - 1] >= TOTAL;
       nextBtn.setAttribute('aria-label', nextMeta ? `التالية: ${nextMeta.tocLabel}` : 'الصفحة التالية');
     }
 
     if (window.BookletStorage) {
       const st = window.BookletStorage.loadState();
-      if (!st.visited.includes(page)) {
-        const visited = st.visited.concat([page]).sort((a, b) => a - b);
-        window.BookletStorage.saveState({ visited });
+      const merged = Array.from(new Set(st.visited.concat(visiblePages))).sort((a, b) => a - b);
+      if (merged.length !== st.visited.length) {
+        window.BookletStorage.saveState({ visited: merged });
       }
       if (typeof window.updateBookletProgress === 'function') {
         window.updateBookletProgress();
       }
+      document.querySelectorAll('#book-scrubber .scrub-dot').forEach((dot) => {
+        const pn = Number(dot.dataset.page);
+        dot.setAttribute('data-current', visiblePages.includes(pn) ? 'true' : 'false');
+        dot.setAttribute('data-visited', merged.includes(pn) ? 'true' : 'false');
+        dot.setAttribute('data-bookmarked', (st.bookmarks || []).includes(pn) ? 'true' : 'false');
+        if (visiblePages.includes(pn)) dot.setAttribute('aria-current', 'page');
+        else dot.removeAttribute('aria-current');
+      });
     }
 
     const escAttr = (val) =>
@@ -87,14 +122,29 @@
       } else if (opts && opts.quiz) {
         const quizEl = activeEl.querySelector(`[data-quiz-id="${escAttr(opts.quiz)}"]`);
         if (quizEl) quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
+      } else if (!opts || !opts.preserveScroll) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
-    if (page === 15 && window.BookletAssessments && typeof window.BookletAssessments.mountFeedbackKey === 'function') {
+    if (visiblePages.includes(15) && window.BookletAssessments && typeof window.BookletAssessments.mountFeedbackKey === 'function') {
       window.BookletAssessments.mountFeedbackKey(document.getElementById('feedback-report'));
     }
-    window.dispatchEvent(new CustomEvent('booklet:pagechange', { detail: { page } }));
+    window.dispatchEvent(new CustomEvent('booklet:pagechange', { detail: { page, visiblePages } }));
+  }
+
+  function stepPage(delta) {
+    if (!isSpreadActive()) {
+      goToPage(currentPage + delta);
+      return;
+    }
+    const pair = getSpreadPair(currentPage);
+    if (delta > 0) {
+      if (pair[0] === 1) goToPage(2);
+      else goToPage(Math.min(TOTAL, pair[pair.length - 1] + 1));
+    } else {
+      if (pair[0] <= 2) goToPage(1);
+      else goToPage(Math.max(1, pair[0] - 2));
+    }
   }
 
   function goToPage(target, opts) {
@@ -105,7 +155,6 @@
       try {
         window.history.replaceState(null, '', nextHash);
       } catch (_err) {
-        /* Fallback when replaceState is restricted in sandboxed file:// WebViews */
         suppressHashChange = true;
         window.location.hash = nextHash;
         setTimeout(() => { suppressHashChange = false; }, 0);
@@ -136,6 +185,10 @@
     update();
   }
 
+  function refreshView() {
+    applyPageDOM(currentPage, { preserveScroll: true });
+  }
+
   function getCurrentPage() {
     return currentPage;
   }
@@ -144,5 +197,5 @@
     return suppressHashChange;
   }
 
-  window.BookletRouter = { parseHash, goToPage, getCurrentPage, isSuppressingHash, TOTAL };
+  window.BookletRouter = { parseHash, goToPage, stepPage, refreshView, getCurrentPage, getSpreadPair, isSuppressingHash, TOTAL };
 })();

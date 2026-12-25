@@ -150,10 +150,10 @@ def main():
     box_w = pw_pt - 2 * PAGE_MARGIN_LR_MM * MM_TO_PT
     box_h = 266.0 * MM_TO_PT
 
-    # Luminous Cobalt & Cyber Teal navigation badges
-    btn_prev_bytes = pil_to_png_bytes(make_badge_png('← السابق', 220, 62, bg='#EFF6FF', fg='#1E3A8A', border='#1D4ED8', font_size=26))
-    btn_toc_bytes = pil_to_png_bytes(make_badge_png('الفهرس (ص ٢)', 260, 62, bg='#0F766E', fg='#FFFFFF', border='#0F766E', font_size=25))
-    btn_next_bytes = pil_to_png_bytes(make_badge_png('التالي →', 220, 62, bg='#1D4ED8', fg='#FFFFFF', border='#1D4ED8', font_size=26))
+    # Warm Ivory & Royal Lapis navigation badges
+    btn_prev_bytes = pil_to_png_bytes(make_badge_png('← السابق', 220, 62, bg='#EBF2FF', fg='#0F2E6B', border='#1246A6', font_size=26))
+    btn_toc_bytes = pil_to_png_bytes(make_badge_png('الفهرس (ص ٢)', 260, 62, bg='#0B7A68', fg='#FFFFFF', border='#0B7A68', font_size=25))
+    btn_next_bytes = pil_to_png_bytes(make_badge_png('التالي →', 220, 62, bg='#1246A6', fg='#FFFFFF', border='#1246A6', font_size=26))
 
     for p_idx in range(15):
         page_num = p_idx + 1
