@@ -1,4 +1,4 @@
-/* 4 Playable Offline HTML5 Educational Games with score, shields, streaks & persistent medals */
+/* 4 Distinct Visual Arcade / Simulation Educational Games (Offline HTML5, zero CDNs) */
 (function () {
   const esc = (s) =>
     String(s ?? '')
@@ -15,6 +15,8 @@
     else if (kind === 'err') window.BookletSound.playWrong();
     else if (kind === 'done') window.BookletSound.playComplete();
   };
+  const REDUCED_MOTION = () =>
+    Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const GAME_META = {
     cia: { medalTitle: 'حارس مثلث الحماية', page: 5 },
@@ -22,6 +24,12 @@
     phishing: { medalTitle: 'صائد الهندسة الاجتماعية', page: 10 },
     firewall: { medalTitle: 'مهندس الحماية العملية', page: 11 },
   };
+
+  function getSavedGame(key) {
+    if (!window.BookletStorage) return { best: 0, medal: false };
+    const st = window.BookletStorage.loadState();
+    return (st.games && st.games[key]) || { best: 0, medal: false };
+  }
 
   function persistGame(key, score, total) {
     if (!window.BookletStorage) return;
@@ -43,366 +51,680 @@
     return out;
   }
 
-  function gameShellHtml({ id, title, iconName, summaryText, printNote, extraClass }) {
+  function arcadeStartCard(key, iconName, title, desc, controlHint) {
+    const saved = getSavedGame(key);
+    const statusLine = saved.medal
+      ? `الوسام مكتسب (أفضل نتيجة: ${AR_NUM(saved.best)}/٦)`
+      : saved.best > 0
+        ? `أفضل نتيجة: ${AR_NUM(saved.best)}/٦`
+        : 'احرز ٤ من ٦ لفتح الوسام';
     return `
-      <div class="panel panel-game ${extraClass || ''}" data-print-compact="true" id="${id}-card">
-        <div class="panel-head game-head">
-          <span class="game-head-title">${I(iconName || 'gamepad', 17)} <span>${esc(title)}</span></span>
-          <div class="game-hud" id="${id}-hud"></div>
+      <div class="arcade-start">
+        <div class="arcade-start-icon">${I(iconName, 30)}</div>
+        <h4 class="arcade-start-title">${esc(title)}</h4>
+        <p class="arcade-start-desc">${esc(desc)}</p>
+        <div class="arcade-start-meta">
+          <span>${esc(controlHint)}</span>
+          <span class="arcade-best">${esc(statusLine)}</span>
         </div>
-        <div class="panel-body">
-          <p class="print-media-summary">${esc(printNote)}</p>
-          <div class="game-stage" id="${id}-stage">
-            <p class="prose" style="font-size:0.86rem; margin-block-end:0.5rem;">${esc(summaryText)}</p>
-          </div>
-        </div>
+        <button type="button" class="btn btn-primary arcade-play-btn" data-game-start="${key}">
+          ${I('play', 16)} <span>ابدأ اللعب</span>
+        </button>
       </div>`;
   }
 
-  /* Generic multi-round choice game engine */
-  function createChoiceGame(container, cfg) {
-    if (!container) return;
-    container.innerHTML = gameShellHtml(cfg);
-    const hudEl = container.querySelector(`#${cfg.id}-hud`);
-    const stageEl = container.querySelector(`#${cfg.id}-stage`);
+  function arcadeEndCard(key, score, total, points) {
+    const won = score >= 4;
+    persistGame(key, score, total);
+    sfx(won ? 'done' : 'err');
+    return `
+      <div class="game-finish ${won ? 'is-win' : 'is-retry'}">
+        <div class="game-finish-icon">${I(won ? 'trophy' : 'shield', 28)}</div>
+        <h4>${won ? `حصلت على وسام «${esc(GAME_META[key].medalTitle)}»` : 'أعد الجولة لفتح الوسام'}</h4>
+        <p class="prose" style="margin:0.28rem 0 0.75rem; font-size:0.88rem;">
+          صددت <strong>${AR_NUM(score)} من ${AR_NUM(total)}</strong> بنجاح
+          ${points ? `(${AR_NUM(points)} نقطة)` : ''}
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" data-game-restart="${key}">${I('play', 14)} <span>العب مجدداً</span></button>
+      </div>`;
+  }
 
-    let idx = 0;
-    let score = 0;
-    let lives = 3;
-    let streak = 0;
-    let locked = false;
+  /* =========================================================================
+     GAME 1 (Page 5): «درع الكنترول» — Real-Time Animated Lane Shield Catcher
+     ========================================================================= */
+  function mountCiaDefenderGame(container) {
+    if (!container) return;
+    const threats = [
+      { id: 1, label: 'تسريب ملف الدرجات', sub: 'مجلد مشترك بلا كلمة مرور', answer: 'C', lane: 0, explain: 'حماية السرية بـ AES / RBAC.' },
+      { id: 2, label: 'تعديل درجة أثناء النقل', sub: 'عبث بقيم الملف الرقمي', answer: 'I', lane: 1, explain: 'كشف التعديل ببصمة SHA-256.' },
+      { id: 3, label: 'طوفان طلبات DDoS', sub: 'تعطيل بوابة الامتحانات', answer: 'A', lane: 2, explain: 'حماية التوافر بتوزيع الأحمال.' },
+      { id: 4, label: 'تغيير رقم حساب الفاتورة', sub: 'تزوير محتوى PDF', answer: 'I', lane: 1, explain: 'التحقق بالبصمة والتوقيع الرقمي.' },
+      { id: 5, label: 'تجسس على جلسة مفتوحة', sub: 'قراءة محادثات خاصة', answer: 'C', lane: 0, explain: 'قفل الجلسة وتشفير القرص.' },
+      { id: 6, label: 'تعطل خادم المكتبة', sub: 'انعدام الخادم البديل', answer: 'A', lane: 2, explain: 'تكرار RAID والتحويل Failover.' },
+    ];
+
+    container.innerHTML = `
+      <div class="panel panel-game arcade-panel" data-print-compact="true" id="game-cia-card">
+        <div class="panel-head game-head">
+          <span class="game-head-title">${I('shield', 17)} <span>لعبة درع الكنترول: صدّ الهجمات الحية</span></span>
+          <div class="game-hud" id="game-cia-hud"></div>
+        </div>
+        <div class="panel-body">
+          <p class="print-media-summary">لعبة درع الكنترول (صد ٦ هجمات حية بأدرع مثلث CIA) متاحة في النسخة التفاعلية عبر رمز QR أسفل الصفحة.</p>
+          <div id="game-cia-stage"></div>
+        </div>
+      </div>`;
+
+    const hudEl = container.querySelector('#game-cia-hud');
+    const stageEl = container.querySelector('#game-cia-stage');
+    let rafId = null;
+    let state = null;
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
 
     const updateHud = () => {
+      if (!state) { hudEl.innerHTML = ''; return; }
       hudEl.innerHTML = `
-        <span class="game-stat" data-game-score="${cfg.key}">النقاط: ${AR_NUM(score)}/${AR_NUM(cfg.rounds.length)}</span>
-        ${streak >= 2 ? `<span class="game-streak">تتابع ×${AR_NUM(streak)}</span>` : ''}
-        <span class="game-hearts" aria-label="الدروع المتبقية ${AR_NUM(lives)} من ٣">${heartsHtml(lives, 3)}</span>`;
+        <span class="game-stat" data-game-score="cia">${AR_NUM(state.score)}/${AR_NUM(threats.length)}</span>
+        <span class="game-pts">${AR_NUM(state.points)} ن</span>
+        ${state.streak >= 2 ? `<span class="game-streak">×${AR_NUM(state.streak)}</span>` : ''}
+        <span class="game-hearts">${heartsHtml(state.lives, 3)}</span>`;
     };
 
-    const renderEnd = () => {
-      const won = score >= 4;
-      persistGame(cfg.key, score, cfg.rounds.length);
-      sfx(won ? 'done' : 'err');
+    const renderStart = () => {
+      stopLoop();
+      state = null;
       updateHud();
-      stageEl.innerHTML = `
-        <div class="game-finish ${won ? 'is-win' : 'is-retry'}">
-          <div class="game-finish-icon">${I(won ? 'trophy' : 'shield', 28)}</div>
-          <h4>${won ? `أحسنت! حصلت على وسام «${esc(GAME_META[cfg.key].medalTitle)}»` : 'أعد المحاولة لفتح الوسام'}</h4>
-          <p class="prose" style="margin:0.25rem 0 0.75rem; font-size:0.88rem;">النتيجة: <strong>${AR_NUM(score)} من ${AR_NUM(cfg.rounds.length)}</strong> (${won ? 'تم حفظ الوسام في لوحة الأوسمة.' : 'تحتاج ٤ إجابات صحيحة على الأقل لنيل الوسام.'})</p>
-          <button type="button" class="btn btn-primary btn-sm" data-game-restart="${cfg.key}">العب مجدداً</button>
-        </div>`;
-      stageEl.querySelector(`[data-game-restart="${cfg.key}"]`).addEventListener('click', restart);
+      stageEl.innerHTML = arcadeStartCard(
+        'cia',
+        'shield',
+        'درع الكنترول: صدّ الهجمات الحية',
+        'تهبط ٦ هجمات نحو خادم الجامعة؛ اضغط الدرع المناسب (السرية / السلامة / التوافر) أو المفاتيح 1، 2، 3 لإطلاق شعاع الصد قبل الارتطام.',
+        'تحكم: نقر الدرع أو مفاتيح 1 / 2 / 3'
+      );
+      stageEl.querySelector('[data-game-start="cia"]').addEventListener('click', startGame);
     };
 
-    const renderRound = () => {
-      if (idx >= cfg.rounds.length || lives <= 0) {
-        renderEnd();
+    const renderArena = () => {
+      stageEl.innerHTML = `
+        <div class="cia-arena" id="cia-arena" tabindex="0" aria-label="ساحة صد الهجمات">
+          <div class="cia-lanes-bg">
+            <div class="cia-lane-line"></div>
+            <div class="cia-lane-line"></div>
+            <div class="cia-lane-line"></div>
+          </div>
+          <div class="cia-pod" id="cia-pod" style="top: 8px;">
+            <span class="cia-pod-title" id="cia-pod-title"></span>
+            <small class="cia-pod-sub" id="cia-pod-sub"></small>
+          </div>
+          <div class="cia-beam" id="cia-beam" aria-hidden="true"></div>
+          <div class="cia-burst" id="cia-burst" aria-hidden="true"></div>
+          <div class="cia-server-core">${I('cloud', 18)} <span>خادم الكنترول الجامعي</span></div>
+        </div>
+        <div class="cia-shields" data-game-opts="cia">
+          <button type="button" class="cia-shield-btn is-c" data-lane="C" data-opt-val="C">${I('lock', 16)} <strong>١. السرية (C)</strong><small>AES / RBAC</small></button>
+          <button type="button" class="cia-shield-btn is-i" data-lane="I" data-opt-val="I">${I('fingerprint', 16)} <strong>٢. السلامة (I)</strong><small>SHA-256</small></button>
+          <button type="button" class="cia-shield-btn is-a" data-lane="A" data-opt-val="A">${I('network', 16)} <strong>٣. التوافر (A)</strong><small>صد DDoS</small></button>
+        </div>
+        <div class="feedback-note game-fb" id="game-cia-fb" aria-live="polite" style="display:none;"></div>`;
+
+      const arena = stageEl.querySelector('#cia-arena');
+      const pod = stageEl.querySelector('#cia-pod');
+      const podTitle = stageEl.querySelector('#cia-pod-title');
+      const podSub = stageEl.querySelector('#cia-pod-sub');
+      const beam = stageEl.querySelector('#cia-beam');
+      const burst = stageEl.querySelector('#cia-burst');
+      const fb = stageEl.querySelector('#game-cia-fb');
+
+      const launchPod = () => {
+        if (state.idx >= threats.length || state.lives <= 0) {
+          stopLoop();
+          stageEl.innerHTML = arcadeEndCard('cia', state.score, threats.length, state.points);
+          updateHud();
+          stageEl.querySelector('[data-game-restart="cia"]').addEventListener('click', startGame);
+          return;
+        }
+        state.locked = false;
+        state.y = 8;
+        state.lastTs = performance.now();
+        const t = threats[state.idx];
+        podTitle.textContent = t.label;
+        podSub.textContent = t.sub;
+        pod.style.top = '8px';
+        pod.style.display = 'flex';
+        pod.classList.remove('is-hit', 'is-shatter');
+        // Lane x-position (0 right, 1 center, 2 left in RTL)
+        const xPct = [80, 50, 20][t.lane];
+        pod.style.left = `${xPct}%`;
+
+        const dropDuration = REDUCED_MOTION() ? 60000 : 12000;
+        const speedPxPerMs = 178 / dropDuration;
+
+        const tick = (now) => {
+          if (!state || state.locked) return;
+          const dt = Math.min(80, now - state.lastTs);
+          state.lastTs = now;
+          state.y += dt * speedPxPerMs;
+          pod.style.top = `${state.y}px`;
+          if (state.y >= 186) {
+            resolveShot(null);
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+        stopLoop();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const resolveShot = (pickedLane) => {
+        if (!state || state.locked) return;
+        state.locked = true;
+        stopLoop();
+        const t = threats[state.idx];
+        const ok = pickedLane === t.answer;
+        const xPct = [80, 50, 20][t.lane];
+
+        if (pickedLane) {
+          beam.style.left = `${xPct}%`;
+          beam.className = `cia-beam ${ok ? 'is-ok' : 'is-bad'} is-fire`;
+        }
+        burst.style.left = `${xPct}%`;
+        burst.style.top = `${Math.min(182, state.y + 18)}px`;
+        burst.className = `cia-burst ${ok ? 'is-ok' : 'is-bad'} is-pop`;
+
+        if (ok) {
+          state.score++;
+          state.streak++;
+          state.points += 100 * Math.min(3, state.streak);
+          pod.classList.add('is-shatter');
+          sfx('ok');
+          fb.className = 'feedback-note game-fb feedback-ok';
+          fb.textContent = `✓ تم الصد (+${100 * Math.min(3, state.streak)}): ${t.explain}`;
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+          state.streak = 0;
+          arena.classList.add('is-shake');
+          setTimeout(() => arena.classList.remove('is-shake'), 320);
+          sfx('err');
+          fb.className = 'feedback-note game-fb feedback-err';
+          fb.textContent = pickedLane ? `✗ درع غير مناسب: ${t.explain}` : `✗ اصطدم الهجوم بالخادم: ${t.explain}`;
+        }
+        fb.style.display = 'block';
+        updateHud();
+
+        setTimeout(() => {
+          beam.className = 'cia-beam';
+          burst.className = 'cia-burst';
+          if (!state) return;
+          state.idx++;
+          launchPod();
+        }, 1250);
+      };
+
+      stageEl.querySelectorAll('[data-lane]').forEach((btn) => {
+        btn.addEventListener('click', () => resolveShot(btn.dataset.lane));
+      });
+      arena.addEventListener('keydown', (e) => {
+        if (e.key === '1') resolveShot('C');
+        else if (e.key === '2') resolveShot('I');
+        else if (e.key === '3') resolveShot('A');
+      });
+      launchPod();
+    };
+
+    const startGame = () => {
+      state = { idx: 0, score: 0, points: 0, lives: 3, streak: 0, locked: false, y: 8, lastTs: 0 };
+      updateHud();
+      renderArena();
+    };
+
+    renderStart();
+  }
+
+  /* =========================================================================
+     GAME 2 (Page 8): «غرفة الطوارئ» — Interactive 3×3 Lab Infection Containment
+     ========================================================================= */
+  function mountMalwareRadarGame(container) {
+    if (!container) return;
+    const incidents = [
+      { pc: 4, tag: 'فدية: تشفير ملفات!', desc: 'تتغير امتدادات الملفات داخل المجلد المشترك.', tool: 'isolate', explain: 'الأولوية لعزل الجهاز عن الشبكة لمنع تشفير باقي المعمل.' },
+      { pc: 1, tag: 'دودة: إغراق الشبكة!', desc: 'تتكاثر ذاتياً عبر منافذ الشبكة دون نقر.', tool: 'isolate', explain: 'افصل الشبكة المحلية فوراً لإيقاف انتشار الدودة.' },
+      { pc: 6, tag: 'فيروس: ملف تنفيذي', desc: 'أصاب برنامجاً محلياً فقط دون انتشار شبكي.', tool: 'scan', explain: 'يُفحص ويُزال بمكافح محدّث في الوضع الآمن.' },
+      { pc: 2, tag: 'تجسس: مسجّل مفاتيح', desc: 'يراقب ضغطات المفاتيح بصمت بالخلفية.', tool: 'scan', explain: 'الفحص العميق وتغيير كلمات المرور من جهاز سليم.' },
+      { pc: 8, tag: 'جذور: تخفٍ بالنواة!', desc: 'Rootkit يعطّل أدوات الفحص التقليدية.', tool: 'wipe', explain: 'يتطلب فحصاً من بيئة إقلاع نظيفة أو إعادة تهيئة النظام.' },
+      { pc: 0, tag: 'طروادة: باب خلفي!', desc: 'تسلل عبر أداة مجانية وفتح تحكماً عن بُعد.', tool: 'wipe', explain: 'إزالة الأداة المشبوهة والتطهير العميق وتدوير الأسرار.' },
+    ];
+    const tools = [
+      { key: 'isolate', label: 'عزل الشبكة', sub: 'للفدية والديدان', icon: 'network' },
+      { key: 'scan', label: 'فحص آمن', sub: 'للفيروس والتجسس', icon: 'radar' },
+      { key: 'wipe', label: 'تهيئة نظيفة', sub: 'للجذور وطروادة', icon: 'shield' },
+    ];
+
+    container.innerHTML = `
+      <div class="panel panel-game arcade-panel" data-print-compact="true" id="game-radar-card">
+        <div class="panel-head game-head">
+          <span class="game-head-title">${I('radar', 17)} <span>غرفة الطوارئ: احتواء عدوى المعمل</span></span>
+          <div class="game-hud" id="game-radar-hud"></div>
+        </div>
+        <div class="panel-body">
+          <p class="print-media-summary">لعبة غرفة الطوارئ (احتواء ٦ إصابات برمجية على شبكة معمل ٣×٣) متاحة في النسخة التفاعلية عبر رمز QR.</p>
+          <div id="game-radar-stage"></div>
+        </div>
+      </div>`;
+
+    const hudEl = container.querySelector('#game-radar-hud');
+    const stageEl = container.querySelector('#game-radar-stage');
+    let state = null;
+
+    const updateHud = () => {
+      if (!state) { hudEl.innerHTML = ''; return; }
+      hudEl.innerHTML = `
+        <span class="game-stat" data-game-score="malware">${AR_NUM(state.score)}/${AR_NUM(incidents.length)}</span>
+        <span class="game-pts">العدوى ${AR_NUM(state.infection)}%</span>
+        <span class="game-hearts">${heartsHtml(state.lives, 3)}</span>`;
+    };
+
+    const renderStart = () => {
+      state = null;
+      updateHud();
+      stageEl.innerHTML = arcadeStartCard(
+        'malware',
+        'radar',
+        'غرفة الطوارئ: احتواء عدوى المعمل',
+        'تضيء أجهزة معمل الكلية (٣×٣) بأعراض إصابة متتالية؛ اختر أداة الاستجابة الصحيحة من الحزام السفلي لإخماد العدوى قبل وصولها إلى ١٠٠٪.',
+        'تحكم: انقر الأداة ثم الجهاز المصاب (أو الأداة مباشرة)'
+      );
+      stageEl.querySelector('[data-game-start="malware"]').addEventListener('click', startGame);
+    };
+
+    const renderBoard = () => {
+      if (state.idx >= incidents.length || state.lives <= 0 || state.infection >= 100) {
+        stageEl.innerHTML = arcadeEndCard('malware', state.score, incidents.length, state.score * 120);
+        updateHud();
+        stageEl.querySelector('[data-game-restart="malware"]').addEventListener('click', startGame);
         return;
       }
-      locked = false;
-      updateHud();
-      const r = cfg.rounds[idx];
-      const pct = Math.round((idx / cfg.rounds.length) * 100);
+      const inc = incidents[state.idx];
+      const nodesHtml = Array.from({ length: 9 }, (_, i) => {
+        const isInfected = i === inc.pc;
+        const isCured = state.cured.includes(i);
+        const cls = isInfected ? 'is-infected' : isCured ? 'is-cured' : '';
+        return `
+          <button type="button" class="lab-pc-node ${cls}" data-pc="${i}" aria-label="جهاز معمل ${AR_NUM(i + 1)}">
+            ${I(isInfected ? 'alert' : isCured ? 'shield' : 'bookSingle', 18)}
+            <strong>PC-${AR_NUM(i + 1)}</strong>
+            <small>${isInfected ? esc(inc.tag) : isCured ? 'مؤمّن ✓' : 'مستقر'}</small>
+          </button>`;
+      }).join('');
+
       stageEl.innerHTML = `
-        <div class="game-progress-wrap">
-          <span class="game-round-label">المهمة ${AR_NUM(idx + 1)} من ${AR_NUM(cfg.rounds.length)}</span>
-          <div class="game-progress-track"><div class="game-progress-fill" style="inline-size:${pct}%;"></div></div>
+        <div class="lab-alert-bar">
+          <span><strong>بلاغ #${AR_NUM(state.idx + 1)} (PC-${AR_NUM(inc.pc + 1)}):</strong> ${esc(inc.desc)}</span>
+          <div class="infection-track"><div class="infection-fill" style="inline-size:${state.infection}%;"></div></div>
         </div>
-        ${cfg.renderBanner ? cfg.renderBanner(r, idx) : ''}
-        <div class="game-prompt-box">${r.promptHtml}</div>
-        <div class="game-options" data-game-opts="${cfg.key}">
-          ${r.options.map((opt) => `
-            <button type="button" class="btn btn-sm game-opt-btn" data-opt-val="${esc(opt.val)}">
-              ${opt.icon ? I(opt.icon, 15) : ''} <span>${esc(opt.label)}</span>
+        <div class="lab-grid-3x3">${nodesHtml}</div>
+        <div class="toolbelt-row" data-game-opts="malware">
+          ${tools.map((t) => `
+            <button type="button" class="toolbelt-btn" data-tool="${t.key}" data-opt-val="${t.key}">
+              ${I(t.icon, 16)} <strong>${esc(t.label)}</strong><small>${esc(t.sub)}</small>
             </button>`).join('')}
         </div>
-        <div class="feedback-note game-fb" id="${cfg.id}-fb" aria-live="polite" style="display:none;"></div>
-        <div class="game-actions" style="display:none;" id="${cfg.id}-next-wrap">
-          <button type="button" class="btn btn-primary btn-sm" id="${cfg.id}-next">${idx + 1 >= cfg.rounds.length ? 'عرض النتيجة' : 'المهمة التالية'}</button>
-        </div>`;
+        <div class="feedback-note game-fb" id="game-radar-fb" aria-live="polite" style="display:none;"></div>`;
 
-      const fbEl = stageEl.querySelector(`#${cfg.id}-fb`);
-      const nextWrap = stageEl.querySelector(`#${cfg.id}-next-wrap`);
-      const nextBtn = stageEl.querySelector(`#${cfg.id}-next`);
-
-      stageEl.querySelectorAll('[data-opt-val]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (locked) return;
-          locked = true;
-          const chosen = btn.dataset.optVal;
-          const ok = chosen === r.answer;
-          stageEl.querySelectorAll('[data-opt-val]').forEach((b) => {
-            b.disabled = true;
-            if (b.dataset.optVal === r.answer) b.classList.add('btn-emerald');
-            else if (b === btn && !ok) b.classList.add('btn-crimson');
-          });
-          if (ok) {
-            score++;
-            streak++;
-            sfx('ok');
-            fbEl.className = 'feedback-note game-fb feedback-ok';
-            fbEl.textContent = `✓ صحيح: ${r.explain}`;
-          } else {
-            lives = Math.max(0, lives - 1);
-            streak = 0;
-            sfx('err');
-            fbEl.className = 'feedback-note game-fb feedback-err';
-            fbEl.textContent = `✗ غير دقيق: ${r.explain}`;
-          }
-          fbEl.style.display = 'block';
-          updateHud();
-          nextWrap.style.display = 'flex';
-          nextBtn.focus();
+      const fb = stageEl.querySelector('#game-radar-fb');
+      const applyTool = (toolKey) => {
+        if (state.locked) return;
+        state.locked = true;
+        const ok = toolKey === inc.tool;
+        stageEl.querySelectorAll('[data-tool]').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.tool === inc.tool) b.classList.add('is-win');
+          else if (b.dataset.tool === toolKey && !ok) b.classList.add('is-bad');
         });
-      });
+        if (ok) {
+          state.score++;
+          state.cured.push(inc.pc);
+          state.infection = Math.max(0, state.infection - 10);
+          sfx('ok');
+          fb.className = 'feedback-note game-fb feedback-ok';
+          fb.textContent = `✓ تم احتواء PC-${AR_NUM(inc.pc + 1)}: ${inc.explain}`;
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+          state.infection = Math.min(100, state.infection + 25);
+          sfx('err');
+          fb.className = 'feedback-note game-fb feedback-err';
+          fb.textContent = `✗ أداة غير مناسبة: ${inc.explain}`;
+        }
+        fb.style.display = 'block';
+        updateHud();
+        setTimeout(() => {
+          if (!state) return;
+          state.idx++;
+          state.locked = false;
+          renderBoard();
+        }, 1250);
+      };
 
-      nextBtn.addEventListener('click', () => {
-        idx++;
-        renderRound();
+      stageEl.querySelectorAll('[data-tool]').forEach((b) => {
+        b.addEventListener('click', () => applyTool(b.dataset.tool));
       });
     };
 
-    const restart = () => {
-      idx = 0;
-      score = 0;
-      lives = 3;
-      streak = 0;
-      renderRound();
+    const startGame = () => {
+      state = { idx: 0, score: 0, lives: 3, infection: 20, cured: [], locked: false };
+      updateHud();
+      renderBoard();
     };
 
-    renderRound();
+    renderStart();
   }
 
-  /* Game 1 (Page 5): CIA Control Shield */
-  function mountCiaDefenderGame(container) {
-    const opts = [
-      { val: 'C', label: 'السرية (C): تشفير AES / RBAC', icon: 'lock' },
-      { val: 'I', label: 'السلامة (I): تجزئة SHA-256', icon: 'fingerprint' },
-      { val: 'A', label: 'التوافر (A): صد DDoS وتوزيع أحمال', icon: 'network' },
-    ];
-    createChoiceGame(container, {
-      id: 'game-cia',
-      key: 'cia',
-      iconName: 'shield',
-      title: 'لعبة درع الكنترول: تحدي مثلث CIA',
-      summaryText: 'اقرأ كل إنذار واختر الضلع المنتهك والآلية المناسبة لحماية المنصة.',
-      printNote: 'لعبة درع الكنترول (٦ تحديات على مثلث CIA) متاحة في النسخة التفاعلية عبر رمز QR أسفل الصفحة.',
-      rounds: [
-        {
-          promptHtml: '<strong>إنذار ١:</strong> فتح طالب ملف درجات زملائه من مجلد مشترك بلا كلمة مرور.',
-          options: opts, answer: 'C',
-          explain: 'انكشاف البيانات لغير المخولين انتهاك للسرية، ويُعالج بـ AES-256 وصلاحيات RBAC.',
-        },
-        {
-          promptHtml: '<strong>إنذار ٢:</strong> تغيّرت درجة مشروع في ملف PDF أثناء إرساله عبر البريد دون علم اللجنة.',
-          options: opts, answer: 'I',
-          explain: 'التعديل غير المصرح به ينتهك السلامة، وتكشفه بصمة SHA-256 أو التوقيع الرقمي فوراً.',
-        },
-        {
-          promptHtml: '<strong>إنذار ٣:</strong> تعطلت منصة الامتحانات ساعة الاختبار بسبب طوفان طلبات وهمية.',
-          options: opts, answer: 'A',
-          explain: 'منع الوصول وقت الحاجة ينتهك التوافر، ويُعالج بتوزيع الأحمال ومرشحات صد DDoS.',
-        },
-        {
-          promptHtml: '<strong>إنذار ٤:</strong> استُبدل رقم الحساب البنكي داخل فاتورة إلكترونية قبل وصولها للمحاسب.',
-          options: opts, answer: 'I',
-          explain: 'تغيير محتوى الرسالة يضرب السلامة، ويكشفه التحقق بالبصمة التشفيرية والتوقيع الرقمي.',
-        },
-        {
-          promptHtml: '<strong>إنذار ٥:</strong> قرأ زميل محادثاتك الخاصة لتركك حسابك مفتوحاً على جهاز المعمل.',
-          options: opts, answer: 'C',
-          explain: 'اطّلاع غير المصرح له على الأسرار انتهاك للسرية، ويُمنع بقفل الجلسة وتشفير القرص.',
-        },
-        {
-          promptHtml: '<strong>إنذار ٦:</strong> انقطاع كامل لخادم المكتبة الرقمية لعدم وجود خادم بديل عند تعطل القرص.',
-          options: opts, answer: 'A',
-          explain: 'توقف الخدمة عند العطل انتهاك للتوافر، ويعالجه التكرار RAID والتحويل التلقائي Failover.',
-        },
-      ],
-    });
-  }
-
-  /* Game 2 (Page 8): Malware Radar */
-  function mountMalwareRadarGame(container) {
-    createChoiceGame(container, {
-      id: 'game-radar',
-      key: 'malware',
-      iconName: 'radar',
-      extraClass: 'panel-radar',
-      title: 'لعبة رادار التهديدات: شخّص العدو الرقمي',
-      summaryText: 'حلّل البلاغ الملتقط على الرادار وحدّد فئة البرمجية الخبيثة بدقة.',
-      printNote: 'لعبة رادار التهديدات (٦ بلاغات لتحليل البرمجيات الخبيثة) متاحة في النسخة التفاعلية عبر رمز QR.',
-      renderBanner: (_r, idx) => `
-        <div class="radar-strip" aria-hidden="true">
-          <div class="radar-dial"><span class="radar-sweep"></span><span class="radar-blip"></span></div>
-          <span class="radar-readout">بلاغ نشط #${AR_NUM(idx + 1)}</span>
-        </div>`,
-      rounds: [
-        {
-          promptHtml: '<strong>بلاغ:</strong> تغيرت امتدادات كل ملفات البحث وظهرت رسالة تطلب تحويلاً مالياً خلال ٤٨ ساعة.',
-          options: [
-            { val: 'ransomware', label: 'برمجية فدية (Ransomware)' },
-            { val: 'adware', label: 'إعلانات متطفلة (Adware)' },
-            { val: 'virus', label: 'فيروس ملفات (Virus)' },
-            { val: 'worm', label: 'دودة شبكية (Worm)' },
-          ],
-          answer: 'ransomware',
-          explain: 'تشفير الملفات مع ابتزاز مالي هو التوقيع الكلاسيكي لبرمجيات الفدية؛ اعزل الشبكة ولا تدفع.',
-        },
-        {
-          promptHtml: '<strong>بلاغ:</strong> استهلكت حركة الشبكة بالكامل داخل ٢٠ جهازاً بالمعمل خلال دقائق دون نقر أي مستخدم.',
-          options: [
-            { val: 'trojan', label: 'حصان طروادة (Trojan)' },
-            { val: 'worm', label: 'دودة شبكية (Worm)' },
-            { val: 'spyware', label: 'برنامج تجسس (Spyware)' },
-            { val: 'rootkit', label: 'مجموعة جذور (Rootkit)' },
-          ],
-          answer: 'worm',
-          explain: 'الديدان مستقلة وتنتشر ذاتياً عبر ثغرات الشبكة دون تدخل بشري.',
-        },
-        {
-          promptHtml: '<strong>بلاغ:</strong> بعد تثبيت أداة مجانية «لتسريع الفيديو»، فُتح منفذ تحكم عن بُعد واختُرق الحساب.',
-          options: [
-            { val: 'adware', label: 'إعلانات متطفلة (Adware)' },
-            { val: 'trojan', label: 'حصان طروادة (Trojan)' },
-            { val: 'worm', label: 'دودة شبكية (Worm)' },
-            { val: 'virus', label: 'فيروس (Virus)' },
-          ],
-          answer: 'trojan',
-          explain: 'تتنكر أحصنة طروادة في هيئة برامج مفيدة لفتح أبواب خلفية (Backdoors).',
-        },
-        {
-          promptHtml: '<strong>بلاغ:</strong> عملية مخفية تسجل كل ضغطات لوحة المفاتيح ولقطات الشاشة وتُرسلها لخادم خارجي.',
-          options: [
-            { val: 'spyware', label: 'تجسس ومسجّل مفاتيح (Spyware)' },
-            { val: 'worm', label: 'دودة شبكية (Worm)' },
-            { val: 'ransomware', label: 'فدية (Ransomware)' },
-            { val: 'adware', label: 'إعلانات متطفلة (Adware)' },
-          ],
-          answer: 'spyware',
-          explain: 'برامج التجسس ومسجّلات المفاتيح تسرق كلمات المرور والحسابات بصمت في الخلفية.',
-        },
-        {
-          promptHtml: '<strong>بلاغ:</strong> تختفي البرمجية داخل نواة النظام (Kernel) وتُظهر فحصاً «نظيفاً» رغم استمرار الاختراق.',
-          options: [
-            { val: 'adware', label: 'إعلانات متطفلة (Adware)' },
-            { val: 'virus', label: 'فيروس (Virus)' },
-            { val: 'rootkit', label: 'مجموعة جذور (Rootkit)' },
-            { val: 'trojan', label: 'حصان طروادة (Trojan)' },
-          ],
-          answer: 'rootkit',
-          explain: 'تخترق Rootkits النواة لإخفاء نفسها وتعطيل أدوات الكشف التقليدية.',
-        },
-        {
-          promptHtml: '<strong>بلاغ:</strong> متصفح بطيء تملؤه نوافذ منبثقة تجارية بعد تثبيت إضافة مجانية غير موثوقة.',
-          options: [
-            { val: 'ransomware', label: 'فدية (Ransomware)' },
-            { val: 'adware', label: 'إعلانات متطفلة (Adware)' },
-            { val: 'rootkit', label: 'مجموعة جذور (Rootkit)' },
-            { val: 'worm', label: 'دودة شبكية (Worm)' },
-          ],
-          answer: 'adware',
-          explain: 'تفرض برامج Adware الإعلانات وتتبع التصفح وتُزال بحذف البرنامج والإضافات وإعادة ضبط المتصفح.',
-        },
-      ],
-    });
-  }
-
-  /* Game 3 (Page 10): Phishing Hunter */
+  /* =========================================================================
+     GAME 3 (Page 10): «صائد التصيد» — Tactile Swipe & Ink-Stamp Inspection Desk
+     ========================================================================= */
   function mountPhishingHunterGame(container) {
-    const opts = [
-      { val: 'phish', label: 'تصيد احتيالي', icon: 'alert' },
-      { val: 'safe', label: 'رسالة آمنة وموثوقة', icon: 'check' },
+    if (!container) return;
+    const cards = [
+      { kind: 'بريد إلكتروني', from: 'admin@minia-edu-alert.xyz', msg: '«عزيزي الطالب، سيُحذف حسابك خلال ساعتين! أدخل كلمة المرور هنا.»', clue: 'النطاق الحقيقي .xyz وليس minia.edu.eg مع ضغط زمني.', answer: 'phish' },
+      { kind: 'بريد رسمي', from: 'no-reply@minia.edu.eg', msg: '«مرحباً علي، تم نشر جدول امتحانات الفصل على البوابة الرسمية. لا يلزم الرد.»', clue: 'نطاق رسمي، مخاطبة بالاسم، ولا طلب لأسرار أو روابط غريبة.', answer: 'safe' },
+      { kind: 'رسالة SMS', from: 'رسالة قصيرة غير معروفة', msg: '«ربحت جائزة كبرى! اضغط bit.ly/win-now وأدخل رقم بطاقتك البنكية.»', clue: 'تصيد نصي (Smishing): رابط مختصر مع إغراء وطلب بطاقة.', answer: 'phish' },
+      { kind: 'مكالمة هاتفية', from: 'رقم ينتحل الدعم الفني', msg: '«أرسلنا لك رمزاً من ٦ أرقام، اقرأه لي حالاً لإيقاف اختراق حسابك.»', clue: 'تصيد صوتي (Vishing): لا تطلب الجهات الرسمية رمز OTP أبداً.', answer: 'phish' },
+      { kind: 'بريد المكتبة', from: 'library@minia.edu.eg', msg: '«تذكير بموعد إعادة الكتاب المستعار يوم الخميس بمقر المكتبة.»', clue: 'رسالة طبيعية بدون تهديد أو روابط خارجية أو طلب بيانات.', answer: 'safe' },
+      { kind: 'بريد إلكتروني', from: 'security@paypa1-support.net', msg: '«حسابك موقوف مؤقتاً، نزّل المرفق لتأكيد هويتك.»', clue: 'هجوم Homograph واضح (رقم 1 مكان حرف l في paypa1).', answer: 'phish' },
     ];
-    createChoiceGame(container, {
-      id: 'game-phish',
-      key: 'phishing',
-      iconName: 'hook',
-      title: 'لعبة صائد التصيد (Phishing Hunter)',
-      summaryText: 'افحص الرسائل الست واختم كل رسالة: آمنة أم محاولة تصيد؟',
-      printNote: 'لعبة صائد التصيد (٦ رسائل واقعية للفحص والتصنيف) متاحة في النسخة التفاعلية عبر رمز QR.',
-      rounds: [
-        {
-          promptHtml: '<div class="phish-card-sim"><small class="mono-ltr">admin@minia-edu-alert.xyz</small><p>«عزيزي الطالب، سيُحذف حسابك خلال ساعتين! أدخل كلمة المرور هنا.»</p></div>',
-          options: opts, answer: 'phish',
-          explain: 'ثلاث علامات خطر: نطاق مزيف (.xyz)، تحية عامة واستعجال، وطلب كلمة المرور.',
-        },
-        {
-          promptHtml: '<div class="phish-card-sim"><small class="mono-ltr">no-reply@minia.edu.eg</small><p>«مرحباً علي، تم نشر جدول امتحانات الفصل الدراسي على البوابة الرسمية. لا يتطلب الأمر أي رد.»</p></div>',
-          options: opts, answer: 'safe',
-          explain: 'نطاق جامعي رسمي، مخاطبة بالاسم، ولا توجد روابط مريبة أو طلب أسرار.',
-        },
-        {
-          promptHtml: '<div class="phish-card-sim"><small>رسالة SMS قصيرة</small><p>«ربحت جائزة كبرى! اضغط bit.ly/win-now وأدخل رقم بطاقتك البنكية.»</p></div>',
-          options: opts, answer: 'phish',
-          explain: 'تصيد نصي (Smishing) يستخدم الإغراء والرابط المختصر لسرقة بيانات البطاقة.',
-        },
-        {
-          promptHtml: '<div class="phish-card-sim"><small>مكالمة هاتفية</small><p>«معك الدعم الفني؛ أرسلنا لك رمزاً من ٦ أرقام، اقرأه لي حالاً لإيقاف الاختراق.»</p></div>',
-          options: opts, answer: 'phish',
-          explain: 'تصيد صوتي (Vishing)؛ لا يطلب الدعم الرسمي رمز التحقق المؤقت OTP أبداً.',
-        },
-        {
-          promptHtml: '<div class="phish-card-sim"><small class="mono-ltr">library@minia.edu.eg</small><p>«تذكير بموعد إعادة الكتاب المستعار يوم الخميس بمقر المكتبة، للاستفسار تفضل بزيارة المكتب.»</p></div>',
-          options: opts, answer: 'safe',
-          explain: 'محتوى طبيعي دون ضغط زمني أو روابط خارجية أو طلب بيانات دخول.',
-        },
-        {
-          promptHtml: '<div class="phish-card-sim"><small class="mono-ltr">security@paypa1-support.net</small><p>«حسابك موقوف مؤقتاً، نزّل المرفق لتأكيد هويتك.»</p></div>',
-          options: opts, answer: 'phish',
-          explain: 'هجوم Homograph واضح (استبدال حرف l بالرقم 1 في paypa1) مع مرفق مشبوه.',
-        },
-      ],
-    });
+
+    container.innerHTML = `
+      <div class="panel panel-game arcade-panel" data-print-compact="true" id="game-phish-card">
+        <div class="panel-head game-head">
+          <span class="game-head-title">${I('hook', 17)} <span>صائد التصيد: طاولة الفحص والختم</span></span>
+          <div class="game-hud" id="game-phish-hud"></div>
+        </div>
+        <div class="panel-body">
+          <p class="print-media-summary">لعبة صائد التصيد (طاولة فحص وختم ٦ رسائل واقعية) متاحة في النسخة التفاعلية عبر رمز QR.</p>
+          <div id="game-phish-stage"></div>
+        </div>
+      </div>`;
+
+    const hudEl = container.querySelector('#game-phish-hud');
+    const stageEl = container.querySelector('#game-phish-stage');
+    let state = null;
+    let timerId = null;
+
+    const clearTimer = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    };
+
+    const updateHud = () => {
+      if (!state) { hudEl.innerHTML = ''; return; }
+      hudEl.innerHTML = `
+        <span class="game-stat" data-game-score="phishing">${AR_NUM(state.score)}/${AR_NUM(cards.length)}</span>
+        <span class="game-hearts">${heartsHtml(state.lives, 3)}</span>`;
+    };
+
+    const renderStart = () => {
+      clearTimer();
+      state = null;
+      updateHud();
+      stageEl.innerHTML = arcadeStartCard(
+        'phishing',
+        'hook',
+        'صائد التصيد: طاولة الفحص والختم',
+        'افحص ٦ بطاقات بريد ورسائل ومكالمات، واستخدم عدسة التلميح عند الحاجة ثم اسحب البطاقة أو اضغط الختم: «آمن» أو «تصيد».',
+        'تحكم: اسحب البطاقة يميناً/يساراً أو اضغط الختم'
+      );
+      stageEl.querySelector('[data-game-start="phishing"]').addEventListener('click', startGame);
+    };
+
+    const renderDesk = () => {
+      clearTimer();
+      if (state.idx >= cards.length || state.lives <= 0) {
+        stageEl.innerHTML = arcadeEndCard('phishing', state.score, cards.length, state.score * 100);
+        updateHud();
+        stageEl.querySelector('[data-game-restart="phishing"]').addEventListener('click', startGame);
+        return;
+      }
+      const c = cards[state.idx];
+      let timeLeft = 15;
+      stageEl.innerHTML = `
+        <div class="desk-top">
+          <span>البطاقة ${AR_NUM(state.idx + 1)} من ${AR_NUM(cards.length)}</span>
+          <div class="desk-timer"><div class="desk-timer-fill" id="desk-timer-fill" style="inline-size:100%;"></div></div>
+          <span id="desk-sec" class="game-pts">${AR_NUM(timeLeft)} ث</span>
+        </div>
+        <div class="desk-surface">
+          <div class="swipe-card" id="swipe-card">
+            <div class="swipe-card-head">
+              <span class="swipe-kind">${esc(c.kind)}</span>
+              <span class="mono-ltr swipe-from">${esc(c.from)}</span>
+            </div>
+            <p class="swipe-msg">${esc(c.msg)}</p>
+            <button type="button" class="btn btn-sm desk-clue-btn" id="desk-clue-btn">${I('lab', 14)} <span>تكبير الدليل</span></button>
+            <div class="desk-clue-box" id="desk-clue-box" hidden>${esc(c.clue)}</div>
+            <div class="stamp-seal" id="stamp-seal" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="stamp-actions" data-game-opts="phishing">
+          <button type="button" class="stamp-btn is-safe" data-opt-val="safe">${I('check', 17)} <span>ختم: آمن وموثوق</span></button>
+          <button type="button" class="stamp-btn is-phish" data-opt-val="phish">${I('alert', 17)} <span>ختم: تصيد احتيالي</span></button>
+        </div>
+        <div class="feedback-note game-fb" id="game-phish-fb" aria-live="polite" style="display:none;"></div>`;
+
+      const cardEl = stageEl.querySelector('#swipe-card');
+      const sealEl = stageEl.querySelector('#stamp-seal');
+      const fb = stageEl.querySelector('#game-phish-fb');
+      const timerFill = stageEl.querySelector('#desk-timer-fill');
+      const secEl = stageEl.querySelector('#desk-sec');
+
+      stageEl.querySelector('#desk-clue-btn').addEventListener('click', () => {
+        const box = stageEl.querySelector('#desk-clue-box');
+        box.hidden = !box.hidden;
+      });
+
+      const stampCard = (choice) => {
+        if (state.locked) return;
+        state.locked = true;
+        clearTimer();
+        const ok = choice === c.answer;
+        sealEl.textContent = choice === 'phish' ? 'تصيد ✗' : 'آمن ✓';
+        sealEl.className = `stamp-seal is-stamped ${choice === 'phish' ? 'is-phish' : 'is-safe'}`;
+        cardEl.classList.add(choice === 'phish' ? 'is-fly-left' : 'is-fly-right');
+        stageEl.querySelectorAll('.stamp-btn').forEach((b) => { b.disabled = true; });
+        if (ok) {
+          state.score++;
+          sfx('ok');
+          fb.className = 'feedback-note game-fb feedback-ok';
+          fb.textContent = `✓ حكم دقيق: ${c.clue}`;
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+          sfx('err');
+          fb.className = 'feedback-note game-fb feedback-err';
+          fb.textContent = choice ? `✗ فاتتك العلامة: ${c.clue}` : `✗ انتهى الوقت: ${c.clue}`;
+        }
+        fb.style.display = 'block';
+        updateHud();
+        setTimeout(() => {
+          if (!state) return;
+          state.idx++;
+          state.locked = false;
+          renderDesk();
+        }, 1250);
+      };
+
+      // Drag/swipe support directly on card
+      let startX = null;
+      cardEl.addEventListener('pointerdown', (e) => {
+        if (state.locked || e.target.closest('button')) return;
+        startX = e.clientX;
+        cardEl.setPointerCapture(e.pointerId);
+      });
+      cardEl.addEventListener('pointermove', (e) => {
+        if (startX === null || state.locked) return;
+        const dx = e.clientX - startX;
+        cardEl.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
+        cardEl.classList.toggle('is-tilt-safe', dx > 45);
+        cardEl.classList.toggle('is-tilt-phish', dx < -45);
+      });
+      cardEl.addEventListener('pointerup', (e) => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        startX = null;
+        if (dx > 75) stampCard('safe');
+        else if (dx < -75) stampCard('phish');
+        else {
+          cardEl.style.transform = '';
+          cardEl.classList.remove('is-tilt-safe', 'is-tilt-phish');
+        }
+      });
+
+      stageEl.querySelectorAll('.stamp-btn').forEach((b) => {
+        b.addEventListener('click', () => stampCard(b.dataset.optVal));
+      });
+
+      if (!REDUCED_MOTION()) {
+        timerId = setInterval(() => {
+          timeLeft--;
+          if (secEl) secEl.textContent = `${AR_NUM(Math.max(0, timeLeft))} ث`;
+          if (timerFill) timerFill.style.inlineSize = `${Math.max(0, (timeLeft / 15) * 100)}%`;
+          if (timeLeft <= 0) stampCard(null);
+        }, 1000);
+      }
+    };
+
+    const startGame = () => {
+      state = { idx: 0, score: 0, lives: 3, locked: false };
+      updateHud();
+      renderDesk();
+    };
+
+    renderStart();
   }
 
-  /* Game 4 (Page 11): Firewall & EDR Gatekeeper */
+  /* =========================================================================
+     GAME 4 (Page 11): «بوابة الجدار الناري» — Live Packet Highway & Gate Switcher
+     ========================================================================= */
   function mountFirewallGuardGame(container) {
-    const opts = [
-      { val: 'allow', label: 'سماح آمن', icon: 'check' },
-      { val: 'fw', label: 'حجب جدار الحماية', icon: 'filter' },
-      { val: 'edr', label: 'عزل الجهاز (EDR)', icon: 'shield' },
+    if (!container) return;
+    const packets = [
+      { label: 'HTTPS :443', sub: 'بوابة الجامعة + TOTP', answer: 'allow', explain: 'قناة مشفرة موثقة؛ يسمح بالمرور.' },
+      { label: 'RDP :3389', sub: 'دخول خارجي مجهول', answer: 'fw', explain: 'تصفية المنافذ من اختصاص جدار الحماية (Firewall).' },
+      { label: 'setup_free.exe', sub: 'تشفير صامت من فلاش', answer: 'edr', explain: 'رصد سلوك الملف وعزله على الجهاز مهمة أنظمة EDR.' },
+      { label: 'SMB :445', sub: 'فحص ديدان خارجي', answer: 'fw', explain: 'يحجب Firewall المنفذ 445 خارجياً لصد الديدان.' },
+      { label: 'Keylogger.dll', sub: 'يسجل ضغطات المفاتيح', answer: 'edr', explain: 'إيقاف برامج التجسس في الذاكرة مهمة EDR.' },
+      { label: 'VPN Tunnel', sub: 'رفع مشروع التخرج مشفّراً', answer: 'allow', explain: 'اتصال آمن ومشفر؛ يسمح بالمرور.' },
     ];
-    createChoiceGame(container, {
-      id: 'game-fw',
-      key: 'firewall',
-      iconName: 'network',
-      title: 'لعبة بوابة الجدار الناري (Firewall & EDR)',
-      summaryText: 'وجّه كل حزمة شبكة أو حدث على الجهاز إلى القرار الدفاعي السليم.',
-      printNote: 'لعبة بوابة الجدار الناري (٦ أحداث شبكة وطرفية) متاحة في النسخة التفاعلية عبر رمز QR.',
-      rounds: [
-        {
-          promptHtml: '<strong>حدث ١:</strong> اتصال <bdi dir="ltr">HTTPS (443)</bdi> مشفّر إلى بوابة الجامعة بشهادة صالحة ومصادقة TOTP.',
-          options: opts, answer: 'allow',
-          explain: 'قناة مشفرة موثقة ومصادقة ثنائية؛ يُسمح بالمرور بأمان.',
-        },
-        {
-          promptHtml: '<strong>حدث ٢:</strong> محاولة دخول خارجية متكررة على منفذ سطح المكتب البعيد <bdi dir="ltr">RDP (3389)</bdi> من عنوان مجهول.',
-          options: opts, answer: 'fw',
-          explain: 'تصفية المنافذ وحجب عناوين IP غير المصرح بها من اختصاص جدار الحماية (Firewall).',
-        },
-        {
-          promptHtml: '<strong>حدث ٣:</strong> ملف <bdi dir="ltr">setup_free.exe</bdi> من فلاش خارجي بدأ يشفر ملفات مجلد المستندات بصمت.',
-          options: opts, answer: 'edr',
-          explain: 'رصد سلوك العمليات الخبيثة داخل الجهاز وعزلها فورياً مهمة أنظمة EDR.',
-        },
-        {
-          promptHtml: '<strong>حدث ٤:</strong> فحص واسع لمنافذ مشاركة الملفات <bdi dir="ltr">SMB (445)</bdi> قادم من خارج شبكة الكلية.',
-          options: opts, answer: 'fw',
-          explain: 'يحجب جدار الحماية المنفذ 445 خارجياً لمنع انتشار الديدان الشبكية.',
-        },
-        {
-          promptHtml: '<strong>حدث ٥:</strong> عملية خفية غير موقّعة تحاول قراءة ضغطات المفاتيح وحقن نفسها في بدء التشغيل.',
-          options: opts, answer: 'edr',
-          explain: 'مراقبة سلوك الذاكرة والعمليات وإيقاف برامج التجسس تتم على طبقة الجهاز (EDR).',
-        },
-        {
-          promptHtml: '<strong>حدث ٦:</strong> رفع مشروع التخرج إلى التخزين السحابي المشفّر عبر نفق <bdi dir="ltr">VPN</bdi> نشط.',
-          options: opts, answer: 'allow',
-          explain: 'نفق مشفر مع اتصال سحابي آمن يحقق السرية وسلامة النقل؛ يُسمح بالمرور.',
-        },
-      ],
-    });
+
+    container.innerHTML = `
+      <div class="panel panel-game arcade-panel" data-print-compact="true" id="game-fw-card">
+        <div class="panel-head game-head">
+          <span class="game-head-title">${I('network', 17)} <span>بوابة الجدار الناري: فرز الحزم الحية</span></span>
+          <div class="game-hud" id="game-fw-hud"></div>
+        </div>
+        <div class="panel-body">
+          <p class="print-media-summary">لعبة بوابة الجدار الناري (فرز ٦ حزم شبكة وطرفية) متاحة في النسخة التفاعلية عبر رمز QR.</p>
+          <div id="game-fw-stage"></div>
+        </div>
+      </div>`;
+
+    const hudEl = container.querySelector('#game-fw-hud');
+    const stageEl = container.querySelector('#game-fw-stage');
+    let state = null;
+
+    const updateHud = () => {
+      if (!state) { hudEl.innerHTML = ''; return; }
+      hudEl.innerHTML = `
+        <span class="game-stat" data-game-score="firewall">${AR_NUM(state.score)}/${AR_NUM(packets.length)}</span>
+        <span class="game-hearts">${heartsHtml(state.lives, 3)}</span>`;
+    };
+
+    const renderStart = () => {
+      state = null;
+      updateHud();
+      stageEl.innerHTML = arcadeStartCard(
+        'firewall',
+        'network',
+        'بوابة الجدار الناري: فرز الحزم الحية',
+        'تعبر ٦ حزم وأحداث الطريق السريع نحو حاسوبك؛ حرّك مفتاح البوابة: سماح آمن، حجب جدار الحماية (Firewall)، أو عزل الجهاز (EDR).',
+        'تحكم: نقر ذراع البوابة المناسب لكل حزمة'
+      );
+      stageEl.querySelector('[data-game-start="firewall"]').addEventListener('click', startGame);
+    };
+
+    const renderHighway = () => {
+      if (state.idx >= packets.length || state.lives <= 0) {
+        stageEl.innerHTML = arcadeEndCard('firewall', state.score, packets.length, state.score * 100);
+        updateHud();
+        stageEl.querySelector('[data-game-restart="firewall"]').addEventListener('click', startGame);
+        return;
+      }
+      const pk = packets[state.idx];
+      stageEl.innerHTML = `
+        <div class="fw-highway">
+          <div class="fw-endpoint">${I('cloud', 22)}<span>الإنترنت</span></div>
+          <div class="fw-track">
+            <div class="fw-packet" id="fw-packet">
+              <strong class="mono-ltr">${esc(pk.label)}</strong>
+              <small>${esc(pk.sub)}</small>
+            </div>
+            <div class="fw-gate" id="fw-gate">${I('shield', 22)}</div>
+          </div>
+          <div class="fw-endpoint is-safe">${I('bookSingle', 22)}<span>حاسوب الطالب</span></div>
+        </div>
+        <div class="fw-levers" data-game-opts="firewall">
+          <button type="button" class="fw-lever is-allow" data-opt-val="allow">${I('check', 16)} <span>سماح آمن</span></button>
+          <button type="button" class="fw-lever is-block" data-opt-val="fw">${I('filter', 16)} <span>حجب Firewall</span></button>
+          <button type="button" class="fw-lever is-edr" data-opt-val="edr">${I('shield', 16)} <span>عزل EDR</span></button>
+        </div>
+        <div class="feedback-note game-fb" id="game-fw-fb" aria-live="polite" style="display:none;"></div>`;
+
+      const packetEl = stageEl.querySelector('#fw-packet');
+      const gateEl = stageEl.querySelector('#fw-gate');
+      const fb = stageEl.querySelector('#game-fw-fb');
+
+      const routePacket = (action) => {
+        if (state.locked) return;
+        state.locked = true;
+        const ok = action === pk.answer;
+        stageEl.querySelectorAll('.fw-lever').forEach((b) => { b.disabled = true; });
+        packetEl.classList.add(action === 'allow' ? 'is-pass' : action === 'fw' ? 'is-bounce' : 'is-quarantine');
+        gateEl.classList.add(ok ? 'is-ok' : 'is-bad');
+        if (ok) {
+          state.score++;
+          sfx('ok');
+          fb.className = 'feedback-note game-fb feedback-ok';
+          fb.textContent = `✓ قرار صائب: ${pk.explain}`;
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+          sfx('err');
+          fb.className = 'feedback-note game-fb feedback-err';
+          fb.textContent = `✗ قرار غير دقيق: ${pk.explain}`;
+        }
+        fb.style.display = 'block';
+        updateHud();
+        setTimeout(() => {
+          if (!state) return;
+          state.idx++;
+          state.locked = false;
+          renderHighway();
+        }, 1250);
+      };
+
+      stageEl.querySelectorAll('.fw-lever').forEach((b) => {
+        b.addEventListener('click', () => routePacket(b.dataset.optVal));
+      });
+    };
+
+    const startGame = () => {
+      state = { idx: 0, score: 0, lives: 3, locked: false };
+      updateHud();
+      renderHighway();
+    };
+
+    renderStart();
   }
 
   window.BookletGames = {

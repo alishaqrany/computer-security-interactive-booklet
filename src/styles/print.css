@@ -44,12 +44,12 @@
 
   html,
   body {
-    font-size: 80% !important;
+    font-size: 86% !important;
     background: #ffffff !important;
-    color: #1e293b !important;
+    color: #182230 !important;
     margin: 0 !important;
     padding: 0 !important;
-    line-height: 1.38 !important;
+    line-height: 1.44 !important;
   }
 
   /* Hide web-only chrome and interactive playback buttons */
@@ -73,19 +73,70 @@
   .short-reveal-btn,
   .book-running-bar,
   .page-note-drawer,
+  .page-corner-ear,
+  .game-hud,
   #book-scrubber,
   #btn-spread-toggle,
   #btn-medals-open,
   #medals-dialog,
-  .editorial-figure,
   .flip-grid,
-  .info-card-toggle,
   .phish-anatomy,
   #assistant-open,
   .assistant-panel,
   [data-ai-assistant-slot],
   [data-print-hide="true"] {
     display: none !important;
+  }
+
+  .editorial-figure,
+  .photo-figure,
+  .screenshot-figure {
+    display: block !important;
+    margin: 0.32rem 0 !important;
+    break-inside: avoid !important;
+  }
+  .editorial-figure img,
+  .photo-figure img {
+    max-block-size: 40mm !important;
+    object-fit: cover !important;
+  }
+  .screenshot-figure img {
+    max-block-size: 44mm !important;
+    object-fit: contain !important;
+    background: #ffffff !important;
+  }
+  .editorial-figure figcaption,
+  .photo-figure figcaption,
+  .screenshot-figure figcaption {
+    font-size: 0.72rem !important;
+    padding: 0.2rem 0.4rem !important;
+  }
+  .media-grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.35rem !important;
+    margin-block: 0.3rem !important;
+  }
+  .media-grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.3rem !important;
+    margin-block: 0.28rem !important;
+  }
+  .media-grid-2 img {
+    max-block-size: 38mm !important;
+  }
+  .media-grid-3 img {
+    max-block-size: 29mm !important;
+  }
+  .info-card-toggle {
+    display: block !important;
+  }
+  .info-card-toggle .tab-strip {
+    display: none !important;
+  }
+  .info-card-toggle .svg-stage svg {
+    max-block-size: 34mm !important;
   }
 
   /* Swap heavy interactive multi-scene players/boards with crisp print summary strips */
@@ -298,77 +349,103 @@
     font-size: 0.76rem !important;
   }
 
-  /* Fine-tuned dense pages */
-  [data-book-page="4"] .svg-stage svg {
-    max-block-size: 46mm !important;
-  }
-  [data-book-page="4"] #svg-domains-wrap svg {
-    max-block-size: 38mm !important;
-  }
+  /* Fine-tuned balanced A4 pages (0px overflow, ~80-96% fill) */
+  [data-book-page="2"] .photo-figure img { max-block-size: 62mm !important; }
+  [data-book-page="3"] .data-table td, [data-book-page="3"] .data-table th { padding: 0.42rem 0.52rem !important; line-height: 1.44 !important; }
+  [data-book-page="4"] { font-size: 92% !important; }
+  [data-book-page="4"] .unit-hero img { max-block-size: 28mm !important; }
+  [data-book-page="4"] .svg-stage svg { max-block-size: 42mm !important; }
+  [data-book-page="4"] #svg-domains-wrap svg { max-block-size: 35mm !important; }
+  [data-book-page="5"] { font-size: 86% !important; }
+  [data-book-page="5"] .panel { margin-block: 0.2rem !important; }
+  [data-book-page="5"] .panel-head { padding: 0.2rem 0.5rem !important; font-size: 0.78rem !important; }
+  [data-book-page="5"] .panel-body { padding: 0.26rem 0.5rem !important; }
+  [data-book-page="5"] .data-table td, [data-book-page="5"] .data-table th { padding: 0.2rem 0.38rem !important; font-size: 0.74rem !important; }
+  [data-book-page="5"] .media-grid-2 img { max-block-size: 27mm !important; }
+  [data-book-page="5"] .info-card-toggle .svg-stage svg { max-block-size: 23mm !important; }
+  [data-book-page="6"] .lab-textarea { min-block-size: 56px !important; block-size: 56px !important; }
+  [data-book-page="6"] .quiz-item { padding: 0.46rem 0.6rem !important; margin-block-end: 0.36rem !important; }
+  [data-book-page="7"] { font-size: 88% !important; }
   [data-book-page="7"] .unit-hero img {
-    max-block-size: 26mm !important;
+    max-block-size: 24mm !important;
   }
   [data-book-page="7"] .svg-stage svg {
-    max-block-size: 56mm !important;
+    max-block-size: 52mm !important;
   }
   [data-book-page="7"] .data-table {
-    font-size: 0.74rem !important;
+    font-size: 0.72rem !important;
   }
   [data-book-page="7"] .data-table thead th,
   [data-book-page="7"] .data-table tbody th,
   [data-book-page="7"] .data-table tbody td {
-    padding: 0.22rem 0.38rem !important;
+    padding: 0.2rem 0.36rem !important;
   }
+  [data-book-page="8"] .editorial-figure img { max-block-size: 34mm !important; }
   [data-book-page="8"] .lab-grid-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 0.35rem !important;
   }
+  [data-book-page="9"] .unit-hero img { max-block-size: 24mm !important; }
+  [data-book-page="9"] .editorial-figure { display: none !important; }
+  [data-book-page="9"] .screenshot-figure img { max-block-size: 48mm !important; object-fit: contain !important; }
+  [data-book-page="10"] { font-size: 88% !important; }
   [data-book-page="10"] .panel {
-    margin-block: 0.2rem !important;
+    margin-block: 0.18rem !important;
   }
   [data-book-page="10"] .panel-head {
-    padding: 0.22rem 0.5rem !important;
-    font-size: 0.76rem !important;
+    padding: 0.2rem 0.48rem !important;
+    font-size: 0.75rem !important;
   }
   [data-book-page="10"] .panel-body {
-    padding: 0.26rem 0.5rem !important;
+    padding: 0.24rem 0.48rem !important;
   }
   [data-book-page="10"] .prose,
   [data-book-page="10"] .email-row,
   [data-book-page="10"] .feedback-note {
-    font-size: 0.74rem !important;
-    line-height: 1.28 !important;
+    font-size: 0.73rem !important;
+    line-height: 1.26 !important;
   }
   [data-book-page="10"] .lab-textarea {
     min-block-size: 20px !important;
     block-size: 22px !important;
   }
   [data-book-page="10"] .quiz-item {
-    padding: 0.2rem 0.42rem !important;
-    margin-block-end: 0.18rem !important;
+    padding: 0.18rem 0.4rem !important;
+    margin-block-end: 0.16rem !important;
   }
   [data-book-page="10"] .quiz-stem {
-    font-size: 0.74rem !important;
+    font-size: 0.73rem !important;
   }
   [data-book-page="11"] .unit-hero img {
-    max-block-size: 26mm !important;
+    max-block-size: 24mm !important;
   }
+  [data-book-page="11"] .editorial-figure { display: none !important; }
+  [data-book-page="11"] .media-grid-3 img { max-block-size: 32mm !important; }
+  [data-book-page="12"] .panel { margin-block: 0.22rem !important; }
+  [data-book-page="12"] .panel-body { padding: 0.28rem 0.52rem !important; }
+  [data-book-page="12"] .editorial-figure { display: none !important; }
+  [data-book-page="12"] .media-grid-2 img { max-block-size: 31mm !important; }
   [data-book-page="12"] .svg-stage svg {
-    max-block-size: 46mm !important;
+    max-block-size: 36mm !important;
   }
   [data-book-page="13"] .lab-textarea {
-    min-block-size: 22px !important;
-    block-size: 24px !important;
+    min-block-size: 34px !important;
+    block-size: 36px !important;
   }
+  [data-book-page="14"] .editorial-figure img { max-block-size: 46mm !important; }
   [data-book-page="14"] .lab-textarea {
-    min-block-size: 48px !important;
-    block-size: 48px !important;
+    min-block-size: 62px !important;
+    block-size: 62px !important;
+  }
+  [data-book-page="15"] .data-table td, [data-book-page="15"] .data-table th {
+    padding: 0.36rem 0.48rem !important;
   }
   [data-book-page="15"] .data-table td:last-child {
     white-space: nowrap !important;
   }
   [data-book-page="15"] .ref-item {
-    font-size: 0.78rem !important;
-    margin-block-end: 0.2rem !important;
+    font-size: 0.82rem !important;
+    margin-block-end: 0.34rem !important;
+    line-height: 1.48 !important;
   }
 }

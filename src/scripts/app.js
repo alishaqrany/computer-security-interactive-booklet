@@ -77,6 +77,32 @@
       </figure>`;
   }
 
+  function photoFigHtml(imgPath, altText, caption) {
+    return `
+      <figure class="photo-figure">
+        <img src="${imgPath}" alt="${esc(altText)}" />
+        <figcaption>${esc(caption)}</figcaption>
+      </figure>`;
+  }
+
+  function screenshotFigHtml(imgPath, altText, caption) {
+    return `
+      <figure class="screenshot-figure">
+        <img src="${imgPath}" alt="${esc(altText)}" />
+        <figcaption>${esc(caption)}</figcaption>
+      </figure>`;
+  }
+
+  function cornerEarsHtml(num) {
+    const prev = num > 1
+      ? `<button type="button" class="page-corner-ear" data-corner-dir="prev" aria-label="الصفحة السابقة" title="طي للصفحة السابقة"></button>`
+      : '';
+    const next = num < 15
+      ? `<button type="button" class="page-corner-ear" data-corner-dir="next" aria-label="الصفحة التالية" title="طي للصفحة التالية"></button>`
+      : '';
+    return prev + next;
+  }
+
   function bookRunningBarHtml(num, label) {
     return `
       <div class="book-running-bar" data-running-page="${num}">
@@ -102,7 +128,7 @@
   function malwareFlipCardsHtml(classes) {
     const quick = classes.slice(0, 4);
     return `
-      <h3 class="subhead">${I('flip', 17)} <span>بطاقات مراجعة سريعة (انقر لقلب البطاقة)</span></h3>
+      <h3 class="subhead" data-print-hide="true">${I('flip', 17)} <span>بطاقات مراجعة سريعة (انقر لقلب البطاقة)</span></h3>
       <div class="flip-grid">
         ${quick.map((m) => `
           <button type="button" class="flip-card" aria-pressed="false" aria-label="${esc(m.ar)} — انقر لقلب البطاقة">
@@ -129,7 +155,7 @@
       'انهِ المكالمة فوراً ولا تفصح عن رمز OTP أبداً عبر الهاتف.',
     ];
     return `
-      <h3 class="subhead">${I('flip', 17)} <span>بطاقات قنوات التصيد الأربع (انقر لقلب البطاقة)</span></h3>
+      <h3 class="subhead" data-print-hide="true">${I('flip', 17)} <span>بطاقات قنوات التصيد الأربع (انقر لقلب البطاقة)</span></h3>
       <div class="flip-grid">
         ${channels.map((ch, idx) => `
           <button type="button" class="flip-card" aria-pressed="false" aria-label="${esc(ch.ar)} — انقر لقلب البطاقة">
@@ -225,6 +251,7 @@
           <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>، وتقويم ٤.</span></button>
           <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، وسبعة مراجع معتمدة.</span></button>
         </div>
+        ${photoFigHtml('../assets/photos/photo_univ_lab.jpg', 'صورة واقعية لمعمل حاسب جامعي حديث مضاء بضوء النهار يضم شاشات ومكاتب منظمة', 'بيئة التعلم التطبيقية: معمل حاسب جامعي لتطبيق أنشطة أمن الحاسب والمختبرات')}
         ${printFooterHtml(2)}
       </section>`,
 
@@ -288,7 +315,10 @@
       `<section class="book-page" data-book-page="5" data-active="false" aria-label="الوحدة الأولى: الآليات التقنية ومحاكي SHA-256">
         ${bookRunningBarHtml(5, 'الوحدة ١: ص ٥')}
         ${bannerHtml('الوحدة الأولى: الآليات والمختبرات', 'تطبيق مثلث الحماية ومحاكي التجزئة SHA-256')}
-        ${editorialFigHtml('../assets/illustrations/p05_encryption_keys.jpg', 'مفتاح ذهبي مفرد للتشفير المتماثل ومفتاحان عام وخاص مع ختم بصمة رقمية بلوري للتشفير غير المتماثل والتجزئة', 'الشكل التوضيحي: التشفير المتماثل (مفتاح واحد) مقابل غير المتماثل (مفتاحان) وختم التجزئة الرقمي')}
+        <div class="media-grid-2">
+          ${editorialFigHtml('../assets/illustrations/p05_encryption_keys.jpg', 'مفتاح ذهبي مفرد للتشفير المتماثل ومفتاحان عام وخاص مع ختم بصمة رقمية بلوري للتشفير غير المتماثل والتجزئة', 'التشفير المتماثل (مفتاح واحد) مقابل غير المتماثل (مفتاحان)')}
+          ${screenshotFigHtml('../assets/screenshots/screen_sha256_terminal.png', 'لقطة شاشة حقيقية من Windows PowerShell توضح اختلاف بصمة SHA-256 عند تعديل درجة واحدة في الملف', 'لقطة تطبيقية: Get-FileHash يكشف التلاعب فورياً (PowerShell)')}
+        </div>
         <div id="svg-encryption-wrap"></div>
         ${makeTable(
           'الآليات التقنية لكل ضلع في مثلث CIA',
@@ -368,7 +398,8 @@
         ${unitHeroHtml('../assets/illustrations/unit3_phishing_hook.jpg', 'عدسة مكبرة زرقاء تفحص رسالة بريدية مشبوهة بجانب هاتف ذكي يصدر موجات مكالمة للتوعية بالتصيد الصوتي', 'الوحدة الثالثة (ص ٩–١٠)', 'الهندسة الاجتماعية والتصيد الإلكتروني (Phishing)')}
         <p class="prose">تستثمر الهندسة الاجتماعية العنصر البشري عبر التلاعب النفسي (الاستعجال المصطنع، الخوف، الطمع، وانتحال السلطة) لانتزاع بيانات سرية أو تنفيذ إجراء غير آمن <bdi dir="ltr" class="bidi-keep">(NIST, 2024)</bdi>.</p>
         ${editorialFigHtml('../assets/illustrations/p09_social_engineering.jpg', 'طالب يفحص مظروفاً مشبوهاً بعدسة مكبرة بجانب هاتف يرن وصنارة تصيد مكسورة خلف درع حماية', 'اليقظة البشرية: التحقق من المصدر والمكالمات قبل مشاركة أي معلومة حساسة')}
-        <h3 class="subhead">${I('diagram', 17)} <span>إنفوجرافيك تفاعلي: تشريح رسالة تصيد (انقر الأرقام ١–٥)</span></h3>
+        ${screenshotFigHtml('../assets/screenshots/screen_phishing_headers.png', 'لقطة شاشة لفحص رأس رسالة بريد إلكتروني تكشف فشل SPF وDKIM وDMARC ونطاقاً مزيفاً عند تمرير المؤشر', 'لقطة فحص حقيقية: فشل SPF / DKIM / DMARC ومعاينة الرابط المموّه (URL Hover)')}
+        <h3 class="subhead" data-print-hide="true">${I('diagram', 17)} <span>إنفوجرافيك تفاعلي: تشريح رسالة تصيد (انقر الأرقام ١–٥)</span></h3>
         <div id="svg-phishing-anatomy-wrap"></div>
         ${phishingFlipCardsHtml(D.phishingChannels)}
         ${makeTable(
@@ -428,6 +459,11 @@
         ${unitHeroHtml('../assets/illustrations/unit4_vault_backup.jpg', 'ثلاث طبقات لحماية البيانات: حاسوب محمول وقرص SSD خارجي وسحابة مشفرة متصلة بمسارات آمنة', 'الوحدة الرابعة (ص ١١–١٣)', 'كلمات المرور وجدار الحماية والشبكات الآمنة')}
         <p class="prose">ترتفع مقاومة كلمة المرور لهجمات التخمين (<bdi dir="ltr">Brute-Force</bdi>) أُسياً بزيادة طولها وتنوع رموزها؛ فاستخدم عبارة مرور فريدة (١٤ خانة فأكثر) مع مدير كلمات مرور مشفّر ومصادقة ثنائية <bdi dir="ltr">TOTP / FIDO2</bdi> (<bdi dir="ltr">NIST, 2024</bdi>).</p>
         ${editorialFigHtml('../assets/illustrations/p11_vpn_firewall.jpg', 'حاسوب في مقهى متصل بنفق VPN مدرّع يمر عبر جدار حماية إلى السحابة بينما يفشل متنصت في اختراق القناة', 'حماية الاتصال العام: نفق VPN مشفّر يمر عبر جدار الحماية لحجب التنصت')}
+        <div class="media-grid-3">
+          ${screenshotFigHtml('../assets/screenshots/screen_totp_2fa.png', 'لقطة شاشة لتطبيق المصادقة الثنائية TOTP يعرض رمزاً متجدداً كل ٣٠ ثانية ومقارنة بـ SMS', 'تطبيق المصادقة الثنائية (TOTP / FIDO2)')}
+          ${screenshotFigHtml('../assets/screenshots/screen_windows_firewall.png', 'لقطة شاشة من جدار حماية Windows Defender ومنصة EDR توضح حجب 3389 و445 وعزل ملف خبيث', 'قواعد جدار الحماية وعزل EDR')}
+          ${screenshotFigHtml('../assets/screenshots/screen_https_cert.png', 'مقارنة شريط العنوان في المتصفح بين اتصال HTTPS/TLS آمن واتصال HTTP مكشوف غير مشفّر', 'شهادة HTTPS/TLS مقابل HTTP')}
+        </div>
         <div data-lab-id="entropy" id="lab-password"></div>
         <div id="game-firewall-guard"></div>
         <div id="lab-fw-edr"></div>
@@ -449,6 +485,10 @@
       `<section class="book-page" data-book-page="12" data-active="false" aria-label="الوحدة الرابعة: النسخ الاحتياطي وقاعدة 3-2-1">
         ${bookRunningBarHtml(12, 'الوحدة ٤: ص ١٢')}
         ${bannerHtml('الوحدة الرابعة: النسخ الاحتياطي', 'أنواع النسخ الاحتياطي وقاعدة النسخ الذهبية (3-2-1)')}
+        <div class="media-grid-2">
+          ${photoFigHtml('../assets/photos/photo_hardware_backup.jpg', 'صورة واقعية لحاسوب محمول متصل بقرص SSD خارجي ومفتاح أمان USB على مكتب خشبي', 'لقطة واقعية: النسخ المحلي والوسيط الخارجي ومفتاح الأمان')}
+          ${photoFigHtml('../assets/photos/photo_server_rack.jpg', 'صورة واقعية لخزانة خوادم حديثة مع أقراص RAID وكابلات شبكة زرقاء منظمة', 'لقطة واقعية: خوادم RAID والتكرار لضمان التوافر')}
+        </div>
         ${editorialFigHtml('../assets/illustrations/p12_backup_321.jpg', 'حاسوب محمول متصل بقرص SSD خارجي وخزنة سحابية مشفرة تمثل طبقات النسخ الاحتياطي الثلاث', 'طبقات النسخ الاحتياطي الثلاث: الجهاز المحلي، الوسيط الخارجي، والسحابة المشفّرة')}
         <p class="prose">يمثل النسخ الاحتياطي خط الدفاع الأخير ضد أعطال الأجهزة وبرمجيات الفدية؛ ويُختار نوعه وفق حجم البيانات وزمن الاسترداد المطلوب (<bdi dir="ltr">RTO</bdi>):</p>
         ${makeTable(
@@ -513,6 +553,10 @@
     ];
 
     stage.innerHTML = pagesHtml.join('\n');
+    stage.querySelectorAll('.book-page[data-book-page]').forEach((sec) => {
+      const pn = Number(sec.getAttribute('data-book-page'));
+      sec.insertAdjacentHTML('beforeend', cornerEarsHtml(pn));
+    });
   }
 
   function buildTocLists() {
@@ -1092,6 +1136,79 @@
     refresh();
   }
 
+  function setupPageTurnGestures() {
+    const stage = document.getElementById('book-stage');
+    if (!stage) return;
+
+    stage.addEventListener('click', (e) => {
+      const ear = e.target.closest('.page-corner-ear');
+      if (!ear) return;
+      const dir = ear.dataset.cornerDir;
+      window.BookletRouter.stepPage(dir === 'next' ? 1 : -1);
+    });
+
+    const BLOCK_SEL = 'button, a, input, textarea, select, label, canvas, .panel-game, .flip-card, .dnd-card, .dnd-zone, .table-wrapper, .anatomy-pin, .svg-clickable, .page-note-drawer, .swipe-card';
+    let dragStartX = null;
+    let dragStartY = null;
+    let dragPageEl = null;
+    let dragged = false;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.target.closest(BLOCK_SEL)) return;
+      if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragPageEl = e.target.closest('.book-page[data-active="true"]');
+      dragged = false;
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (dragStartX === null || !dragPageEl) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        dragged = true;
+        dragPageEl.classList.add('is-dragging');
+        if (window.getSelection) {
+          try { window.getSelection().removeAllRanges(); } catch (_err) { /* ignore */ }
+        }
+        try { stage.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+      }
+      if (dragged) {
+        e.preventDefault();
+        const clamped = Math.max(-140, Math.min(140, dx));
+        const tilt = (clamped / 140) * 6;
+        dragPageEl.style.transform = `perspective(1200px) translateX(${clamped * 0.45}px) rotateY(${-tilt}deg)`;
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (dragStartX === null) return;
+      const dx = e ? e.clientX - dragStartX : 0;
+      const dy = e ? e.clientY - dragStartY : 0;
+      if (dragPageEl) {
+        dragPageEl.classList.remove('is-dragging');
+        dragPageEl.style.transform = '';
+      }
+      if (e && e.pointerId !== undefined && stage.hasPointerCapture && stage.hasPointerCapture(e.pointerId)) {
+        try { stage.releasePointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+      }
+      const shouldTurn = dragged && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3;
+      dragStartX = null;
+      dragStartY = null;
+      dragPageEl = null;
+      dragged = false;
+      if (shouldTurn) {
+        // RTL Arabic book: dragging rightward turns to NEXT page, leftward turns to PREVIOUS page
+        window.BookletRouter.stepPage(dx > 0 ? 1 : -1);
+      }
+    };
+
+    stage.addEventListener('pointerup', finishDrag);
+    stage.addEventListener('pointercancel', () => finishDrag(null));
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderPageSections();
     buildTocLists();
@@ -1107,6 +1224,7 @@
     setupPageTools();
     setupMedalsDialog();
     wireNavigationEvents();
+    setupPageTurnGestures();
     setupSpreadToggle();
 
     /* Auto-hide header fallback for engines without scroll-state container queries */

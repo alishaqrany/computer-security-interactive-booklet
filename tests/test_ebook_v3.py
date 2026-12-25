@@ -34,7 +34,7 @@ class TestEbookV3(unittest.TestCase):
               const imgs = Array.from(document.querySelectorAll('img'));
               return { total: imgs.length, bad: imgs.filter(i => !i.complete || i.naturalWidth === 0).length };
             }''')
-            self.assertGreaterEqual(img_info['total'], 13)  # 2 logos + 5 unit/cover + 6 new editorial
+            self.assertGreaterEqual(img_info['total'], 21)  # 2 logos + 5 unit/cover + 6 v3 art + 3 photos + 5 UI screenshots
             self.assertEqual(img_info['bad'], 0)
 
             self.assertEqual(page.locator('#svg-domains-wrap svg').count(), 1)
@@ -58,28 +58,54 @@ class TestEbookV3(unittest.TestCase):
 
     def test_four_educational_games_playable_and_score(self):
         with self.browser.new_page(viewport={'width': 1280, 'height': 850}) as page:
-            # Game 1 (p5): CIA Defender
+            # Game 1 (p5): CIA Shield Catcher Arena
             page.goto(BUNDLE_URI + '#page=5')
+            page.locator('[data-game-start="cia"]').click()
             page.locator('#game-cia-defender [data-opt-val="C"]').click()
-            self.assertIn('صحيح', page.locator('#game-cia-fb').inner_text())
+            self.assertIn('تم الصد', page.locator('#game-cia-fb').inner_text())
             self.assertIn('١/٦', page.locator('[data-game-score="cia"]').inner_text())
+            page.locator('#game-cia-card').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game1_cia.png'))
 
-            # Game 2 (p8): Malware Radar
+            # Game 2 (p8): 3x3 Lab Infection Containment Grid
             page.goto(BUNDLE_URI + '#page=8')
-            page.locator('#game-malware-radar [data-opt-val="ransomware"]').click()
-            self.assertIn('صحيح', page.locator('#game-radar-fb').inner_text())
+            page.locator('[data-game-start="malware"]').click()
+            page.locator('#game-malware-radar [data-opt-val="isolate"]').click()
+            self.assertIn('احتواء', page.locator('#game-radar-fb').inner_text())
+            page.locator('#game-radar-card').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game2_lab.png'))
 
-            # Game 3 (p10): Phishing Hunter
+            # Game 3 (p10): Phishing Hunter Swipe & Stamp Desk
             page.goto(BUNDLE_URI + '#page=10')
+            page.locator('[data-game-start="phishing"]').click()
             page.locator('#game-phishing-hunter [data-opt-val="phish"]').click()
-            self.assertIn('صحيح', page.locator('#game-phish-fb').inner_text())
+            self.assertIn('دقيق', page.locator('#game-phish-fb').inner_text())
             page.locator('#game-phish-card').scroll_into_view_if_needed()
-            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v3_game_phishing.png'))
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game3_stamp.png'))
 
-            # Game 4 (p11): Firewall & EDR Gatekeeper
+            # Game 4 (p11): Firewall & EDR Packet Highway
             page.goto(BUNDLE_URI + '#page=11')
+            page.locator('[data-game-start="firewall"]').click()
             page.locator('#game-firewall-guard [data-opt-val="allow"]').click()
-            self.assertIn('صحيح', page.locator('#game-fw-fb').inner_text())
+            self.assertIn('صائب', page.locator('#game-fw-fb').inner_text())
+            page.locator('#game-fw-card').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v4_game4_highway.png'))
+
+    def test_tactile_page_turn_corner_and_drag(self):
+        with self.browser.new_page(viewport={'width': 1280, 'height': 850}) as page:
+            page.goto(BUNDLE_URI + '#page=2')
+            # Corner curl ear advances page 2 -> 3
+            page.locator('[data-book-page="2"] .page-corner-ear[data-corner-dir="next"]').click()
+            page.wait_for_function('window.BookletRouter.getCurrentPage() === 3 && window.scrollY === 0 && !document.querySelector(":active-view-transition")')
+            page.wait_for_timeout(150)
+            # Mouse drag rightward on empty page surface turns page 3 -> 4
+            box = page.locator('[data-book-page="3"] .page-banner').bounding_box()
+            y = box['y'] + 10
+            page.mouse.move(box['x'] + 40, y)
+            page.mouse.down()
+            page.mouse.move(box['x'] + 220, y, steps=10)
+            page.mouse.up()
+            page.wait_for_function('window.BookletRouter.getCurrentPage() === 4')
 
     def test_flip_cards_spread_mode_bookmarks_notes_scrubber(self):
         with self.browser.new_page(viewport={'width': 1440, 'height': 900}) as page:

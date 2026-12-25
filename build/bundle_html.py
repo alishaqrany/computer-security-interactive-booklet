@@ -31,6 +31,14 @@ ASSET_MAP = {
     '../assets/illustrations/p11_vpn_firewall.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p11_vpn_firewall.jpg'),
     '../assets/illustrations/p12_backup_321.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p12_backup_321.jpg'),
     '../assets/illustrations/p14_case_study.jpg': os.path.join(ROOT, 'assets', 'illustrations', 'p14_case_study.jpg'),
+    '../assets/photos/photo_univ_lab.jpg': os.path.join(ROOT, 'assets', 'photos', 'photo_univ_lab.jpg'),
+    '../assets/photos/photo_server_rack.jpg': os.path.join(ROOT, 'assets', 'photos', 'photo_server_rack.jpg'),
+    '../assets/photos/photo_hardware_backup.jpg': os.path.join(ROOT, 'assets', 'photos', 'photo_hardware_backup.jpg'),
+    '../assets/screenshots/screen_sha256_terminal.png': os.path.join(ROOT, 'assets', 'screenshots', 'screen_sha256_terminal.png'),
+    '../assets/screenshots/screen_phishing_headers.png': os.path.join(ROOT, 'assets', 'screenshots', 'screen_phishing_headers.png'),
+    '../assets/screenshots/screen_https_cert.png': os.path.join(ROOT, 'assets', 'screenshots', 'screen_https_cert.png'),
+    '../assets/screenshots/screen_windows_firewall.png': os.path.join(ROOT, 'assets', 'screenshots', 'screen_windows_firewall.png'),
+    '../assets/screenshots/screen_totp_2fa.png': os.path.join(ROOT, 'assets', 'screenshots', 'screen_totp_2fa.png'),
 }
 
 

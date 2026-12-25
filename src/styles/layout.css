@@ -757,40 +757,100 @@ progress.book-progress::-moz-progress-bar {
   background: rgb(15 23 42 / 0.45);
 }
 
-/* Directional RTL View Transitions (Arabic book turns) */
-@keyframes slide-to-right {
-  to { transform: translateX(28%); opacity: 0; }
+/* Directional RTL 3D perspective page-turn transitions */
+@keyframes page-turn-out-next {
+  from { transform: perspective(1400px) rotateY(0deg); opacity: 1; }
+  to { transform: perspective(1400px) rotateY(22deg) translateX(18%); opacity: 0; }
 }
-@keyframes slide-from-left {
-  from { transform: translateX(-28%); opacity: 0; }
+@keyframes page-turn-in-next {
+  from { transform: perspective(1400px) rotateY(-22deg) translateX(-18%); opacity: 0; }
+  to { transform: perspective(1400px) rotateY(0deg); opacity: 1; }
 }
-@keyframes slide-to-left {
-  to { transform: translateX(-28%); opacity: 0; }
+@keyframes page-turn-out-prev {
+  from { transform: perspective(1400px) rotateY(0deg); opacity: 1; }
+  to { transform: perspective(1400px) rotateY(-22deg) translateX(-18%); opacity: 0; }
 }
-@keyframes slide-from-right {
-  from { transform: translateX(28%); opacity: 0; }
+@keyframes page-turn-in-prev {
+  from { transform: perspective(1400px) rotateY(22deg) translateX(18%); opacity: 0; }
+  to { transform: perspective(1400px) rotateY(0deg); opacity: 1; }
 }
 
 ::view-transition-group(book-stage) {
-  animation-duration: 0.28s;
-  animation-timing-function: ease-in-out;
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.36, 1);
 }
 
 .book-stage {
   view-transition-name: book-stage;
+  touch-action: pan-y;
+}
+
+.book-page {
+  position: relative;
+  user-select: none;
+}
+
+.book-page p,
+.book-page li,
+.book-page td,
+.book-page th,
+.book-page input,
+.book-page textarea,
+.book-page .hash-box {
+  user-select: text;
 }
 
 html:active-view-transition-type(forward)::view-transition-old(book-stage) {
-  animation-name: slide-to-right;
+  animation-name: page-turn-out-next;
 }
 html:active-view-transition-type(forward)::view-transition-new(book-stage) {
-  animation-name: slide-from-left;
+  animation-name: page-turn-in-next;
 }
 html:active-view-transition-type(backward)::view-transition-old(book-stage) {
-  animation-name: slide-to-left;
+  animation-name: page-turn-out-prev;
 }
 html:active-view-transition-type(backward)::view-transition-new(book-stage) {
-  animation-name: slide-from-right;
+  animation-name: page-turn-in-prev;
+}
+
+/* Interactive folded paper corner-curl ears */
+.page-corner-ear {
+  position: absolute;
+  inset-block-end: 0;
+  inline-size: 38px;
+  block-size: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+  opacity: 0.65;
+}
+
+.page-corner-ear[data-corner-dir="next"] {
+  inset-inline-end: 0;
+  border-end-end-radius: var(--radius-lg);
+  background: linear-gradient(45deg, var(--border-strong) 0%, var(--bg-tint-blue) 48%, transparent 50%);
+}
+
+.page-corner-ear[data-corner-dir="prev"] {
+  inset-inline-start: 0;
+  border-end-start-radius: var(--radius-lg);
+  background: linear-gradient(315deg, var(--border-strong) 0%, var(--bg-tint-blue) 48%, transparent 50%);
+}
+
+.page-corner-ear:hover,
+.page-corner-ear:focus-visible {
+  opacity: 1;
+  inline-size: 48px;
+  block-size: 48px;
+}
+
+.book-page.is-dragging {
+  transition: none !important;
+  user-select: none;
+  cursor: grabbing;
 }
 
 @media (prefers-reduced-motion: reduce) {
