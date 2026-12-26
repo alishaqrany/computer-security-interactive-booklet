@@ -38,7 +38,7 @@ class TestReaderShell(unittest.TestCase):
             page.goto(file_url(INDEX_HTML))
             self.assertEqual(page.locator('html').get_attribute('dir'), 'rtl')
             self.assertEqual(page.locator('html').get_attribute('lang'), 'ar')
-            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light dark')
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light')
             self.assertTrue(page.evaluate('() => typeof window.BOOKLET_HOOKS?.registerAssistant === "function"'))
             self.assertEqual(page.locator('[data-book-page]').count(), 15)
         finally:
@@ -114,6 +114,48 @@ class TestReaderShell(unittest.TestCase):
             self.assertFalse(page.locator('#toc-drawer').evaluate('el => el.open'))
         finally:
             page.close()
+
+    def test_light_default_under_dark_os_and_manual_theme_persistence(self):
+        context = self.browser.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
+        page = context.new_page()
+        try:
+            page.goto(file_url(INDEX_HTML))
+            page.evaluate('() => localStorage.clear()')
+            page.reload()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light')
+            self.assertTrue(page.locator('input[name="theme-mode"][value="light"]').is_checked())
+            bg = page.evaluate('() => getComputedStyle(document.body).backgroundColor')
+            self.assertEqual(bg, 'rgb(246, 242, 234)')
+
+            page.get_by_role('button', name='إعدادات القراءة').click()
+            page.locator('input[name="theme-mode"][value="dark"]').check()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'dark')
+            bg = page.evaluate('() => getComputedStyle(document.body).backgroundColor')
+            self.assertEqual(bg, 'rgb(13, 20, 34)')
+            page.reload()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'dark')
+            self.assertTrue(page.locator('input[name="theme-mode"][value="dark"]').is_checked())
+
+            page.get_by_role('button', name='إعدادات القراءة').click()
+            page.locator('input[name="theme-mode"][value="system"]').check()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light dark')
+            self.assertEqual(page.evaluate('() => localStorage.getItem("color-scheme")'), 'system')
+            bg = page.evaluate('() => getComputedStyle(document.body).backgroundColor')
+            self.assertEqual(bg, 'rgb(13, 20, 34)')
+            page.reload()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light dark')
+            self.assertTrue(page.locator('input[name="theme-mode"][value="system"]').is_checked())
+
+            page.get_by_role('button', name='إعدادات القراءة').click()
+            page.locator('input[name="theme-mode"][value="light"]').check()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light')
+            bg = page.evaluate('() => getComputedStyle(document.body).backgroundColor')
+            self.assertEqual(bg, 'rgb(246, 242, 234)')
+            page.reload()
+            self.assertEqual(page.locator('meta[name="color-scheme"]').get_attribute('content'), 'light')
+            self.assertTrue(page.locator('input[name="theme-mode"][value="light"]').is_checked())
+        finally:
+            context.close()
 
 
 if __name__ == '__main__':

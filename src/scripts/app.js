@@ -602,38 +602,41 @@
 
   function setupThemeControl() {
     const meta = document.querySelector('meta[name="color-scheme"]');
+    const normalizeMode = (raw) => {
+      if (raw === 'dark') return 'dark';
+      if (raw === 'system' || raw === 'light dark') return 'system';
+      return 'light';
+    };
+    const toMetaContent = (mode) => (mode === 'system' ? 'light dark' : mode);
+
     let saved = null;
     try {
       saved = window.localStorage.getItem('color-scheme');
     } catch (_err) {
-      /* Keep system color scheme when localStorage is inaccessible */
+      /* Keep default light color scheme when localStorage is inaccessible */
       saved = null;
     }
-    const initial = saved === 'light' || saved === 'dark' ? saved : 'system';
+    const initial = normalizeMode(saved);
+    meta.content = toMetaContent(initial);
     const radio = document.querySelector(`input[name="theme-mode"][value="${initial}"]`);
     if (radio) radio.checked = true;
 
     document.querySelectorAll('input[name="theme-mode"]').forEach((input) => {
       input.addEventListener('change', () => {
-        const val = input.value;
+        const mode = normalizeMode(input.value);
+        meta.content = toMetaContent(mode);
         try {
-          if (val === 'system') {
-            window.localStorage.removeItem('color-scheme');
-            meta.content = 'light dark';
-          } else {
-            window.localStorage.setItem('color-scheme', val);
-            meta.content = val;
-          }
+          window.localStorage.setItem('color-scheme', mode);
         } catch (_err) {
-          meta.content = val === 'system' ? 'light dark' : val;
+          /* Ignore storage write errors when localStorage is blocked */
         }
       });
     });
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'color-scheme') {
-        const mode = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'system';
-        meta.content = mode === 'system' ? 'light dark' : mode;
+        const mode = normalizeMode(e.newValue);
+        meta.content = toMetaContent(mode);
         const r = document.querySelector(`input[name="theme-mode"][value="${mode}"]`);
         if (r) r.checked = true;
       }

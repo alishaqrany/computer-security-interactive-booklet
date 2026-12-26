@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="color-scheme" content="light" />
   <script>
     try {
-      document.querySelector('meta[name="color-scheme"]').content =
-        localStorage.getItem('color-scheme') ?? 'light dark';
+      const saved = localStorage.getItem('color-scheme');
+      const resolved =
+        saved === 'dark' ? 'dark' :
+        (saved === 'system' || saved === 'light dark') ? 'light dark' :
+        'light';
+      document.querySelector('meta[name="color-scheme"]').content = resolved;
     } catch (_err) {
-      /* Keep default light dark scheme when localStorage is blocked */
+      /* Keep default light scheme when localStorage is blocked */
       const metaEl = document.querySelector('meta[name="color-scheme"]');
-      if (metaEl) metaEl.content = 'light dark';
+      if (metaEl) metaEl.content = 'light';
     }
   </script>
   <title>أمن الحاسب: الكتيب الإلكتروني التفاعلي</title>
@@ -110,9 +114,9 @@
     <div class="settings-group">
       <span class="settings-label">المظهر اللوني</span>
       <div class="radio-row" role="radiogroup" aria-label="المظهر اللوني">
-        <label class="radio-pill"><input type="radio" name="theme-mode" value="system" checked /> <span>النظام</span></label>
-        <label class="radio-pill"><input type="radio" name="theme-mode" value="light" /> <span>فاتح</span></label>
+        <label class="radio-pill"><input type="radio" name="theme-mode" value="light" checked /> <span>فاتح</span></label>
         <label class="radio-pill"><input type="radio" name="theme-mode" value="dark" /> <span>داكن</span></label>
+        <label class="radio-pill"><input type="radio" name="theme-mode" value="system" /> <span>النظام</span></label>
       </div>
     </div>
 
