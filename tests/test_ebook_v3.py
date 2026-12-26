@@ -177,7 +177,7 @@ class TestEbookV3(unittest.TestCase):
             self.assertEqual(scrubber_disp, 'none')
 
             # Page 3 clean numbered objectives list (no المستوى / موضع القياس)
-            self.assertEqual(page.locator('[data-book-page="3"] .objectives-list li').count(), 8)
+            self.assertEqual(page.locator('[data-book-page="3"] .objectives-list li').count(), 10)
             p3_txt = page.locator('[data-book-page="3"]').inner_text()
             self.assertNotIn('موضع القياس', p3_txt)
             self.assertNotIn('المستوى:', p3_txt)

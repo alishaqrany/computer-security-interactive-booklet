@@ -359,9 +359,9 @@
   [data-book-page="2"] .legend-card { padding: 0.8rem 0.65rem !important; }
   [data-book-page="2"] .chapter-grid { gap: 0.6rem !important; }
   [data-book-page="2"] .chapter-card { padding: 0.9rem 0.85rem !important; }
-  [data-book-page="3"] .objectives-list { gap: 0.42rem !important; margin: 0.3rem 0 0.65rem !important; }
-  [data-book-page="3"] .objectives-list li { padding: 0.52rem 0.7rem !important; font-size: 0.85rem !important; line-height: 1.44 !important; }
-  [data-book-page="3"] .obj-num { min-inline-size: 23px !important; block-size: 23px !important; font-size: 0.76rem !important; }
+  [data-book-page="3"] .objectives-list { gap: 0.28rem !important; margin: 0.22rem 0 0.45rem !important; }
+  [data-book-page="3"] .objectives-list li { padding: 0.34rem 0.6rem !important; font-size: 0.8rem !important; line-height: 1.38 !important; }
+  [data-book-page="3"] .obj-num { min-inline-size: 21px !important; block-size: 21px !important; font-size: 0.72rem !important; }
   [data-book-page="4"] { font-size: 92% !important; }
   [data-book-page="4"] .unit-hero img { max-block-size: 28mm !important; }
   [data-book-page="4"] .svg-stage svg { max-block-size: 42mm !important; }

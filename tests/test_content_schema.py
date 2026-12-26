@@ -56,7 +56,7 @@ class TestBookletContentSchema(unittest.TestCase):
     def test_objectives_mapped_to_assessments(self):
         data = load_booklet_data()
         objectives = data['objectives']
-        self.assertEqual(len(objectives), 8)
+        self.assertEqual(len(objectives), 10)
         covered_obj_ids = set()
         for q_key in ('u1', 'u2', 'u3', 'u4', 'final'):
             quiz = data['quizzes'][q_key]
@@ -66,7 +66,7 @@ class TestBookletContentSchema(unittest.TestCase):
             if 'objectiveIds' in quiz:
                 for oid in quiz['objectiveIds']:
                     covered_obj_ids.add(oid)
-        self.assertEqual(covered_obj_ids, set(range(1, 9)), 'Not all 8 objectives are covered by quizzes')
+        self.assertEqual(covered_obj_ids, set(range(1, 11)), 'Not all 10 objectives are covered by quizzes')
 
     def test_verified_references_and_no_forbidden_terms(self):
         data = load_booklet_data()

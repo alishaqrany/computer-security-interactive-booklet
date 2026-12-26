@@ -254,7 +254,7 @@
         ${printFooterHtml(2)}
       </section>`,
 
-      /* PAGE 3: GOAL, 8 OBJECTIVES, INTERACTIVE PRE-DIAGNOSTIC */
+      /* PAGE 3: GOAL, 10 OBJECTIVES, INTERACTIVE PRE-DIAGNOSTIC */
       `<section class="book-page" data-book-page="3" data-active="false" aria-label="الهدف العام والأهداف الإجرائية">
         ${bookRunningBarHtml(3, 'التمهيد: ص ٣')}
         ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية')}
