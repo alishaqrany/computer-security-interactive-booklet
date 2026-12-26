@@ -386,32 +386,32 @@
     </svg>`;
   }
 
-  /* Page 5: Animated 90s Visual Theater */
+  /* Page 5: Real Arabic-Narrated CIA Video + Interactive Chapter Storyboard */
   function mountUnit1Storyboard(container) {
     if (!container || !window.BOOKLET_DATA) return;
     const steps = window.BOOKLET_DATA.unit1Storyboard;
+    const chapters = [0.0, 12.89, 22.63, 31.39];
     const savedStep = window.BookletStorage ? (window.BookletStorage.loadState().storyboardStep || 1) : 1;
     let idx = Math.max(0, Math.min(steps.length - 1, savedStep - 1));
-    let timer = null;
 
     container.innerHTML = `
       <div class="panel" data-print-compact="true">
-        <div class="panel-head">${I('video')} <span>شرح بصري متحرك لمثلث CIA</span></div>
+        <div class="panel-head">${I('video')} <span>فيديو تعليمي: مثلث الحماية <bdi dir="ltr">CIA</bdi> (بالصوت العربي)</span></div>
         <div class="panel-body">
-          <p class="print-media-summary">شرح بصري من أربعة مشاهد لمثلث CIA، متاح عبر رمز QR أسفل الصفحة.</p>
+          <p class="print-media-summary">فيديو تعليمي ناطق بالعربية (٤٢ ثانية) يشرح أضلاع مثلث الحماية CIA والآليات التقنية لكل ضلع، متاح عبر رمز QR أو النسخة التفاعلية.</p>
           <div class="theater-screen">
-            <div class="theater-visual" id="sb-visual"></div>
+            <div class="video-player-box">
+              <video id="video-cia" class="booklet-video" controls preload="metadata" poster="../assets/media/poster_cia_triad.jpg" src="../assets/media/video_cia_triad.mp4" aria-label="فيديو شرح مثلث الحماية CIA بالصوت العربي"></video>
+            </div>
             <div id="sb-stage" aria-live="polite"></div>
             <div class="theater-timeline" id="sb-timeline">
               ${steps.map((_, i) => `<button type="button" class="timeline-seg" data-sb-jump="${i}" aria-label="المشهد ${i + 1}"></button>`).join('')}
             </div>
             <div class="theater-controls">
               <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
-                <button type="button" class="btn btn-sm btn-primary" id="sb-play-btn">${I('play', 15)} تشغيل تلقائي</button>
+                <button type="button" class="btn btn-sm btn-primary" id="sb-play-btn">${I('play', 15)} تشغيل الفيديو</button>
                 <button type="button" class="btn btn-sm" id="sb-prev-btn">السابق</button>
                 <button type="button" class="btn btn-sm" id="sb-next-btn">التالي</button>
-                <button type="button" class="btn btn-sm" id="sb-speak-btn">${I('volume', 15)} قراءة</button>
-                <button type="button" class="btn btn-sm" id="sb-stop-btn" style="display:none;">${I('stop', 14)} إيقاف</button>
               </div>
               <span id="sb-counter" class="mono-ltr" style="font-size:0.84rem; font-weight:700; color:var(--brand-sapphire);"></span>
             </div>
@@ -419,27 +419,20 @@
         </div>
       </div>`;
 
-    const vis = container.querySelector('#sb-visual');
+    const video = container.querySelector('#video-cia');
     const stage = container.querySelector('#sb-stage');
     const counter = container.querySelector('#sb-counter');
     const playBtn = container.querySelector('#sb-play-btn');
-    const stopSpeakBtn = container.querySelector('#sb-stop-btn');
 
-    const stopAuto = () => {
-      if (timer) { clearInterval(timer); timer = null; }
-      playBtn.innerHTML = `${I('play', 15)} تشغيل تلقائي`;
-    };
-
-    const render = () => {
+    const renderMeta = () => {
       const s = steps[idx];
-      vis.innerHTML = sceneSvg(s.sceneKind);
       stage.innerHTML = `
-        <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-block-end:0.25rem; font-size:0.78rem; color:var(--text-muted);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-block-end:0.2rem; font-size:0.78rem; color:var(--text-muted);">
           <span class="mono-ltr">${esc(s.visualTag)}</span>
-          <span class="mono-ltr">${esc(s.duration)}</span>
+          <span>الفصل ${idx + 1} من ${steps.length}</span>
         </div>
         <strong style="color:var(--brand-sapphire); font-size:0.95rem;">${esc(s.title)}</strong>
-        <p class="prose" style="margin:0.25rem 0 0; font-size:0.88rem;">${esc(s.narration)}</p>`;
+        <p class="prose" style="margin:0.22rem 0 0; font-size:0.86rem;">${esc(s.narration)}</p>`;
       counter.textContent = `${idx + 1} / ${steps.length}`;
       container.querySelector('#sb-prev-btn').disabled = idx === 0;
       container.querySelector('#sb-next-btn').disabled = idx === steps.length - 1;
@@ -450,46 +443,87 @@
       if (window.BookletStorage) window.BookletStorage.saveState({ storyboardStep: idx + 1 });
     };
 
+    const seekTo = (newIdx) => {
+      idx = Math.max(0, Math.min(steps.length - 1, newIdx));
+      renderMeta();
+      if (video && Number.isFinite(chapters[idx])) {
+        try { video.currentTime = chapters[idx]; } catch (_err) { /* ignore before metadata */ }
+      }
+    };
+
     playBtn.addEventListener('click', () => {
-      if (timer) { stopAuto(); return; }
-      playBtn.innerHTML = `${I('pause', 15)} إيقاف مؤقت`;
-      timer = setInterval(() => {
-        if (idx < steps.length - 1) { idx++; render(); }
-        else { stopAuto(); }
-      }, 4000);
+      if (!video) return;
+      if (video.paused) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        video.pause();
+      }
     });
-    container.querySelector('#sb-prev-btn').addEventListener('click', () => { stopAuto(); if (idx > 0) { idx--; render(); } });
-    container.querySelector('#sb-next-btn').addEventListener('click', () => { stopAuto(); if (idx < steps.length - 1) { idx++; render(); } });
-    container.querySelectorAll('[data-sb-jump]').forEach((seg) => {
-      seg.addEventListener('click', () => { stopAuto(); idx = Number(seg.dataset.sbJump); render(); });
-    });
-    container.querySelector('#sb-speak-btn').addEventListener('click', () => {
-      if (!('speechSynthesis' in window)) {
-        if (!stage.querySelector('.tts-warn')) {
-          stage.insertAdjacentHTML('beforeend', '<p class="prose tts-warn" style="color:var(--brand-amber);font-size:0.8rem;margin:0.25rem 0 0;">متصفحك لا يدعم القراءة الصوتية المدمجة.</p>');
+    if (video) {
+      video.addEventListener('play', () => { playBtn.innerHTML = `${I('pause', 15)} إيقاف مؤقت`; });
+      video.addEventListener('pause', () => { playBtn.innerHTML = `${I('play', 15)} تشغيل الفيديو`; });
+      video.addEventListener('ended', () => { playBtn.innerHTML = `${I('play', 15)} إعادة التشغيل`; });
+      video.addEventListener('timeupdate', () => {
+        const t = video.currentTime;
+        let found = 0;
+        for (let i = 0; i < chapters.length; i++) {
+          if (t + 0.15 >= chapters[i]) found = i;
         }
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(steps[idx].narration);
-      utt.lang = 'ar-EG';
-      stopSpeakBtn.style.display = 'inline-flex';
-      utt.onend = () => { stopSpeakBtn.style.display = 'none'; };
-      utt.onerror = () => { stopSpeakBtn.style.display = 'none'; };
-      window.speechSynthesis.speak(utt);
+        if (found !== idx) {
+          idx = found;
+          renderMeta();
+        }
+      });
+    }
+    container.querySelector('#sb-prev-btn').addEventListener('click', () => { if (idx > 0) seekTo(idx - 1); });
+    container.querySelector('#sb-next-btn').addEventListener('click', () => { if (idx < steps.length - 1) seekTo(idx + 1); });
+    container.querySelectorAll('[data-sb-jump]').forEach((seg) => {
+      seg.addEventListener('click', () => seekTo(Number(seg.dataset.sbJump)));
     });
-    stopSpeakBtn.addEventListener('click', () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      stopSpeakBtn.style.display = 'none';
+    renderMeta();
+  }
+
+  /* Page 8: Real Arabic-Narrated NIST Ransomware Response Video */
+  function mountNistVideo(container) {
+    if (!container) return;
+    const chs = [
+      { label: 'مقدمة', t: 0.0 },
+      { label: '١. العزل', t: 11.83 },
+      { label: '٢. التوثيق', t: 23.37 },
+      { label: '٣. الفحص الآمن', t: 34.43 },
+      { label: '٤. الاستعادة', t: 46.76 },
+    ];
+    container.innerHTML = `
+      <div class="panel" data-print-compact="true">
+        <div class="panel-head">${I('video')} <span>فيديو تعليمي: بروتوكول الاستجابة الفورية لحادثة فدية (<bdi dir="ltr">NIST</bdi>)</span></div>
+        <div class="panel-body">
+          <p class="print-media-summary">فيديو تعليمي ناطق بالعربية (٦٠ ثانية) يعرض الخطوات الأربع لاحتواء برمجيات الفدية، متاح عبر رمز QR أو النسخة التفاعلية.</p>
+          <div class="video-player-box" style="margin-block-end:0;">
+            <video id="video-nist" class="booklet-video" controls preload="metadata" poster="../assets/media/poster_nist_response.jpg" src="../assets/media/video_nist_response.mp4" aria-label="فيديو شرح بروتوكول الاستجابة الفورية NIST بالصوت العربي"></video>
+          </div>
+          <div class="video-chapter-row" role="group" aria-label="فصول فيديو الاستجابة">
+            ${chs.map((c, i) => `<button type="button" class="video-chapter-btn" data-nist-t="${c.t}" aria-current="${i === 0 ? 'true' : 'false'}">${esc(c.label)}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    const video = container.querySelector('#video-nist');
+    const btns = Array.from(container.querySelectorAll('[data-nist-t]'));
+    const syncActive = (t) => {
+      let cur = 0;
+      chs.forEach((c, i) => { if (t + 0.15 >= c.t) cur = i; });
+      btns.forEach((b, i) => b.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+    };
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = Number(btn.dataset.nistT);
+        try { video.currentTime = t; } catch (_err) { /* ignore before metadata */ }
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        syncActive(t);
+      });
     });
-    window.addEventListener('booklet:pagechange', (e) => {
-      if (e.detail && e.detail.page !== 5) {
-        stopAuto();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        stopSpeakBtn.style.display = 'none';
-      }
-    });
-    render();
+    video.addEventListener('timeupdate', () => syncActive(video.currentTime));
   }
 
   /* Page 7: Malware 7-Class Explorer (proper tablist/tabpanel + SVG sync) */
@@ -692,6 +726,7 @@
     mountSha256Lab,
     mountCiaDragMatch,
     mountUnit1Storyboard,
+    mountNistVideo,
     mountMalwareExplorer,
     mountMalwareComparator,
     mountIncidentDrill,

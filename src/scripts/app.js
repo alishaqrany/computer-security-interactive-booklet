@@ -236,7 +236,7 @@
         <div class="legend-grid">
           <div class="legend-card"><span class="legend-badge blue">${I('diagram', 18)}</span><div><strong>مخطط تفاعلي</strong><span>انقر عناصر الرسم لعرض الشرح.</span></div></div>
           <div class="legend-card"><span class="legend-badge teal">${I('lab', 18)}</span><div><strong>مختبر عملي</strong><span>تجربة مباشرة وتحديث فوري للنتيجة.</span></div></div>
-          <div class="legend-card"><span class="legend-badge blue">${I('video', 18)}</span><div><strong>شرح بصري</strong><span>مشاهد متسلسلة مع قراءة صوتية.</span></div></div>
+          <div class="legend-card"><span class="legend-badge blue">${I('video', 18)}</span><div><strong>فيديو وصوت</strong><span>شروحات مرئية ومكالمة صوتية مدمجة.</span></div></div>
           <div class="legend-card"><span class="legend-badge amber">${I('example', 18)}</span><div><strong>مثال محلول</strong><span>خطوات تحليل قبل النشاط المستقل.</span></div></div>
           <div class="legend-card"><span class="legend-badge amber">${I('activity', 18)}</span><div><strong>نشاط تطبيقي</strong><span>مطابقة وتشخيص تُحفظ إجاباته محلياً.</span></div></div>
           <div class="legend-card"><span class="legend-badge emerald">${I('quiz', 18)}</span><div><strong>تقويم بنائي</strong><span>تصحيح وتفسير مع رابط للمراجعة.</span></div></div>
@@ -377,6 +377,7 @@
         ${bookRunningBarHtml(8, 'الوحدة ٢: ص ٨')}
         ${bannerHtml('الوحدة الثانية: التطبيق والاستجابة', 'بروتوكول الاستجابة الفورية ونشاط وتقويم الوحدة الثانية')}
         ${editorialFigHtml('../assets/illustrations/p08_incident_response.jpg', 'حاسوب معزول داخل قبة حماية فيروزية وكابل شبكة مفصول وعدسة فحص وكاميرا توثيق وقرص نسخ احتياطي نظيف', 'الاستجابة الفورية: عزل الشبكة، توثيق الأدلة، الفحص الآمن، والاستعادة من نسخة نظيفة')}
+        <div id="video-nist-wrap"></div>
         <div id="game-malware-radar"></div>
         <div data-lab-id="incident" id="lab-incident-drill"></div>
         <div id="activity-a2"></div>
@@ -457,6 +458,7 @@
           ${screenshotFigHtml('../assets/screenshots/screen_https_cert.png', 'مقارنة شريط العنوان في المتصفح بين اتصال HTTPS/TLS آمن واتصال HTTP مكشوف غير مشفّر', 'شهادة HTTPS/TLS مقابل HTTP')}
         </div>
         <div data-lab-id="entropy" id="lab-password"></div>
+        <div id="video-u4-wrap"></div>
         <div id="game-firewall-guard"></div>
         <div id="lab-fw-edr"></div>
         ${makeTable(
@@ -867,6 +869,9 @@
       window.BookletLabsU1U2.mountSha256Lab(document.getElementById('lab-sha256'));
       window.BookletLabsU1U2.mountCiaDragMatch(document.getElementById('lab-cia-dragmatch'));
       window.BookletLabsU1U2.mountUnit1Storyboard(document.getElementById('lab-u1-storyboard'));
+      if (typeof window.BookletLabsU1U2.mountNistVideo === 'function') {
+        window.BookletLabsU1U2.mountNistVideo(document.getElementById('video-nist-wrap'));
+      }
       window.BookletLabsU1U2.mountMalwareExplorer(document.getElementById('lab-malware-explorer'));
       window.BookletLabsU1U2.mountMalwareComparator(document.getElementById('lab-malware-cmp'));
       window.BookletLabsU1U2.mountIncidentDrill(document.getElementById('lab-incident-drill'));
@@ -878,6 +883,9 @@
       window.BookletLabsU3U4.mountFirewallEdrToggle(document.getElementById('lab-fw-edr'));
       window.BookletLabsU3U4.mountBackup321Validator(document.getElementById('lab-backup321'));
       window.BookletLabsU3U4.mountUnit4Walkthrough(document.getElementById('lab-u4-walkthrough'));
+      if (typeof window.BookletLabsU3U4.mountUnit4Video === 'function') {
+        window.BookletLabsU3U4.mountUnit4Video(document.getElementById('video-u4-wrap'));
+      }
       window.BookletLabsU3U4.mountReadinessChecklist(document.getElementById('lab-readiness'));
     }
     if (window.BookletAssessments) {
@@ -892,6 +900,19 @@
       window.BookletAssessments.mountQuiz(document.getElementById('quiz-final'), 'final');
       window.BookletAssessments.mountFeedbackKey(document.getElementById('feedback-report'));
     }
+    // Ensure only one audio/video element plays at a time and pause when switching pages
+    document.addEventListener('play', (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLMediaElement)) return;
+      document.querySelectorAll('video, audio').forEach((m) => {
+        if (m !== target && !m.paused) m.pause();
+      });
+    }, true);
+    window.addEventListener('booklet:pagechange', () => {
+      document.querySelectorAll('video, audio').forEach((m) => {
+        if (!m.paused) m.pause();
+      });
+    });
   }
 
   function wireNavigationEvents() {

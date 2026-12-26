@@ -8,3 +8,4 @@ node_modules/
 .wrangler/
 .env
 .env.*
+build/_media_work/

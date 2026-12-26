@@ -1,0 +1,46 @@
+{
+  "vishing": {
+    "file": "audio_vishing_call.mp3",
+    "duration": 32.68,
+    "sizeKB": 191.7
+  },
+  "videos": {
+    "video_cia_triad": {
+      "file": "video_cia_triad.mp4",
+      "poster": "poster_cia_triad.jpg",
+      "duration": 41.73,
+      "chapters": [
+        0.0,
+        12.89,
+        22.63,
+        31.39
+      ],
+      "sizeKB": 1117.5
+    },
+    "video_nist_response": {
+      "file": "video_nist_response.mp4",
+      "poster": "poster_nist_response.jpg",
+      "duration": 59.67,
+      "chapters": [
+        0.0,
+        11.83,
+        23.37,
+        34.43,
+        46.76
+      ],
+      "sizeKB": 1545.4
+    },
+    "video_u4_defense": {
+      "file": "video_u4_defense.mp4",
+      "poster": "poster_u4_defense.jpg",
+      "duration": 54.4,
+      "chapters": [
+        0.0,
+        13.94,
+        27.09,
+        40.05
+      ],
+      "sizeKB": 1478.4
+    }
+  }
+}

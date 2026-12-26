@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Bundle src/index.html + CSS + JS + images (logos + 5 editorial illustrations) into:
-1. dist/الكتيب-التفاعلي-أمن-الحاسب.html (single self-contained offline file)
-2. dist/web/index.html (deploy-ready copy for Cloudflare Pages / GitHub Pages)
+Bundle src/index.html + CSS (with inlined Dubai WOFF2 fonts) + JS + images + real MP4/MP3 media into:
+1. dist/الكتيب-التفاعلي-أمن-الحاسب.html (single self-contained offline file — ALL media embedded as base64)
+2. dist/web/index.html (deploy-ready copy for Cloudflare Pages — WOFF2 & images inlined, MP4/MP3 served from
+   ./assets/media/ so browsers get fast HTTP Range streaming and iOS Safari seeks cleanly)
 """
 import base64
 import json
@@ -15,7 +16,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, 'src')
 DIST_DIR = os.path.join(ROOT, 'dist')
 WEB_DIR = os.path.join(DIST_DIR, 'web')
+WEB_MEDIA_DIR = os.path.join(WEB_DIR, 'assets', 'media')
 LINKS_JSON = os.path.join(ROOT, 'build', 'links_config.json')
+
+FONT_MAP = {
+    '../assets/fonts/dubai-regular.woff2': os.path.join(ROOT, 'assets', 'fonts', 'dubai-regular.woff2'),
+    '../assets/fonts/dubai-medium.woff2': os.path.join(ROOT, 'assets', 'fonts', 'dubai-medium.woff2'),
+    '../assets/fonts/dubai-bold.woff2': os.path.join(ROOT, 'assets', 'fonts', 'dubai-bold.woff2'),
+}
 
 ASSET_MAP = {
     '../assets/logos/logo_minia_univ.png': os.path.join(ROOT, 'assets', 'logos', 'logo_minia_univ.png'),
@@ -67,6 +75,16 @@ ASSET_MAP = {
     '../assets/games/racing/gate-arch.png': os.path.join(ROOT, 'assets', 'games', 'racing', 'gate-arch.png'),
 }
 
+MEDIA_MAP = {
+    '../assets/media/video_cia_triad.mp4': os.path.join(ROOT, 'assets', 'media', 'video_cia_triad.mp4'),
+    '../assets/media/poster_cia_triad.jpg': os.path.join(ROOT, 'assets', 'media', 'poster_cia_triad.jpg'),
+    '../assets/media/video_nist_response.mp4': os.path.join(ROOT, 'assets', 'media', 'video_nist_response.mp4'),
+    '../assets/media/poster_nist_response.jpg': os.path.join(ROOT, 'assets', 'media', 'poster_nist_response.jpg'),
+    '../assets/media/video_u4_defense.mp4': os.path.join(ROOT, 'assets', 'media', 'video_u4_defense.mp4'),
+    '../assets/media/poster_u4_defense.jpg': os.path.join(ROOT, 'assets', 'media', 'poster_u4_defense.jpg'),
+    '../assets/media/audio_vishing_call.mp3': os.path.join(ROOT, 'assets', 'media', 'audio_vishing_call.mp3'),
+}
+
 
 def to_data_uri(path):
     ext = os.path.splitext(path)[1].lower()
@@ -75,21 +93,18 @@ def to_data_uri(path):
         '.jpeg': 'image/jpeg',
         '.png': 'image/png',
         '.webp': 'image/webp',
+        '.woff2': 'font/woff2',
+        '.mp4': 'video/mp4',
+        '.mp3': 'audio/mpeg',
     }.get(ext) or mimetypes.guess_type(path)[0] or 'application/octet-stream'
     with open(path, 'rb') as f:
         b64 = base64.b64encode(f.read()).decode('ascii')
     return f'data:{mime};base64,{b64}'
 
 
-def main():
-    os.makedirs(WEB_DIR, exist_ok=True)
-    with open(LINKS_JSON, 'r', encoding='utf-8') as f:
-        cfg = json.load(f)
+def build_html(raw_html, font_uris, asset_uris, media_replacements):
+    html = raw_html
 
-    with open(os.path.join(SRC_DIR, 'index.html'), 'r', encoding='utf-8') as f:
-        html = f.read()
-
-    # Inline CSS stylesheets
     def replace_css(match):
         tag = match.group(0)
         href_m = re.search(r'href="([^"]+)"', tag)
@@ -97,14 +112,13 @@ def main():
         rel_path = href_m.group(1).lstrip('./').replace('/', os.sep)
         with open(os.path.join(SRC_DIR, rel_path), 'r', encoding='utf-8') as f:
             css_text = f.read()
+        for rel, uri in font_uris.items():
+            css_text = css_text.replace(rel, uri)
         if media_m:
             return f'<style media="{media_m.group(1)}">\n{css_text}\n</style>'
         return f'<style>\n{css_text}\n</style>'
 
     html = re.sub(r'<link\s+rel="stylesheet"[^>]+/?>', replace_css, html)
-
-    # Inline JS scripts (replace asset paths with base64 data URIs)
-    asset_uris = {k: to_data_uri(v) for k, v in ASSET_MAP.items()}
 
     def replace_js(match):
         rel_path = match.group(1).lstrip('./').replace('/', os.sep)
@@ -112,20 +126,47 @@ def main():
             js_text = f.read()
         for rel, uri in asset_uris.items():
             js_text = js_text.replace(rel, uri)
+        for rel, rep in media_replacements.items():
+            js_text = js_text.replace(rel, rep)
         js_text = re.sub(r'</script>', r'<\/script>', js_text, flags=re.IGNORECASE)
         return f'<script>\n{js_text}\n</script>'
 
     html = re.sub(r'<script\s+src="([^"]+)"></script>', replace_js, html)
+    return html
+
+
+def main():
+    os.makedirs(WEB_DIR, exist_ok=True)
+    os.makedirs(WEB_MEDIA_DIR, exist_ok=True)
+    with open(LINKS_JSON, 'r', encoding='utf-8') as f:
+        cfg = json.load(f)
+
+    with open(os.path.join(SRC_DIR, 'index.html'), 'r', encoding='utf-8') as f:
+        raw_html = f.read()
+
+    font_uris = {k: to_data_uri(v) for k, v in FONT_MAP.items() if os.path.isfile(v)}
+    asset_uris = {k: to_data_uri(v) for k, v in ASSET_MAP.items()}
+
+    existing_media = {k: v for k, v in MEDIA_MAP.items() if os.path.isfile(v)}
+    offline_media_uris = {k: to_data_uri(v) for k, v in existing_media.items()}
+    web_media_paths = {}
+    for rel, full in existing_media.items():
+        fname = os.path.basename(full)
+        shutil.copyfile(full, os.path.join(WEB_MEDIA_DIR, fname))
+        web_media_paths[rel] = f'./assets/media/{fname}'
+
+    offline_html = build_html(raw_html, font_uris, asset_uris, offline_media_uris)
+    web_html = build_html(raw_html, font_uris, asset_uris, web_media_paths)
 
     out_bundle = os.path.join(DIST_DIR, cfg['htmlFileName'])
     out_web = os.path.join(WEB_DIR, 'index.html')
     with open(out_bundle, 'w', encoding='utf-8') as f:
-        f.write(html)
-    shutil.copyfile(out_bundle, out_web)
+        f.write(offline_html)
+    with open(out_web, 'w', encoding='utf-8') as f:
+        f.write(web_html)
 
-    size_kb = os.path.getsize(out_bundle) / 1024
-    print(f'Bundled offline HTML5 ({size_kb:.1f} KB): {out_bundle}')
-    print(f'Copied web deploy index: {out_web}')
+    print(f'Bundled offline HTML5 ({os.path.getsize(out_bundle)/1024:.1f} KB, fonts={len(font_uris)}, media={len(existing_media)}): {out_bundle}')
+    print(f'Built web deploy index ({os.path.getsize(out_web)/1024:.1f} KB + external ./assets/media/): {out_web}')
 
 
 if __name__ == '__main__':

@@ -247,6 +247,56 @@ class TestEbookV3(unittest.TestCase):
 
         self.assertEqual(errors, [])
 
+    def test_embedded_dubai_woff2_and_real_media_present(self):
+        with self.browser.new_page(viewport={'width': 1280, 'height': 850}) as page:
+            page.goto(BUNDLE_URI + '#page=5')
+            fonts = page.evaluate('''async () => {
+              await document.fonts.ready;
+              return Array.from(document.fonts)
+                .filter(f => f.family.includes('Dubai') && f.status === 'loaded')
+                .map(f => f.weight);
+            }''')
+            self.assertIn('400', fonts)
+            self.assertIn('700', fonts)
+
+            # Verify all 3 MP4 videos + MP3 audio are embedded as base64 data URIs with valid posters
+            media = page.evaluate('''() => {
+              const vs = ['video-cia', 'video-nist', 'video-u4'].map(id => {
+                const el = document.getElementById(id);
+                return el ? {
+                  id,
+                  srcPrefix: (el.getAttribute('src') || '').slice(0, 26),
+                  posterPrefix: (el.getAttribute('poster') || '').slice(0, 24),
+                } : null;
+              });
+              const aud = document.getElementById('vishing-audio');
+              return {
+                videos: vs,
+                audio: aud ? (aud.getAttribute('src') || '').slice(0, 26) : null,
+                htmlHasLeftoverAssets: document.documentElement.innerHTML.includes('../assets/'),
+              };
+            }''')
+            for v in media['videos']:
+                self.assertIsNotNone(v)
+                self.assertEqual(v['srcPrefix'], 'data:video/mp4;base64,AAAA')
+                self.assertTrue(v['posterPrefix'].startswith('data:image/jpeg;base64,'))
+            self.assertTrue(media['audio'].startswith('data:audio/mpeg;base64,'))
+            self.assertFalse(media['htmlHasLeftoverAssets'])
+
+            # Screenshot Page 5 video card and Page 10 audio card for visual inspection
+            page.locator('#video-cia').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v52_p5_video_cia.png'))
+            page.goto(BUNDLE_URI + '#page=10')
+            page.locator('#vishing-audio').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v52_p10_audio_vishing.png'))
+
+            # Check web deploy copy uses fast ./assets/media/ streaming paths
+            with open(os.path.join(ROOT, 'dist', 'web', 'index.html'), 'r', encoding='utf-8') as f:
+                web_html = f.read()
+            self.assertIn('./assets/media/video_cia_triad.mp4', web_html)
+            self.assertIn('./assets/media/audio_vishing_call.mp3', web_html)
+            self.assertNotIn('../assets/', web_html)
+
 
 if __name__ == '__main__':
     unittest.main()

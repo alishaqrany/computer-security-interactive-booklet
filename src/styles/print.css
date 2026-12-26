@@ -83,6 +83,10 @@
   #medals-dialog,
   .flip-grid,
   .phish-anatomy,
+  .video-player-box,
+  .video-chapter-row,
+  video,
+  audio,
   #assistant-open,
   .assistant-panel,
   [data-ai-assistant-slot],
@@ -390,7 +394,9 @@
   [data-book-page="7"] .data-table tbody td {
     padding: 0.2rem 0.36rem !important;
   }
-  [data-book-page="8"] .editorial-figure img { max-block-size: 34mm !important; }
+  [data-book-page="8"] .editorial-figure img { max-block-size: 27mm !important; }
+  [data-book-page="8"] .panel { margin-block: 0.24rem !important; }
+  [data-book-page="8"] .panel-body { padding: 0.3rem 0.52rem !important; }
   [data-book-page="8"] .lab-grid-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 0.35rem !important;
@@ -427,10 +433,12 @@
     font-size: 0.73rem !important;
   }
   [data-book-page="11"] .unit-hero img {
-    max-block-size: 24mm !important;
+    max-block-size: 20mm !important;
   }
+  [data-book-page="11"] .panel { margin-block: 0.22rem !important; }
+  [data-book-page="11"] .panel-body { padding: 0.28rem 0.5rem !important; }
   [data-book-page="11"] .editorial-figure { display: none !important; }
-  [data-book-page="11"] .media-grid-3 img { max-block-size: 32mm !important; }
+  [data-book-page="11"] .media-grid-3 img { max-block-size: 26mm !important; }
   [data-book-page="12"] .panel { margin-block: 0.22rem !important; }
   [data-book-page="12"] .panel-body { padding: 0.28rem 0.52rem !important; }
   [data-book-page="12"] .editorial-figure { display: none !important; }

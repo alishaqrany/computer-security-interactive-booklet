@@ -124,8 +124,9 @@
             </div>
             <div class="call-bubble"><strong>${esc(script[0].speaker)}:</strong> «${esc(script[0].text)}»</div>
             <div class="call-bubble"><strong>${esc(script[1].speaker)}:</strong> «${esc(script[1].text)}»</div>
-            <div style="display:flex; gap:0.4rem; margin-block:0.45rem;">
-              <button type="button" class="btn btn-sm btn-soft" id="vishing-play-btn">${I('volume', 14)} استماع</button>
+            <audio id="vishing-audio" class="booklet-audio" controls preload="metadata" src="../assets/media/audio_vishing_call.mp3" aria-label="تسجيل صوتي واقعي لمحاكاة مكالمة تصيد صوتي"></audio>
+            <div style="display:flex; gap:0.4rem; margin-block:0.3rem 0.45rem;">
+              <button type="button" class="btn btn-sm btn-soft" id="vishing-play-btn">${I('volume', 14)} استماع للمكالمة</button>
               <button type="button" class="btn btn-sm" id="vishing-stop-btn" style="display:none;">${I('stop', 13)} إيقاف</button>
             </div>
             <p class="prose" style="font-weight:700; margin-block:0.4rem 0.35rem; font-size:0.9rem;">${esc(decision.text)}</p>
@@ -142,27 +143,55 @@
 
     const fb = container.querySelector('#vishing-feedback');
     const wave = container.querySelector('#vishing-wave');
+    const audioEl = container.querySelector('#vishing-audio');
     const stopBtn = container.querySelector('#vishing-stop-btn');
     let fallbackTimer = null;
     const stopAudio = () => {
       if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+      if (audioEl && !audioEl.paused) {
+        audioEl.pause();
+        try { audioEl.currentTime = 0; } catch (_err) { /* ignore */ }
+      }
       wave.classList.remove('playing');
       stopBtn.style.display = 'none';
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     };
+    if (audioEl) {
+      audioEl.addEventListener('play', () => {
+        wave.classList.add('playing');
+        stopBtn.style.display = 'inline-flex';
+      });
+      audioEl.addEventListener('pause', () => {
+        wave.classList.remove('playing');
+        stopBtn.style.display = 'none';
+      });
+      audioEl.addEventListener('ended', () => {
+        wave.classList.remove('playing');
+        stopBtn.style.display = 'none';
+      });
+    }
     container.querySelector('#vishing-play-btn').addEventListener('click', () => {
-      stopAudio();
-      wave.classList.add('playing');
-      stopBtn.style.display = 'inline-flex';
-      if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(script[0].text + ' ' + script[1].text);
-        u.lang = 'ar-EG';
-        u.onend = stopAudio;
-        u.onerror = stopAudio;
-        window.speechSynthesis.speak(u);
-      } else {
-        fallbackTimer = setTimeout(stopAudio, 4000);
+      if (audioEl) {
+        try { audioEl.currentTime = 0; } catch (_err) { /* ignore */ }
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            wave.classList.add('playing');
+            stopBtn.style.display = 'inline-flex';
+            if ('speechSynthesis' in window) {
+              const u = new SpeechSynthesisUtterance(script[0].text + ' ' + script[1].text);
+              u.lang = 'ar-EG';
+              u.onend = stopAudio;
+              u.onerror = stopAudio;
+              window.speechSynthesis.speak(u);
+            } else {
+              fallbackTimer = setTimeout(stopAudio, 4000);
+            }
+          });
+        }
+        return;
       }
+      stopAudio();
     });
     stopBtn.addEventListener('click', stopAudio);
     window.addEventListener('booklet:pagechange', (e) => {
@@ -550,6 +579,47 @@
     });
   }
 
+  /* Page 11: Real Arabic-Narrated Unit 4 Defense Video */
+  function mountUnit4Video(container) {
+    if (!container) return;
+    const chs = [
+      { label: 'مقدمة', t: 0.0 },
+      { label: 'كلمات المرور و2FA', t: 13.94 },
+      { label: 'Firewall وEDR', t: 27.09 },
+      { label: 'HTTPS وVPN', t: 40.05 },
+    ];
+    container.innerHTML = `
+      <div class="panel" data-print-compact="true">
+        <div class="panel-head">${I('video')} <span>فيديو تعليمي: طبقات الحماية العملية وتأمين الاتصال</span></div>
+        <div class="panel-body">
+          <p class="print-media-summary">فيديو تعليمي ناطق بالعربية (٥٤ ثانية) يشرح عبارات المرور وTOTP وجدار الحماية وEDR وتأمين الشبكات، متاح عبر رمز QR أو النسخة التفاعلية.</p>
+          <div class="video-player-box" style="margin-block-end:0;">
+            <video id="video-u4" class="booklet-video" controls preload="metadata" poster="../assets/media/poster_u4_defense.jpg" src="../assets/media/video_u4_defense.mp4" aria-label="فيديو شرح طبقات الحماية العملية وتأمين الاتصال بالصوت العربي"></video>
+          </div>
+          <div class="video-chapter-row" role="group" aria-label="فصول فيديو الحماية العملية">
+            ${chs.map((c, i) => `<button type="button" class="video-chapter-btn" data-u4v-t="${c.t}" aria-current="${i === 0 ? 'true' : 'false'}">${esc(c.label)}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    const video = container.querySelector('#video-u4');
+    const btns = Array.from(container.querySelectorAll('[data-u4v-t]'));
+    const syncActive = (t) => {
+      let cur = 0;
+      chs.forEach((c, i) => { if (t + 0.15 >= c.t) cur = i; });
+      btns.forEach((b, i) => b.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+    };
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = Number(btn.dataset.u4vT);
+        try { video.currentTime = t; } catch (_err) { /* ignore before metadata */ }
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        syncActive(t);
+      });
+    });
+    video.addEventListener('timeupdate', () => syncActive(video.currentTime));
+  }
+
   window.BookletLabsU3U4 = {
     mountPhishingLab,
     mountVishingSimulator,
@@ -557,6 +627,7 @@
     mountPasswordLab,
     mountFirewallEdrToggle,
     mountUnit4Walkthrough,
+    mountUnit4Video,
     mountBackup321Validator,
     mountReadinessChecklist,
   };

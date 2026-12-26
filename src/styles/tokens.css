@@ -1,3 +1,28 @@
+/* Bundled Dubai Arabic WOFF2 fonts (subsetted with full OpenType shaping) */
+@font-face {
+  font-family: 'Dubai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/dubai-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Dubai';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/dubai-medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Dubai';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/dubai-bold.woff2') format('woff2');
+}
+
 /* Warm Ivory & Royal Lapis Token System (Light + Dark with deterministic overrides) */
 :root {
   color-scheme: light dark;
