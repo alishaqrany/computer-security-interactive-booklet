@@ -782,7 +782,7 @@ progress.book-progress::-moz-progress-bar {
 
 .book-stage {
   view-transition-name: book-stage;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .book-page {
@@ -921,6 +921,12 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
     border-end-end-radius: 3px;
     border-inline-start: 0;
     box-shadow: inset -18px 0 22px -18px rgb(24 34 48 / 0.22), var(--sheet-shadow);
+  }
+}
+
+@media (max-width: 768px) {
+  .book-scrubber {
+    display: none;
   }
 }
 

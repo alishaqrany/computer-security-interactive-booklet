@@ -241,6 +241,66 @@
     return false;
   }
 
+  function exitAllFullscreen() {
+    document.querySelectorAll('.panel-game.is-fullscreen').forEach((card) => {
+      card.classList.remove('is-fullscreen');
+      const btn = card.querySelector('[data-game-fs]');
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = 'ملء الشاشة';
+      }
+    });
+    document.documentElement.classList.remove('has-game-fullscreen');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => { /* ignore */ });
+    }
+    try { screen.orientation?.unlock?.(); } catch (_err) { /* ignore */ }
+  }
+
+  function toggleGameFullscreen(cardEl, btnEl) {
+    if (!cardEl) return;
+    const entering = !cardEl.classList.contains('is-fullscreen');
+    if (entering) {
+      exitAllFullscreen();
+      cardEl.classList.add('is-fullscreen');
+      document.documentElement.classList.add('has-game-fullscreen');
+      if (btnEl) {
+        btnEl.setAttribute('aria-pressed', 'true');
+        btnEl.textContent = 'إنهاء التكبير';
+      }
+      if (cardEl.requestFullscreen) {
+        cardEl.requestFullscreen().then(() => {
+          if (window.innerWidth < 900 && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => { /* ignore */ });
+          }
+        }).catch(() => { /* CSS fullscreen fallback already active */ });
+      }
+    } else {
+      exitAllFullscreen();
+    }
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+  }
+
+  function bindFsButton(cardEl, key) {
+    const btn = cardEl?.querySelector(`[data-game-fs="${key}"]`);
+    if (!btn) return;
+    btn.addEventListener('click', () => toggleGameFullscreen(cardEl, btn));
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      exitAllFullscreen();
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.documentElement.classList.contains('has-game-fullscreen')) {
+      exitAllFullscreen();
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+    }
+  });
+
   window.addEventListener('booklet:pagechange', (ev) => {
     const visible = (ev.detail && ev.detail.visiblePages) || [];
     for (const [key, ctrl] of Array.from(activeControllers.entries())) {
@@ -248,6 +308,11 @@
         ctrl.stopFn();
         activeControllers.delete(key);
       }
+    }
+    const fsCard = document.querySelector('.panel-game.is-fullscreen');
+    const fsPage = fsCard && fsCard.closest('[data-book-page]');
+    if (fsPage && !visible.includes(Number(fsPage.getAttribute('data-book-page')))) {
+      exitAllFullscreen();
     }
   });
 
@@ -291,10 +356,16 @@
       </div>`;
   }
 
+  function fsBtnHtml(key) {
+    const isFs = document.querySelector(`[data-game-fs="${key}"]`)?.getAttribute('aria-pressed') === 'true';
+    return `<button type="button" class="game-fs-btn" data-game-fs="${key}" aria-pressed="${isFs ? 'true' : 'false'}" aria-label="ملء الشاشة">${isFs ? 'إنهاء التكبير' : 'ملء الشاشة'}</button>`;
+  }
+
   function hudMarkup(key, score, total, points) {
     return `
       <span class="game-stat" data-game-score="${key}">${AR_NUM(score)}/${AR_NUM(total)}</span>
       <span class="game-pts">${AR_NUM(points)} ن</span>
+      ${fsBtnHtml(key)}
       <button type="button" class="game-exit-btn" data-game-exit="${key}" aria-label="إنهاء الجولة">خروج</button>`;
   }
 
@@ -358,7 +429,8 @@
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('cia');
+      bindFsButton(container.querySelector('#game-cia-card'), 'cia');
       stageEl.innerHTML = arcadeStartCard(
         'cia',
         previewHtml,
@@ -422,6 +494,7 @@
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('cia', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="cia"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-cia-card'), 'cia');
       };
 
       const finish = () => {
@@ -900,7 +973,8 @@
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('malware');
+      bindFsButton(container.querySelector('#game-radar-card'), 'malware');
       stageEl.innerHTML = arcadeStartCard(
         'malware',
         previewHtml,
@@ -977,6 +1051,7 @@
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('malware', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="malware"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-radar-card'), 'malware');
       };
 
       const finish = () => {
@@ -1383,7 +1458,8 @@
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('phishing');
+      bindFsButton(container.querySelector('#game-phish-card'), 'phishing');
       stageEl.innerHTML = arcadeStartCard(
         'phishing',
         previewHtml,
@@ -1439,6 +1515,7 @@
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('phishing', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="phishing"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-phish-card'), 'phishing');
       };
 
       const finish = () => {
@@ -1719,7 +1796,8 @@
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('firewall');
+      bindFsButton(container.querySelector('#game-fw-card'), 'firewall');
       stageEl.innerHTML = arcadeStartCard(
         'firewall',
         previewHtml,
@@ -1773,6 +1851,7 @@
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('firewall', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="firewall"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-fw-card'), 'firewall');
       };
 
       const finish = () => {

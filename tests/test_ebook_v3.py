@@ -163,6 +163,90 @@ class TestEbookV3(unittest.TestCase):
             self.assertEqual(page.locator('[data-bookmark-btn="9"]').get_attribute('aria-pressed'), 'true')
             self.assertEqual(page.locator('#note-input-9').input_value(), 'مراجعة SPF و DKIM')
 
+    def test_mobile_polish_lightbox_fullscreen_and_clean_labels(self):
+        errors = []
+        with self.browser.new_page(viewport={'width': 360, 'height': 780}) as page:
+            page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+            page.on('pageerror', lambda e: errors.append(str(e)))
+
+            # Check pinch-zoom CSS & hidden mobile scrubber
+            page.goto(BUNDLE_URI + '#page=3')
+            touch_action = page.evaluate('getComputedStyle(document.querySelector(".book-stage")).touchAction')
+            self.assertIn('pinch-zoom', touch_action)
+            scrubber_disp = page.evaluate('getComputedStyle(document.getElementById("book-scrubber")).display')
+            self.assertEqual(scrubber_disp, 'none')
+
+            # Page 3 clean numbered objectives list (no المستوى / موضع القياس)
+            self.assertEqual(page.locator('[data-book-page="3"] .objectives-list li').count(), 8)
+            p3_txt = page.locator('[data-book-page="3"]').inner_text()
+            self.assertNotIn('موضع القياس', p3_txt)
+            self.assertNotIn('المستوى:', p3_txt)
+            page.locator('[data-book-page="3"] .objectives-list').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v51_mob_p3_objectives.png'))
+
+            # Page 8 quiz box containment & clean labels
+            page.goto(BUNDLE_URI + '#page=8')
+            p8_txt = page.locator('[data-book-page="8"]').inner_text()
+            self.assertNotIn('اختبر إتقانك للهدف', p8_txt)
+            self.assertNotIn('(تطبيقي)', p8_txt)
+            ok_boxes = page.evaluate('''() => {
+              const items = Array.from(document.querySelectorAll('[data-book-page="8"] .quiz-item'));
+              return items.every(it => {
+                const st = it.querySelector('.quiz-stem');
+                if (!st) return true;
+                const a = it.getBoundingClientRect();
+                const b = st.getBoundingClientRect();
+                return b.top >= a.top - 1 && b.left >= a.left - 1 && b.right <= a.right + 1;
+              });
+            }''')
+            self.assertTrue(ok_boxes, 'Quiz stem escaped its rounded box on mobile 360px')
+            page.locator('#quiz-u2').scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v51_mob_p8_quiz.png'))
+
+            # Maze fullscreen toggle on mobile
+            page.locator('[data-game-start="malware"]').click()
+            page.wait_for_selector('#game-malware-radar canvas')
+            page.locator('[data-game-fs="malware"]').click()
+            page.wait_for_timeout(300)
+            self.assertIn('is-fullscreen', page.locator('#game-radar-card').get_attribute('class'))
+            self.assertEqual(page.locator('[data-game-fs="malware"]').inner_text().strip(), 'إنهاء التكبير')
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v51_mob_p8_maze_fs.png'))
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(150)
+            self.assertNotIn('is-fullscreen', page.locator('#game-radar-card').get_attribute('class'))
+
+            # Page 9 raster & SVG lightbox zoom
+            page.goto(BUNDLE_URI + '#page=9')
+            page.locator('[data-book-page="9"] .screenshot-figure img').first.click()
+            self.assertTrue(page.locator('#media-lightbox').evaluate('d => d.open'))
+            w1 = page.locator('#lb-stage .lightbox-img').bounding_box()['width']
+            page.locator('#lb-zoom-in').click()
+            w2 = page.locator('#lb-stage .lightbox-img').bounding_box()['width']
+            self.assertGreater(w2, w1)
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v51_mob_p9_lightbox.png'))
+            page.keyboard.press('Escape')
+            self.assertFalse(page.locator('#media-lightbox').evaluate('d => d.open'))
+
+            # Page 7 SVG diagram zoom button
+            page.goto(BUNDLE_URI + '#page=7')
+            page.locator('[data-book-page="7"] .fig-zoom-btn').first.click()
+            self.assertTrue(page.locator('#media-lightbox').evaluate('d => d.open'))
+            self.assertEqual(page.locator('#lb-stage svg.lightbox-svg').count(), 1)
+            page.keyboard.press('Escape')
+
+            # Page 14 & 15 clean labels (no الهدف الإجرائي / المراجع العلمية المعتمدة / مقارنة تقنية)
+            page.goto(BUNDLE_URI + '#page=14')
+            self.assertNotIn('(الهدف الإجرائي', page.locator('[data-book-page="14"]').inner_text())
+            page.goto(BUNDLE_URI + '#page=13')
+            self.assertNotIn('(مقارنة تقنية)', page.locator('[data-book-page="13"]').inner_text())
+            page.goto(BUNDLE_URI + '#page=15')
+            p15_heads = page.locator('[data-book-page="15"] h3.subhead').all_inner_texts()
+            self.assertTrue(any(t.strip() == 'المراجع' for t in p15_heads), f'Expected clean المراجع heading, got {p15_heads}')
+            page.locator('[data-book-page="15"] h3.subhead').last.scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(ARTIFACTS_DIR, 'v51_mob_p15_refs.png'))
+
+        self.assertEqual(errors, [])
+
 
 if __name__ == '__main__':
     unittest.main()

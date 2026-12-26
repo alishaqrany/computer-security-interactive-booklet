@@ -9,6 +9,9 @@
       .replace(/'/g, '&#39;');
   const I = (name, sz) => (window.BookletIcons ? window.BookletIcons.icon(name, sz) : '');
   const AR_NUM = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const BIDI_RE = /\b(Zero-Day Vulnerability|HTTPS\/TLS|SPF، DKIM|AES-256|RSA\/ECC|SHA-256|Confidentiality|Availability|Encryption|Ransomware|Integrity|Firewall|Rootkits|Smishing|Vishing|Trojans|Worms|TOTP|MitM|DDoS|NIST|HTTP|3-2-1|2FA|VPN|EDR|SMS|AES|RSA)\b/g;
+  const fmtBidi = (s) =>
+    esc(s).replace(BIDI_RE, (m) => `<bdi dir="ltr" class="bidi-keep">${m.replace(/-/g, '&#8209;')}</bdi>`);
 
   function openPdfOrPrint() {
     window.print();
@@ -166,28 +169,30 @@
           : item.options.map((o, idx) => ({ val: String(idx), text: o }));
         const prev = savedQuiz && savedQuiz.answers ? savedQuiz.answers[item.id] : null;
         return `
-          <fieldset class="quiz-item" style="border:1px solid var(--border); margin-inline:0;">
-            <legend class="quiz-stem" style="padding-inline:0.2rem;">${esc(item.stem)}</legend>
-            <div class="quiz-options">
-              ${opts.map((o) => `
-                <label class="quiz-opt">
-                  <input type="radio" name="${item.id}" value="${o.val}" ${prev === o.val ? 'checked' : ''} />
-                  <span>${esc(o.text)}</span>
-                </label>`).join('')}
-            </div>
+          <div class="quiz-item">
+            <fieldset class="quiz-fieldset">
+              <legend class="quiz-stem">${fmtBidi(item.stem)}</legend>
+              <div class="quiz-options">
+                ${opts.map((o) => `
+                  <label class="quiz-opt">
+                    <input type="radio" name="${item.id}" value="${o.val}" ${prev === o.val ? 'checked' : ''} />
+                    <span>${fmtBidi(o.text)}</span>
+                  </label>`).join('')}
+              </div>
+            </fieldset>
             <div class="quiz-fb-slot" id="fb-${item.id}"></div>
-          </fieldset>`;
+          </div>`;
       })
       .join('');
 
     const shortHtml = (quiz.shortItems || [])
       .map((sh) => `
         <div class="quiz-item">
-          <label for="short-${sh.id}" class="quiz-stem" style="display:block;">${esc(sh.stem)}</label>
+          <label for="short-${sh.id}" class="quiz-stem" style="display:block;">${fmtBidi(sh.stem)}</label>
           <textarea id="short-${sh.id}" class="lab-textarea" data-short="${sh.id}" placeholder="اكتب إجابتك التحليلية هنا...">${esc(savedShort[sh.id] || '')}</textarea>
           <button type="button" class="btn btn-sm btn-soft short-reveal-btn" data-short-reveal="${sh.id}" style="margin-block-start:0.35rem;">عرض نموذج الإجابة</button>
           <div id="short-fb-${sh.id}" class="feedback-note feedback-ok" style="display:none;">
-            <strong>نموذج الإجابة:</strong> ${esc(sh.model)}
+            <strong>نموذج الإجابة:</strong> ${fmtBidi(sh.model)}
             <button type="button" class="inline-link-btn" data-goto="${sh.reviewPage}" style="margin-inline-start:0.4rem;">مراجعة ص ${AR_NUM(sh.reviewPage)}</button>
           </div>
         </div>`)
@@ -195,7 +200,7 @@
 
     const caseHtml = quiz.caseStudy
       ? `<div class="panel panel-amber" style="margin-block-start:0.75rem;">
-          <div class="panel-head">${I('example')} <span>دراسة حالة تطبيقية (الهدف الإجرائي ٨)</span></div>
+          <div class="panel-head">${I('example')} <span>دراسة حالة تطبيقية</span></div>
           <div class="panel-body">
             <p class="prose">${esc(quiz.caseStudy.scenario)}</p>
             <label for="case-study-input" style="display:block;font-weight:700;margin-block-end:0.25rem;">اذكر ٣ أخطاء أمنية و٣ إجراءات وقائية:</label>
@@ -234,7 +239,7 @@
         const slot = container.querySelector(`#fb-${item.id}`);
         slot.innerHTML = `
           <div class="feedback-note ${ok ? 'feedback-ok' : 'feedback-err'}">
-            <strong>${ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'}:</strong> ${esc(item.explanation)}
+            <strong>${ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'}:</strong> ${fmtBidi(item.explanation)}
             <button type="button" class="inline-link-btn" data-goto="${item.reviewPage}" style="margin-inline-start:0.45rem;">مراجعة ص ${AR_NUM(item.reviewPage)}</button>
           </div>`;
       });

@@ -244,38 +244,31 @@
 
         <h3 class="subhead">${I('book', 17)} <span>خريطة فصول الكتيب</span></h3>
         <div class="chapter-grid">
-          <button type="button" class="chapter-card" data-goto="1"><div class="chapter-head"><strong>التمهيد والأهداف</strong><span class="chapter-pages">ص ١ – ٣</span></div><span>الغلاف، دليل الاستخدام والفهرس، الهدف العام ومصفوفة الأهداف الثمانية.</span></button>
+          <button type="button" class="chapter-card" data-goto="1"><div class="chapter-head"><strong>التمهيد والأهداف</strong><span class="chapter-pages">ص ١ – ٣</span></div><span>الغلاف، دليل الاستخدام والفهرس، الهدف العام والأهداف الإجرائية.</span></button>
           <button type="button" class="chapter-card" data-goto="4"><div class="chapter-head"><strong>الوحدة الأولى: الأسس ومثلث CIA</strong><span class="chapter-pages">ص ٤ – ٦</span></div><span>المجالات الثلاثة، مثلث الحماية، محاكي <bdi dir="ltr">SHA-256</bdi>، مطابقة خمسة مواقف، وتقويم ١.</span></button>
           <button type="button" class="chapter-card" data-goto="7"><div class="chapter-head"><strong>الوحدة الثانية: التهديدات والبرمجيات</strong><span class="chapter-pages">ص ٧ – ٨</span></div><span>فئات البرمجيات السبع، مقارنة ثلاثية، محاكي استجابة <bdi dir="ltr">NIST</bdi>، وتقويم ٢.</span></button>
           <button type="button" class="chapter-card" data-goto="9"><div class="chapter-head"><strong>الوحدة الثالثة: الهندسة الاجتماعية</strong><span class="chapter-pages">ص ٩ – ١٠</span></div><span>قنوات التصيد، مثال محلول، مختبر البريد، محاكاة <bdi dir="ltr">Vishing</bdi>، وتقويم ٣.</span></button>
           <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>، وتقويم ٤.</span></button>
-          <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، وسبعة مراجع معتمدة.</span></button>
+          <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، والمراجع.</span></button>
         </div>
         ${printFooterHtml(2)}
       </section>`,
 
-      /* PAGE 3: GOAL, 8 OBJECTIVES MATRIX, INTERACTIVE PRE-DIAGNOSTIC */
+      /* PAGE 3: GOAL, 8 OBJECTIVES, INTERACTIVE PRE-DIAGNOSTIC */
       `<section class="book-page" data-book-page="3" data-active="false" aria-label="الهدف العام والأهداف الإجرائية">
         ${bookRunningBarHtml(3, 'التمهيد: ص ٣')}
-        ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية ومصفوفة التقويم')}
+        ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية')}
         <div class="panel">
           <div class="panel-head">${I('compass')} <span>الهدف العام للكتيب</span></div>
           <div class="panel-body">
             <p class="prose" style="margin:0;">تنمية المعارف والمهارات التطبيقية لدى طلاب الفرقة الرابعة حاسب آلي لفهم مبادئ أمن الحاسب ومثلث الحماية (<bdi dir="ltr">CIA</bdi>) وآلياته التقنية، وتشخيص التهديدات والبرمجيات الخبيثة والاستجابة لها وفق بروتوكولات قياسية، وتحليل هجمات الهندسة الاجتماعية والتصيد الإلكتروني، وتوظيف آليات الحماية العملية للشبكات والبيانات.</p>
           </div>
         </div>
-        <h3 class="subhead">${I('checkSquare', 17)} <span>الأهداف الإجرائية ومصفوفة ربطها بالتقويم</span></h3>
-        <p class="prose" style="font-size:0.9rem;">يُتوقع من الطالب بعد دراسة الكتيب أن:</p>
-        ${makeTable(
-          'الأهداف الإجرائية الثمانية ومواضع القياس',
-          ['م', 'الهدف الإجرائي', 'المستوى', 'موضع القياس'],
-          D.objectives.map((o) => [
-            AR_NUM(o.id),
-            fmtBidi(o.text),
-            esc(o.bloom),
-            `<button type="button" class="inline-link-btn" data-goto="${o.pages[0]}">${esc(o.unit)}: ${esc(o.measureRef)}</button>`,
-          ])
-        )}
+        <h3 class="subhead">${I('checkSquare', 17)} <span>الأهداف الإجرائية</span></h3>
+        <p class="prose" style="font-size:0.9rem; margin-block-end:0.45rem;">يُتوقع من الطالب بعد دراسة الكتيب أن:</p>
+        <ol class="objectives-list">
+          ${D.objectives.map((o) => `<li><span class="obj-num" aria-hidden="true">${AR_NUM(o.id)}</span><span>${fmtBidi(o.text)}</span></li>`).join('')}
+        </ol>
         <div id="lab-pre-diagnostic"></div>
         ${printFooterHtml(3)}
       </section>`,
@@ -532,7 +525,7 @@
       /* PAGE 15: MASTERY DASHBOARD + FEEDBACK KEY + 7 VERIFIED REFERENCES */
       `<section class="book-page" data-book-page="15" data-active="false" aria-label="التغذية الراجعة والمراجع">
         ${bookRunningBarHtml(15, 'الختام: ص ١٥')}
-        ${bannerHtml('الختام', 'لوحة الإتقان ومفتاح الإجابات والمراجع المعتمدة')}
+        ${bannerHtml('الختام', 'لوحة الإتقان ومفتاح الإجابات والمراجع')}
         <div id="feedback-report"></div>
         ${makeTable(
           'مفتاح الإجابات التفسيري وروابط المراجعة',
@@ -543,7 +536,7 @@
             `<button type="button" class="inline-link-btn" data-goto="${f.reviewPage}">${esc(f.reviewLabel)}</button>`,
           ])
         )}
-        <h3 class="subhead">${I('book', 17)} <span>المراجع العلمية المعتمدة</span></h3>
+        <h3 class="subhead">${I('book', 17)} <span>المراجع</span></h3>
         <ul class="clean-list" style="margin-block-end:0;">
           ${D.references.map((r) => `<li class="ref-item ${r.lang === 'en' ? 'ref-en' : ''}">${esc(r.text)}</li>`).join('')}
         </ul>
@@ -1147,43 +1140,15 @@
       window.BookletRouter.stepPage(dir === 'next' ? 1 : -1);
     });
 
-    const BLOCK_SEL = 'button, a, input, textarea, select, label, canvas, .panel-game, .flip-card, .dnd-card, .dnd-zone, .table-wrapper, .anatomy-pin, .svg-clickable, .page-note-drawer, .swipe-card';
+    const BLOCK_SEL = 'button, a, input, textarea, select, label, canvas, .panel-game, .flip-card, .dnd-card, .dnd-zone, .table-wrapper, .anatomy-pin, .svg-clickable, .page-note-drawer, .swipe-card, .fig-zoom-btn';
+    const activePointers = new Set();
     let dragStartX = null;
     let dragStartY = null;
     let dragPageEl = null;
     let dragged = false;
 
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest(BLOCK_SEL)) return;
-      if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      dragPageEl = e.target.closest('.book-page[data-active="true"]');
-      dragged = false;
-    });
-
-    stage.addEventListener('pointermove', (e) => {
-      if (dragStartX === null || !dragPageEl) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-      if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        dragged = true;
-        dragPageEl.classList.add('is-dragging');
-        if (window.getSelection) {
-          try { window.getSelection().removeAllRanges(); } catch (_err) { /* ignore */ }
-        }
-        try { stage.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
-      }
-      if (dragged) {
-        e.preventDefault();
-        const clamped = Math.max(-140, Math.min(140, dx));
-        const tilt = (clamped / 140) * 6;
-        dragPageEl.style.transform = `perspective(1200px) translateX(${clamped * 0.45}px) rotateY(${-tilt}deg)`;
-      }
-    });
-
     const finishDrag = (e) => {
+      if (e && e.pointerId !== undefined) activePointers.delete(e.pointerId);
       if (dragStartX === null) return;
       const dx = e ? e.clientX - dragStartX : 0;
       const dy = e ? e.clientY - dragStartY : 0;
@@ -1205,8 +1170,157 @@
       }
     };
 
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerId !== undefined) activePointers.add(e.pointerId);
+      // Allow two-finger native pinch-to-zoom without hijacking the gesture
+      if (!e.isPrimary || activePointers.size > 1) {
+        finishDrag(null);
+        return;
+      }
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.target.closest(BLOCK_SEL)) return;
+      if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragPageEl = e.target.closest('.book-page[data-active="true"]');
+      dragged = false;
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (activePointers.size > 1) {
+        finishDrag(null);
+        return;
+      }
+      if (dragStartX === null || !dragPageEl) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        dragged = true;
+        dragPageEl.classList.add('is-dragging');
+        if (window.getSelection) {
+          try { window.getSelection().removeAllRanges(); } catch (_err) { /* ignore */ }
+        }
+        try { stage.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+      }
+      if (dragged) {
+        e.preventDefault();
+        const clamped = Math.max(-140, Math.min(140, dx));
+        const tilt = (clamped / 140) * 6;
+        dragPageEl.style.transform = `perspective(1200px) translateX(${clamped * 0.45}px) rotateY(${-tilt}deg)`;
+      }
+    });
+
     stage.addEventListener('pointerup', finishDrag);
-    stage.addEventListener('pointercancel', () => finishDrag(null));
+    stage.addEventListener('pointercancel', (e) => {
+      if (e && e.pointerId !== undefined) activePointers.delete(e.pointerId);
+      finishDrag(null);
+    });
+  }
+
+  function setupMediaLightbox() {
+    const dlg = document.getElementById('media-lightbox');
+    const stageEl = document.getElementById('lb-stage');
+    const capEl = document.getElementById('lightbox-caption');
+    const pctEl = document.getElementById('lb-zoom-pct');
+    const btnIn = document.getElementById('lb-zoom-in');
+    const btnOut = document.getElementById('lb-zoom-out');
+    const btnReset = document.getElementById('lb-zoom-reset');
+    const btnClose = document.getElementById('lb-close');
+    if (!dlg || !stageEl || !pctEl) return;
+
+    let zoom = 1;
+    let baseW = 640;
+    let mediaEl = null;
+    let isSvg = false;
+    let baseH = 360;
+
+    const applyZoom = (next) => {
+      zoom = Math.max(0.75, Math.min(3.0, Math.round(next * 100) / 100));
+      pctEl.textContent = `${AR_NUM(Math.round(zoom * 100))}٪`;
+      if (!mediaEl) return;
+      if (isSvg) {
+        mediaEl.setAttribute('width', String(Math.round(baseW * zoom)));
+        mediaEl.setAttribute('height', String(Math.round(baseH * zoom)));
+        mediaEl.style.width = `${Math.round(baseW * zoom)}px`;
+        mediaEl.style.height = `${Math.round(baseH * zoom)}px`;
+      } else {
+        mediaEl.style.width = `${Math.round(baseW * zoom)}px`;
+        mediaEl.style.height = 'auto';
+      }
+    };
+
+    const openRaster = (img) => {
+      stageEl.innerHTML = '';
+      isSvg = false;
+      const clone = document.createElement('img');
+      clone.src = img.currentSrc || img.src;
+      clone.alt = img.alt || '';
+      clone.className = 'lightbox-img';
+      stageEl.appendChild(clone);
+      mediaEl = clone;
+      const fig = img.closest('figure');
+      const cap = fig?.querySelector('figcaption')?.textContent?.trim() || img.alt || 'معاينة الصورة';
+      if (capEl) capEl.textContent = cap;
+      baseW = Math.min(Math.max(window.innerWidth - 40, 320), 960);
+      if (!dlg.open) dlg.showModal();
+      applyZoom(window.innerWidth < 640 ? 1.5 : 1.0);
+    };
+
+    const openSvg = (svg, titleText) => {
+      stageEl.innerHTML = '';
+      isSvg = true;
+      const clone = svg.cloneNode(true);
+      clone.classList.add('lightbox-svg');
+      const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+      const rect = svg.getBoundingClientRect();
+      const aspect = vb.length === 4 && vb[2] > 0 && vb[3] > 0
+        ? vb[3] / vb[2]
+        : (rect.width > 0 ? rect.height / rect.width : 0.6);
+      baseW = Math.min(Math.max(window.innerWidth - 40, 320), 900);
+      baseH = Math.round(baseW * aspect);
+      clone.removeAttribute('style');
+      stageEl.appendChild(clone);
+      mediaEl = clone;
+      if (capEl) capEl.textContent = titleText || 'معاينة الشكل التوضيحي';
+      if (!dlg.open) dlg.showModal();
+      applyZoom(window.innerWidth < 640 ? 1.65 : 1.15);
+    };
+
+    // Inject subtle zoom button on SVG diagram captions
+    document.querySelectorAll('.figure-block figcaption, .info-card-toggle .tab-strip').forEach((hdr) => {
+      if (hdr.querySelector('.fig-zoom-btn')) return;
+      const wrap = hdr.closest('.figure-block, .info-card-toggle');
+      const svg = wrap && wrap.querySelector('svg');
+      if (!svg) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fig-zoom-btn';
+      btn.setAttribute('aria-label', 'تكبير الشكل التوضيحي');
+      btn.textContent = 'تكبير';
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const curSvg = wrap.querySelector('svg');
+        const cap = wrap.querySelector('figcaption')?.textContent?.replace('تكبير', '').trim() || 'شكل توضيحي';
+        if (curSvg) openSvg(curSvg, cap);
+      });
+      hdr.appendChild(btn);
+    });
+
+    // Click any photo, editorial illustration, screenshot, unit hero, or cover art to inspect & zoom
+    const RASTER_SEL = '.editorial-figure img, .photo-figure img, .screenshot-figure img, .unit-hero img, .cover-art-frame img';
+    document.getElementById('book-stage')?.addEventListener('click', (e) => {
+      const img = e.target.closest(RASTER_SEL);
+      if (img) {
+        e.preventDefault();
+        openRaster(img);
+      }
+    });
+
+    btnIn?.addEventListener('click', () => applyZoom(zoom + 0.35));
+    btnOut?.addEventListener('click', () => applyZoom(zoom - 0.35));
+    btnReset?.addEventListener('click', () => applyZoom(1));
+    btnClose?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -1225,6 +1339,7 @@
     setupMedalsDialog();
     wireNavigationEvents();
     setupPageTurnGestures();
+    setupMediaLightbox();
     setupSpreadToggle();
 
     /* Auto-hide header fallback for engines without scroll-state container queries */

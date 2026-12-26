@@ -1055,7 +1055,7 @@ progress.book-progress::-moz-progress-bar {
 
 .book-stage {
   view-transition-name: book-stage;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .book-page {
@@ -1194,6 +1194,12 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
     border-end-end-radius: 3px;
     border-inline-start: 0;
     box-shadow: inset -18px 0 22px -18px rgb(24 34 48 / 0.22), var(--sheet-shadow);
+  }
+}
+
+@media (max-width: 768px) {
+  .book-scrubber {
+    display: none;
   }
 }
 
@@ -2297,11 +2303,61 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   margin-block-end: 0.65rem;
 }
 
+.quiz-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
 .quiz-stem {
-  margin: 0 0 0.42rem;
+  display: block;
+  inline-size: 100%;
+  float: none;
+  margin: 0 0 0.45rem;
+  padding: 0;
   font-weight: 700;
   font-size: 0.93rem;
+  line-height: 1.5;
   color: var(--text-main);
+}
+
+/* Clean numbered learning objectives list (Page 3) */
+.objectives-list {
+  list-style: none;
+  margin: 0.35rem 0 0.9rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.objectives-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.6rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.obj-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: var(--brand-primary-fg);
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-block-start: 0.1rem;
 }
 
 .quiz-options {
@@ -3224,21 +3280,185 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   font-variant-numeric: tabular-nums;
 }
 
-.game-exit-btn {
-  padding: 0.16rem 0.48rem;
+.game-exit-btn,
+.game-fs-btn {
+  padding: 0.18rem 0.52rem;
   border-radius: 6px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-main);
   font-family: inherit;
-  font-size: 0.73rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.game-fs-btn:hover,
+.game-fs-btn[aria-pressed="true"] {
+  border-color: var(--brand-primary);
+  background: var(--bg-tint-blue);
+  color: var(--brand-sapphire);
 }
 
 .game-exit-btn:hover {
   border-color: var(--brand-crimson);
   color: var(--brand-crimson);
+}
+
+/* Fullscreen game container (native Fullscreen API + CSS fallback for iOS) */
+html.has-game-fullscreen {
+  overflow: hidden;
+}
+
+.panel-game.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  overflow-y: auto;
+  inline-size: 100dvw;
+  block-size: 100dvh;
+}
+
+.panel-game.is-fullscreen > .panel-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.6rem;
+}
+
+.panel-game.is-fullscreen .sht-board,
+.panel-game.is-fullscreen .pen-board,
+.panel-game.is-fullscreen .rac-board,
+.panel-game.is-fullscreen .mz-board {
+  max-inline-size: min(100%, 1180px, calc((100dvh - 82px) * 1.85));
+  margin-inline: auto;
+  inline-size: 100%;
+}
+
+/* Image & SVG Zoom Lightbox */
+.editorial-figure img,
+.photo-figure img,
+.screenshot-figure img,
+.unit-hero img,
+.cover-art-frame img {
+  cursor: zoom-in;
+}
+
+.fig-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  padding: 0.14rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--brand-sapphire);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.fig-zoom-btn:hover {
+  background: var(--bg-tint-blue);
+  border-color: var(--brand-primary);
+}
+
+.figure-block figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.media-lightbox {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg-page);
+  color: var(--text-main);
+}
+
+.media-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.media-lightbox::backdrop {
+  background: rgba(11, 22, 40, 0.85);
+}
+
+.lightbox-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--bg-surface);
+  border-block-end: 1px solid var(--border-strong);
+}
+
+.lightbox-caption {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-sapphire);
+  flex: 1 1 180px;
+}
+
+.lightbox-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.lightbox-pct {
+  min-inline-size: 46px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox-viewport {
+  flex: 1 1 auto;
+  overflow: auto;
+  touch-action: pan-x pan-y pinch-zoom;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0.85rem;
+}
+
+.lightbox-stage {
+  margin: auto;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem;
+  max-inline-size: none;
+}
+
+.lightbox-img,
+.lightbox-svg {
+  display: block;
+  max-inline-size: none;
+  max-block-size: none;
 }
 
 .qafza-canvas-frame {
@@ -3457,6 +3677,23 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
 }
 
 @media (max-width: 640px) {
+  .panel-game {
+    margin-inline: -0.6rem;
+    border-radius: 8px;
+  }
+  .panel-game > .panel-body {
+    padding: 0.42rem;
+  }
+  .mz-prompt-card {
+    padding: 0.42rem 0.55rem;
+  }
+  .mz-legend {
+    gap: 0.3rem;
+  }
+  .mz-legend-item {
+    padding: 0.28rem 0.36rem;
+    font-size: 0.76rem;
+  }
   .sht-board, .pen-board, .rac-board { display: flex; flex-direction: column; gap: 0.4rem; }
   .sht-prompt-overlay, .pen-prompt-overlay, .rac-prompt-overlay {
     position: relative; inset: auto; order: -1;
@@ -3550,6 +3787,8 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   .page-note-drawer,
   .page-corner-ear,
   .game-hud,
+  .fig-zoom-btn,
+  .media-lightbox,
   #book-scrubber,
   #btn-spread-toggle,
   #btn-medals-open,
@@ -3832,7 +4071,9 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   [data-book-page="2"] .legend-card { padding: 0.8rem 0.65rem !important; }
   [data-book-page="2"] .chapter-grid { gap: 0.6rem !important; }
   [data-book-page="2"] .chapter-card { padding: 0.9rem 0.85rem !important; }
-  [data-book-page="3"] .data-table td, [data-book-page="3"] .data-table th { padding: 0.42rem 0.52rem !important; line-height: 1.44 !important; }
+  [data-book-page="3"] .objectives-list { gap: 0.42rem !important; margin: 0.3rem 0 0.65rem !important; }
+  [data-book-page="3"] .objectives-list li { padding: 0.52rem 0.7rem !important; font-size: 0.85rem !important; line-height: 1.44 !important; }
+  [data-book-page="3"] .obj-num { min-inline-size: 23px !important; block-size: 23px !important; font-size: 0.76rem !important; }
   [data-book-page="4"] { font-size: 92% !important; }
   [data-book-page="4"] .unit-hero img { max-block-size: 28mm !important; }
   [data-book-page="4"] .svg-stage svg { max-block-size: 42mm !important; }
@@ -3909,9 +4150,13 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
   [data-book-page="12"] .svg-stage svg {
     max-block-size: 36mm !important;
   }
+  [data-book-page="13"] .quiz-item {
+    padding: 0.24rem 0.45rem !important;
+    margin-block-end: 0.2rem !important;
+  }
   [data-book-page="13"] .lab-textarea {
-    min-block-size: 34px !important;
-    block-size: 36px !important;
+    min-block-size: 28px !important;
+    block-size: 30px !important;
   }
   [data-book-page="14"] .editorial-figure img { max-block-size: 46mm !important; }
   [data-book-page="14"] .lab-textarea {
@@ -4086,6 +4331,23 @@ html:active-view-transition-type(backward)::view-transition-new(book-stage) {
     <div id="medals-dialog-body"></div>
   </dialog>
 
+  <!-- Native Image & SVG Diagram Zoom Lightbox -->
+  <dialog id="media-lightbox" class="media-lightbox" aria-labelledby="lightbox-caption">
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <div class="lightbox-controls">
+        <button type="button" class="btn btn-sm" id="lb-zoom-out" aria-label="تصغير">−</button>
+        <span id="lb-zoom-pct" class="lightbox-pct">١٠٠٪</span>
+        <button type="button" class="btn btn-sm" id="lb-zoom-in" aria-label="تكبير">+</button>
+        <button type="button" class="btn btn-sm" id="lb-zoom-reset" aria-label="إعادة الضبط">ضبط</button>
+        <button type="button" class="btn btn-sm btn-primary" id="lb-close" aria-label="إغلاق المعاينة">إغلاق</button>
+      </div>
+    </div>
+    <div class="lightbox-viewport" id="lb-viewport">
+      <div class="lightbox-stage" id="lb-stage"></div>
+    </div>
+  </dialog>
+
   <!-- Reserved mount anchor for AI Study Assistant -->
   <div data-ai-assistant-slot></div>
 
@@ -4111,7 +4373,7 @@ window.BOOKLET_DATA = {
   pages: [
     { num: 1, unit: 'التمهيد', title: 'الغلاف والبيانات التعريفية', tocLabel: 'الغلاف والمدخل', kind: 'cover' },
     { num: 2, unit: 'التمهيد', title: 'إرشادات الاستخدام وخارطة التنقل', tocLabel: 'دليل الاستخدام والفهرس', kind: 'instructions' },
-    { num: 3, unit: 'التمهيد', title: 'الهدف العام والأهداف الإجرائية ومصفوفة التقويم', tocLabel: 'الأهداف ومصفوفة القياس', kind: 'objectives' },
+    { num: 3, unit: 'التمهيد', title: 'الهدف العام والأهداف الإجرائية', tocLabel: 'الهدف العام والأهداف', kind: 'objectives' },
     { num: 4, unit: 'الوحدة ١', title: 'مفهوم أمن الحاسب ومثلث الحماية (CIA Triad)', tocLabel: 'مفهوم أمن الحاسب', kind: 'content', labId: 'cia' },
     { num: 5, unit: 'الوحدة ١', title: 'الآليات التقنية لتطبيق مثلث الحماية (CIA)', tocLabel: 'الآليات ومحاكي SHA-256', kind: 'content', labId: 'sha256' },
     { num: 6, unit: 'الوحدة ١', title: 'النشاط التطبيقي والتقويم البنائي للوحدة الأولى', tocLabel: 'نشاط ١ وتقويم بنائي ١', kind: 'assessment', activityId: 'a1', quizId: 'u1' },
@@ -4123,7 +4385,7 @@ window.BOOKLET_DATA = {
     { num: 12, unit: 'الوحدة ٤', title: 'أنواع النسخ الاحتياطي وقاعدة النسخ الذهبية (3-2-1)', tocLabel: 'النسخ الاحتياطي', kind: 'content', labId: 'backup321' },
     { num: 13, unit: 'الوحدة ٤', title: 'النشاط التطبيقي والتقويم البنائي للوحدة الرابعة', tocLabel: 'نشاط ٤ وتقويم بنائي ٤', kind: 'assessment', activityId: 'a4', quizId: 'u4' },
     { num: 14, unit: 'الختام', title: 'التقويم البنائي الشامل لوحدات الكتيب الأربع', tocLabel: 'التقويم الشامل', kind: 'final_exam', quizId: 'final' },
-    { num: 15, unit: 'الختام', title: 'مفتاح الإجابات التفسيري والمراجع العلمية المعتمدة', tocLabel: 'التغذية الراجعة والمراجع', kind: 'feedback' },
+    { num: 15, unit: 'الختام', title: 'مفتاح الإجابات والمراجع', tocLabel: 'التغذية الراجعة والمراجع', kind: 'feedback' },
   ],
 
   preDiagnostic: [
@@ -4391,7 +4653,7 @@ window.BOOKLET_DATA = {
   quizzes: {
     u1: {
       id: 'u1',
-      title: 'تقويم بنائي ١: اختبر إتقانك للهدفين الإجرائيين (١ و٢)',
+      title: 'تقويم بنائي (١): أسس أمن الحاسب ومثلث الحماية',
       objectiveIds: [1, 2],
       reviewPage: 4,
       items: [
@@ -4400,12 +4662,12 @@ window.BOOKLET_DATA = {
         { id: 'u1q3', type: 'mcq', objectiveIds: [2], stem: 'تُستخدم دوال التجزئة التشفيرية (SHA-256) والتوقيع الرقمي بالدرجة الأولى لتحقيق مبدأ:', options: ['التوافر', 'السلامة', 'سرعة المعالجة', 'سعة التخزين'], answer: 1, explanation: 'تحقق دوال التجزئة (SHA-256) والتوقيع الرقمي مبدأ السلامة (Integrity) لكشف أي تعديل غير مصرح به.', reviewPage: 5 },
       ],
       shortItems: [
-        { id: 'u1s4', objectiveIds: [2], stem: 'س ٤ (تحليلي قصير): قارن في سطرين بين التشفير المتماثل (AES) وغير المتماثل (RSA) من حيث استخدام المفاتيح وسرعة المعالجة.', model: 'التشفير المتماثل (AES) يستخدم مفتاحاً واحداً مشتركاً وهو أسرع ومناسب لتشفير الملفات الكبيرة؛ أما غير المتماثل (RSA) فيستخدم زوج مفاتيح (عام/خاص) وهو أبطأ لكنه آمن لتبادل المفاتيح والتوقيع الرقمي.', reviewPage: 5 },
+        { id: 'u1s4', objectiveIds: [2], stem: 'س ٤: قارن في سطرين بين التشفير المتماثل (AES) وغير المتماثل (RSA) من حيث استخدام المفاتيح وسرعة المعالجة.', model: 'التشفير المتماثل (AES) يستخدم مفتاحاً واحداً مشتركاً وهو أسرع ومناسب لتشفير الملفات الكبيرة؛ أما غير المتماثل (RSA) فيستخدم زوج مفاتيح (عام/خاص) وهو أبطأ لكنه آمن لتبادل المفاتيح والتوقيع الرقمي.', reviewPage: 5 },
       ],
     },
     u2: {
       id: 'u2',
-      title: 'تقويم بنائي ٢: اختبر إتقانك للهدفين الإجرائيين (٣ و٤)',
+      title: 'تقويم بنائي (٢): التهديدات والبرمجيات الخبيثة',
       objectiveIds: [3, 4],
       reviewPage: 7,
       items: [
@@ -4414,12 +4676,12 @@ window.BOOKLET_DATA = {
         { id: 'u2q3', type: 'mcq', objectiveIds: [3], stem: 'يُقصد بثغرة اليوم الصفري (Zero-Day Vulnerability):', options: ['عطل كهربائي مفاجئ', 'ثغرة برمجية تُستغل قبل توافر تحديث أمني لإغلاقها', 'كلمة مرور من ٨ أحرف', 'انتهاء صلاحية رخصة برنامج'], answer: 1, explanation: 'ثغرة اليوم الصفري تُستغل قبل إصدار رقعة أو تحديث رسمي من المطور، مما يجعلها الأشد خطورة.', reviewPage: 7 },
       ],
       shortItems: [
-        { id: 'u2s4', objectiveIds: [4], stem: 'س ٤ (تطبيقي): ما الخطوة الأولى التي يجب تنفيذها فور الاشتباه بإصابة جهاز متصل بشبكة المعمل ببرمجية فدية؟ ولماذا؟', model: 'العزل الفوري عن الشبكة (فصل Wi-Fi وكابل الإنترنت ومجلدات المشاركة) لمنع انتشار البرمجية أو تشفير الملفات المشتركة في بقية أجهزة المعمل.', reviewPage: 8 },
+        { id: 'u2s4', objectiveIds: [4], stem: 'س ٤: ما الخطوة الأولى التي يجب تنفيذها فور الاشتباه بإصابة جهاز متصل بشبكة المعمل ببرمجية فدية؟ ولماذا؟', model: 'العزل الفوري عن الشبكة (فصل Wi-Fi وكابل الإنترنت ومجلدات المشاركة) لمنع انتشار البرمجية أو تشفير الملفات المشتركة في بقية أجهزة المعمل.', reviewPage: 8 },
       ],
     },
     u3: {
       id: 'u3',
-      title: 'تقويم بنائي ٣: اختبر إتقانك للهدف الإجرائي (٥)',
+      title: 'تقويم بنائي (٣): الهندسة الاجتماعية والتصيد الإلكتروني',
       objectiveIds: [5],
       reviewPage: 9,
       items: [
@@ -4428,12 +4690,12 @@ window.BOOKLET_DATA = {
         { id: 'u3q3', type: 'mcq', objectiveIds: [5], stem: 'أي الآليات التالية تعمل على خوادم البريد للتحقق من أصالة نطاق المرسل ومنع التزوير؟', options: ['JPEG، PNG', 'SPF، DKIM', 'HDMI، USB', 'RAM، ROM'], answer: 1, explanation: 'آليات SPF، DKIM تتحقق من أن الرسالة صادرة من الخادم المعتمد للنطاق ولم يُعبث برأسها.', reviewPage: 9 },
       ],
       shortItems: [
-        { id: 'u3s4', objectiveIds: [5], stem: 'س ٤ (تفسير تقني مختصر): كيف تتحقق من الوجهة الحقيقية لرابط مدمج داخل نص رسالة بريدية قبل النقر عليه؟', model: 'بتمرير مؤشر الفأرة (URL Hover) أو الضغط المطوّل على الهاتف دون نقر لقراءة النطاق الحقيقي الذي يسبق أول شرطة مائلة (/) ومطابقته مع النطاق الرسمي.', reviewPage: 9 },
+        { id: 'u3s4', objectiveIds: [5], stem: 'س ٤: كيف تتحقق من الوجهة الحقيقية لرابط مدمج داخل نص رسالة بريدية قبل النقر عليه؟', model: 'بتمرير مؤشر الفأرة (URL Hover) أو الضغط المطوّل على الهاتف دون نقر لقراءة النطاق الحقيقي الذي يسبق أول شرطة مائلة (/) ومطابقته مع النطاق الرسمي.', reviewPage: 9 },
       ],
     },
     u4: {
       id: 'u4',
-      title: 'تقويم بنائي ٤: اختبر إتقانك للهدفين الإجرائيين (٦ و٧)',
+      title: 'تقويم بنائي (٤): الحماية العملية والنسخ الاحتياطي',
       objectiveIds: [6, 7],
       reviewPage: 11,
       items: [
@@ -4441,13 +4703,13 @@ window.BOOKLET_DATA = {
         { id: 'u4q2', type: 'mcq', objectiveIds: [7], stem: 'الهدف الأساسي من حفظ نسخة احتياطية خارج الموقع (الرقم ١ في قاعدة 3-2-1) هو:', options: ['تسريع إقلاع الحاسب', 'حماية البيانات من الفقد الشامل في موقع واحد', 'إلغاء التشفير', 'خفض دقة الصور'], answer: 1, explanation: 'النسخة خارج الموقع تحمي المشروع من الحريق أو السرقة أو تشفير الفدية الذي قد يصيب كل الوسائط المحلية.', reviewPage: 12 },
       ],
       shortItems: [
-        { id: 'u4s3', objectiveIds: [6], stem: 'س ٣ (مقارنة تقنية): قارن في سطرين بين الوظيفة الأساسية لـ Firewall ومكافح الفيروسات وأنظمة EDR.', model: 'يعمل Firewall على طبقة الشبكة والمنافذ لحجب الاتصالات غير المصرح بها؛ بينما يعمل مكافح الفيروسات/EDR على طبقة الجهاز والملفات والعمليات لرصد السلوك الخبيث وعزله.', reviewPage: 11 },
-        { id: 'u4s4', objectiveIds: [7], stem: 'س ٤ (تطبيقي): لماذا يُعد VPN ضرورياً عند العمل على واي فاي عام في مقهى، وما الخطر الذي يحد منه؟', model: 'ينشئ VPN نفقاً مشفراً يمنع التنصت وهجمات الرجل في المنتصف (MitM) على حركة البيانات عبر الشبكات العامة المفتوحة.', reviewPage: 11 },
+        { id: 'u4s3', objectiveIds: [6], stem: 'س ٣: قارن في سطرين بين الوظيفة الأساسية لـ Firewall ومكافح الفيروسات وأنظمة EDR.', model: 'يعمل Firewall على طبقة الشبكة والمنافذ لحجب الاتصالات غير المصرح بها؛ بينما يعمل مكافح الفيروسات/EDR على طبقة الجهاز والملفات والعمليات لرصد السلوك الخبيث وعزله.', reviewPage: 11 },
+        { id: 'u4s4', objectiveIds: [7], stem: 'س ٤: لماذا يُعد VPN ضرورياً عند العمل على واي فاي عام في مقهى، وما الخطر الذي يحد منه؟', model: 'ينشئ VPN نفقاً مشفراً يمنع التنصت وهجمات الرجل في المنتصف (MitM) على حركة البيانات عبر الشبكات العامة المفتوحة.', reviewPage: 11 },
       ],
     },
     final: {
       id: 'final',
-      title: 'التقويم البنائي الشامل لوحدات الكتيب الأربع',
+      title: 'التقويم الشامل',
       objectiveIds: [1, 2, 3, 4, 5, 6, 7, 8],
       reviewPage: 15,
       items: [
@@ -7053,6 +7315,66 @@ window.BOOKLET_DATA = {
     return false;
   }
 
+  function exitAllFullscreen() {
+    document.querySelectorAll('.panel-game.is-fullscreen').forEach((card) => {
+      card.classList.remove('is-fullscreen');
+      const btn = card.querySelector('[data-game-fs]');
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = 'ملء الشاشة';
+      }
+    });
+    document.documentElement.classList.remove('has-game-fullscreen');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => { /* ignore */ });
+    }
+    try { screen.orientation?.unlock?.(); } catch (_err) { /* ignore */ }
+  }
+
+  function toggleGameFullscreen(cardEl, btnEl) {
+    if (!cardEl) return;
+    const entering = !cardEl.classList.contains('is-fullscreen');
+    if (entering) {
+      exitAllFullscreen();
+      cardEl.classList.add('is-fullscreen');
+      document.documentElement.classList.add('has-game-fullscreen');
+      if (btnEl) {
+        btnEl.setAttribute('aria-pressed', 'true');
+        btnEl.textContent = 'إنهاء التكبير';
+      }
+      if (cardEl.requestFullscreen) {
+        cardEl.requestFullscreen().then(() => {
+          if (window.innerWidth < 900 && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => { /* ignore */ });
+          }
+        }).catch(() => { /* CSS fullscreen fallback already active */ });
+      }
+    } else {
+      exitAllFullscreen();
+    }
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+  }
+
+  function bindFsButton(cardEl, key) {
+    const btn = cardEl?.querySelector(`[data-game-fs="${key}"]`);
+    if (!btn) return;
+    btn.addEventListener('click', () => toggleGameFullscreen(cardEl, btn));
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      exitAllFullscreen();
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.documentElement.classList.contains('has-game-fullscreen')) {
+      exitAllFullscreen();
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+    }
+  });
+
   window.addEventListener('booklet:pagechange', (ev) => {
     const visible = (ev.detail && ev.detail.visiblePages) || [];
     for (const [key, ctrl] of Array.from(activeControllers.entries())) {
@@ -7060,6 +7382,11 @@ window.BOOKLET_DATA = {
         ctrl.stopFn();
         activeControllers.delete(key);
       }
+    }
+    const fsCard = document.querySelector('.panel-game.is-fullscreen');
+    const fsPage = fsCard && fsCard.closest('[data-book-page]');
+    if (fsPage && !visible.includes(Number(fsPage.getAttribute('data-book-page')))) {
+      exitAllFullscreen();
     }
   });
 
@@ -7103,10 +7430,16 @@ window.BOOKLET_DATA = {
       </div>`;
   }
 
+  function fsBtnHtml(key) {
+    const isFs = document.querySelector(`[data-game-fs="${key}"]`)?.getAttribute('aria-pressed') === 'true';
+    return `<button type="button" class="game-fs-btn" data-game-fs="${key}" aria-pressed="${isFs ? 'true' : 'false'}" aria-label="ملء الشاشة">${isFs ? 'إنهاء التكبير' : 'ملء الشاشة'}</button>`;
+  }
+
   function hudMarkup(key, score, total, points) {
     return `
       <span class="game-stat" data-game-score="${key}">${AR_NUM(score)}/${AR_NUM(total)}</span>
       <span class="game-pts">${AR_NUM(points)} ن</span>
+      ${fsBtnHtml(key)}
       <button type="button" class="game-exit-btn" data-game-exit="${key}" aria-label="إنهاء الجولة">خروج</button>`;
   }
 
@@ -7170,7 +7503,8 @@ window.BOOKLET_DATA = {
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('cia');
+      bindFsButton(container.querySelector('#game-cia-card'), 'cia');
       stageEl.innerHTML = arcadeStartCard(
         'cia',
         previewHtml,
@@ -7234,6 +7568,7 @@ window.BOOKLET_DATA = {
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('cia', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="cia"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-cia-card'), 'cia');
       };
 
       const finish = () => {
@@ -7712,7 +8047,8 @@ window.BOOKLET_DATA = {
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('malware');
+      bindFsButton(container.querySelector('#game-radar-card'), 'malware');
       stageEl.innerHTML = arcadeStartCard(
         'malware',
         previewHtml,
@@ -7789,6 +8125,7 @@ window.BOOKLET_DATA = {
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('malware', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="malware"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-radar-card'), 'malware');
       };
 
       const finish = () => {
@@ -8195,7 +8532,8 @@ window.BOOKLET_DATA = {
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('phishing');
+      bindFsButton(container.querySelector('#game-phish-card'), 'phishing');
       stageEl.innerHTML = arcadeStartCard(
         'phishing',
         previewHtml,
@@ -8251,6 +8589,7 @@ window.BOOKLET_DATA = {
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('phishing', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="phishing"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-phish-card'), 'phishing');
       };
 
       const finish = () => {
@@ -8531,7 +8870,8 @@ window.BOOKLET_DATA = {
 
     const renderStart = () => {
       stopAll();
-      hudEl.innerHTML = '';
+      hudEl.innerHTML = fsBtnHtml('firewall');
+      bindFsButton(container.querySelector('#game-fw-card'), 'firewall');
       stageEl.innerHTML = arcadeStartCard(
         'firewall',
         previewHtml,
@@ -8585,6 +8925,7 @@ window.BOOKLET_DATA = {
       const updateHud = () => {
         hudEl.innerHTML = `${hudMarkup('firewall', s.score, questions.length, s.points)}<span class="game-hearts">${heartsHtml(s.lives, 3)}</span>`;
         hudEl.querySelector('[data-game-exit="firewall"]')?.addEventListener('click', renderStart);
+        bindFsButton(container.querySelector('#game-fw-card'), 'firewall');
       };
 
       const finish = () => {
@@ -8838,6 +9179,9 @@ window.BOOKLET_DATA = {
       .replace(/'/g, '&#39;');
   const I = (name, sz) => (window.BookletIcons ? window.BookletIcons.icon(name, sz) : '');
   const AR_NUM = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const BIDI_RE = /\b(Zero-Day Vulnerability|HTTPS\/TLS|SPF، DKIM|AES-256|RSA\/ECC|SHA-256|Confidentiality|Availability|Encryption|Ransomware|Integrity|Firewall|Rootkits|Smishing|Vishing|Trojans|Worms|TOTP|MitM|DDoS|NIST|HTTP|3-2-1|2FA|VPN|EDR|SMS|AES|RSA)\b/g;
+  const fmtBidi = (s) =>
+    esc(s).replace(BIDI_RE, (m) => `<bdi dir="ltr" class="bidi-keep">${m.replace(/-/g, '&#8209;')}</bdi>`);
 
   function openPdfOrPrint() {
     window.print();
@@ -8995,28 +9339,30 @@ window.BOOKLET_DATA = {
           : item.options.map((o, idx) => ({ val: String(idx), text: o }));
         const prev = savedQuiz && savedQuiz.answers ? savedQuiz.answers[item.id] : null;
         return `
-          <fieldset class="quiz-item" style="border:1px solid var(--border); margin-inline:0;">
-            <legend class="quiz-stem" style="padding-inline:0.2rem;">${esc(item.stem)}</legend>
-            <div class="quiz-options">
-              ${opts.map((o) => `
-                <label class="quiz-opt">
-                  <input type="radio" name="${item.id}" value="${o.val}" ${prev === o.val ? 'checked' : ''} />
-                  <span>${esc(o.text)}</span>
-                </label>`).join('')}
-            </div>
+          <div class="quiz-item">
+            <fieldset class="quiz-fieldset">
+              <legend class="quiz-stem">${fmtBidi(item.stem)}</legend>
+              <div class="quiz-options">
+                ${opts.map((o) => `
+                  <label class="quiz-opt">
+                    <input type="radio" name="${item.id}" value="${o.val}" ${prev === o.val ? 'checked' : ''} />
+                    <span>${fmtBidi(o.text)}</span>
+                  </label>`).join('')}
+              </div>
+            </fieldset>
             <div class="quiz-fb-slot" id="fb-${item.id}"></div>
-          </fieldset>`;
+          </div>`;
       })
       .join('');
 
     const shortHtml = (quiz.shortItems || [])
       .map((sh) => `
         <div class="quiz-item">
-          <label for="short-${sh.id}" class="quiz-stem" style="display:block;">${esc(sh.stem)}</label>
+          <label for="short-${sh.id}" class="quiz-stem" style="display:block;">${fmtBidi(sh.stem)}</label>
           <textarea id="short-${sh.id}" class="lab-textarea" data-short="${sh.id}" placeholder="اكتب إجابتك التحليلية هنا...">${esc(savedShort[sh.id] || '')}</textarea>
           <button type="button" class="btn btn-sm btn-soft short-reveal-btn" data-short-reveal="${sh.id}" style="margin-block-start:0.35rem;">عرض نموذج الإجابة</button>
           <div id="short-fb-${sh.id}" class="feedback-note feedback-ok" style="display:none;">
-            <strong>نموذج الإجابة:</strong> ${esc(sh.model)}
+            <strong>نموذج الإجابة:</strong> ${fmtBidi(sh.model)}
             <button type="button" class="inline-link-btn" data-goto="${sh.reviewPage}" style="margin-inline-start:0.4rem;">مراجعة ص ${AR_NUM(sh.reviewPage)}</button>
           </div>
         </div>`)
@@ -9024,7 +9370,7 @@ window.BOOKLET_DATA = {
 
     const caseHtml = quiz.caseStudy
       ? `<div class="panel panel-amber" style="margin-block-start:0.75rem;">
-          <div class="panel-head">${I('example')} <span>دراسة حالة تطبيقية (الهدف الإجرائي ٨)</span></div>
+          <div class="panel-head">${I('example')} <span>دراسة حالة تطبيقية</span></div>
           <div class="panel-body">
             <p class="prose">${esc(quiz.caseStudy.scenario)}</p>
             <label for="case-study-input" style="display:block;font-weight:700;margin-block-end:0.25rem;">اذكر ٣ أخطاء أمنية و٣ إجراءات وقائية:</label>
@@ -9063,7 +9409,7 @@ window.BOOKLET_DATA = {
         const slot = container.querySelector(`#fb-${item.id}`);
         slot.innerHTML = `
           <div class="feedback-note ${ok ? 'feedback-ok' : 'feedback-err'}">
-            <strong>${ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'}:</strong> ${esc(item.explanation)}
+            <strong>${ok ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'}:</strong> ${fmtBidi(item.explanation)}
             <button type="button" class="inline-link-btn" data-goto="${item.reviewPage}" style="margin-inline-start:0.45rem;">مراجعة ص ${AR_NUM(item.reviewPage)}</button>
           </div>`;
       });
@@ -9444,38 +9790,31 @@ window.BOOKLET_DATA = {
 
         <h3 class="subhead">${I('book', 17)} <span>خريطة فصول الكتيب</span></h3>
         <div class="chapter-grid">
-          <button type="button" class="chapter-card" data-goto="1"><div class="chapter-head"><strong>التمهيد والأهداف</strong><span class="chapter-pages">ص ١ – ٣</span></div><span>الغلاف، دليل الاستخدام والفهرس، الهدف العام ومصفوفة الأهداف الثمانية.</span></button>
+          <button type="button" class="chapter-card" data-goto="1"><div class="chapter-head"><strong>التمهيد والأهداف</strong><span class="chapter-pages">ص ١ – ٣</span></div><span>الغلاف، دليل الاستخدام والفهرس، الهدف العام والأهداف الإجرائية.</span></button>
           <button type="button" class="chapter-card" data-goto="4"><div class="chapter-head"><strong>الوحدة الأولى: الأسس ومثلث CIA</strong><span class="chapter-pages">ص ٤ – ٦</span></div><span>المجالات الثلاثة، مثلث الحماية، محاكي <bdi dir="ltr">SHA-256</bdi>، مطابقة خمسة مواقف، وتقويم ١.</span></button>
           <button type="button" class="chapter-card" data-goto="7"><div class="chapter-head"><strong>الوحدة الثانية: التهديدات والبرمجيات</strong><span class="chapter-pages">ص ٧ – ٨</span></div><span>فئات البرمجيات السبع، مقارنة ثلاثية، محاكي استجابة <bdi dir="ltr">NIST</bdi>، وتقويم ٢.</span></button>
           <button type="button" class="chapter-card" data-goto="9"><div class="chapter-head"><strong>الوحدة الثالثة: الهندسة الاجتماعية</strong><span class="chapter-pages">ص ٩ – ١٠</span></div><span>قنوات التصيد، مثال محلول، مختبر البريد، محاكاة <bdi dir="ltr">Vishing</bdi>، وتقويم ٣.</span></button>
           <button type="button" class="chapter-card" data-goto="11"><div class="chapter-head"><strong>الوحدة الرابعة: الحماية العملية</strong><span class="chapter-pages">ص ١١ – ١٣</span></div><span>كلمات المرور، <bdi dir="ltr">Firewall/EDR</bdi>، جولة <bdi dir="ltr">TOTP/TLS</bdi>، قاعدة <bdi dir="ltr" class="bidi-keep">3&#8209;2&#8209;1</bdi>، وتقويم ٤.</span></button>
-          <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، وسبعة مراجع معتمدة.</span></button>
+          <button type="button" class="chapter-card" data-goto="14"><div class="chapter-head"><strong>التقويم الشامل والمراجع</strong><span class="chapter-pages">ص ١٤ – ١٥</span></div><span>اختبار ختامي ودراسة حالة، لوحة الإتقان، مفتاح الإجابات، والمراجع.</span></button>
         </div>
         ${printFooterHtml(2)}
       </section>`,
 
-      /* PAGE 3: GOAL, 8 OBJECTIVES MATRIX, INTERACTIVE PRE-DIAGNOSTIC */
+      /* PAGE 3: GOAL, 8 OBJECTIVES, INTERACTIVE PRE-DIAGNOSTIC */
       `<section class="book-page" data-book-page="3" data-active="false" aria-label="الهدف العام والأهداف الإجرائية">
         ${bookRunningBarHtml(3, 'التمهيد: ص ٣')}
-        ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية ومصفوفة التقويم')}
+        ${bannerHtml('الإطار التعليمي', 'الهدف العام والأهداف الإجرائية')}
         <div class="panel">
           <div class="panel-head">${I('compass')} <span>الهدف العام للكتيب</span></div>
           <div class="panel-body">
             <p class="prose" style="margin:0;">تنمية المعارف والمهارات التطبيقية لدى طلاب الفرقة الرابعة حاسب آلي لفهم مبادئ أمن الحاسب ومثلث الحماية (<bdi dir="ltr">CIA</bdi>) وآلياته التقنية، وتشخيص التهديدات والبرمجيات الخبيثة والاستجابة لها وفق بروتوكولات قياسية، وتحليل هجمات الهندسة الاجتماعية والتصيد الإلكتروني، وتوظيف آليات الحماية العملية للشبكات والبيانات.</p>
           </div>
         </div>
-        <h3 class="subhead">${I('checkSquare', 17)} <span>الأهداف الإجرائية ومصفوفة ربطها بالتقويم</span></h3>
-        <p class="prose" style="font-size:0.9rem;">يُتوقع من الطالب بعد دراسة الكتيب أن:</p>
-        ${makeTable(
-          'الأهداف الإجرائية الثمانية ومواضع القياس',
-          ['م', 'الهدف الإجرائي', 'المستوى', 'موضع القياس'],
-          D.objectives.map((o) => [
-            AR_NUM(o.id),
-            fmtBidi(o.text),
-            esc(o.bloom),
-            `<button type="button" class="inline-link-btn" data-goto="${o.pages[0]}">${esc(o.unit)}: ${esc(o.measureRef)}</button>`,
-          ])
-        )}
+        <h3 class="subhead">${I('checkSquare', 17)} <span>الأهداف الإجرائية</span></h3>
+        <p class="prose" style="font-size:0.9rem; margin-block-end:0.45rem;">يُتوقع من الطالب بعد دراسة الكتيب أن:</p>
+        <ol class="objectives-list">
+          ${D.objectives.map((o) => `<li><span class="obj-num" aria-hidden="true">${AR_NUM(o.id)}</span><span>${fmtBidi(o.text)}</span></li>`).join('')}
+        </ol>
         <div id="lab-pre-diagnostic"></div>
         ${printFooterHtml(3)}
       </section>`,
@@ -9732,7 +10071,7 @@ window.BOOKLET_DATA = {
       /* PAGE 15: MASTERY DASHBOARD + FEEDBACK KEY + 7 VERIFIED REFERENCES */
       `<section class="book-page" data-book-page="15" data-active="false" aria-label="التغذية الراجعة والمراجع">
         ${bookRunningBarHtml(15, 'الختام: ص ١٥')}
-        ${bannerHtml('الختام', 'لوحة الإتقان ومفتاح الإجابات والمراجع المعتمدة')}
+        ${bannerHtml('الختام', 'لوحة الإتقان ومفتاح الإجابات والمراجع')}
         <div id="feedback-report"></div>
         ${makeTable(
           'مفتاح الإجابات التفسيري وروابط المراجعة',
@@ -9743,7 +10082,7 @@ window.BOOKLET_DATA = {
             `<button type="button" class="inline-link-btn" data-goto="${f.reviewPage}">${esc(f.reviewLabel)}</button>`,
           ])
         )}
-        <h3 class="subhead">${I('book', 17)} <span>المراجع العلمية المعتمدة</span></h3>
+        <h3 class="subhead">${I('book', 17)} <span>المراجع</span></h3>
         <ul class="clean-list" style="margin-block-end:0;">
           ${D.references.map((r) => `<li class="ref-item ${r.lang === 'en' ? 'ref-en' : ''}">${esc(r.text)}</li>`).join('')}
         </ul>
@@ -10347,43 +10686,15 @@ window.BOOKLET_DATA = {
       window.BookletRouter.stepPage(dir === 'next' ? 1 : -1);
     });
 
-    const BLOCK_SEL = 'button, a, input, textarea, select, label, canvas, .panel-game, .flip-card, .dnd-card, .dnd-zone, .table-wrapper, .anatomy-pin, .svg-clickable, .page-note-drawer, .swipe-card';
+    const BLOCK_SEL = 'button, a, input, textarea, select, label, canvas, .panel-game, .flip-card, .dnd-card, .dnd-zone, .table-wrapper, .anatomy-pin, .svg-clickable, .page-note-drawer, .swipe-card, .fig-zoom-btn';
+    const activePointers = new Set();
     let dragStartX = null;
     let dragStartY = null;
     let dragPageEl = null;
     let dragged = false;
 
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest(BLOCK_SEL)) return;
-      if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      dragPageEl = e.target.closest('.book-page[data-active="true"]');
-      dragged = false;
-    });
-
-    stage.addEventListener('pointermove', (e) => {
-      if (dragStartX === null || !dragPageEl) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-      if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        dragged = true;
-        dragPageEl.classList.add('is-dragging');
-        if (window.getSelection) {
-          try { window.getSelection().removeAllRanges(); } catch (_err) { /* ignore */ }
-        }
-        try { stage.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
-      }
-      if (dragged) {
-        e.preventDefault();
-        const clamped = Math.max(-140, Math.min(140, dx));
-        const tilt = (clamped / 140) * 6;
-        dragPageEl.style.transform = `perspective(1200px) translateX(${clamped * 0.45}px) rotateY(${-tilt}deg)`;
-      }
-    });
-
     const finishDrag = (e) => {
+      if (e && e.pointerId !== undefined) activePointers.delete(e.pointerId);
       if (dragStartX === null) return;
       const dx = e ? e.clientX - dragStartX : 0;
       const dy = e ? e.clientY - dragStartY : 0;
@@ -10405,8 +10716,157 @@ window.BOOKLET_DATA = {
       }
     };
 
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerId !== undefined) activePointers.add(e.pointerId);
+      // Allow two-finger native pinch-to-zoom without hijacking the gesture
+      if (!e.isPrimary || activePointers.size > 1) {
+        finishDrag(null);
+        return;
+      }
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.target.closest(BLOCK_SEL)) return;
+      if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragPageEl = e.target.closest('.book-page[data-active="true"]');
+      dragged = false;
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (activePointers.size > 1) {
+        finishDrag(null);
+        return;
+      }
+      if (dragStartX === null || !dragPageEl) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        dragged = true;
+        dragPageEl.classList.add('is-dragging');
+        if (window.getSelection) {
+          try { window.getSelection().removeAllRanges(); } catch (_err) { /* ignore */ }
+        }
+        try { stage.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+      }
+      if (dragged) {
+        e.preventDefault();
+        const clamped = Math.max(-140, Math.min(140, dx));
+        const tilt = (clamped / 140) * 6;
+        dragPageEl.style.transform = `perspective(1200px) translateX(${clamped * 0.45}px) rotateY(${-tilt}deg)`;
+      }
+    });
+
     stage.addEventListener('pointerup', finishDrag);
-    stage.addEventListener('pointercancel', () => finishDrag(null));
+    stage.addEventListener('pointercancel', (e) => {
+      if (e && e.pointerId !== undefined) activePointers.delete(e.pointerId);
+      finishDrag(null);
+    });
+  }
+
+  function setupMediaLightbox() {
+    const dlg = document.getElementById('media-lightbox');
+    const stageEl = document.getElementById('lb-stage');
+    const capEl = document.getElementById('lightbox-caption');
+    const pctEl = document.getElementById('lb-zoom-pct');
+    const btnIn = document.getElementById('lb-zoom-in');
+    const btnOut = document.getElementById('lb-zoom-out');
+    const btnReset = document.getElementById('lb-zoom-reset');
+    const btnClose = document.getElementById('lb-close');
+    if (!dlg || !stageEl || !pctEl) return;
+
+    let zoom = 1;
+    let baseW = 640;
+    let mediaEl = null;
+    let isSvg = false;
+    let baseH = 360;
+
+    const applyZoom = (next) => {
+      zoom = Math.max(0.75, Math.min(3.0, Math.round(next * 100) / 100));
+      pctEl.textContent = `${AR_NUM(Math.round(zoom * 100))}٪`;
+      if (!mediaEl) return;
+      if (isSvg) {
+        mediaEl.setAttribute('width', String(Math.round(baseW * zoom)));
+        mediaEl.setAttribute('height', String(Math.round(baseH * zoom)));
+        mediaEl.style.width = `${Math.round(baseW * zoom)}px`;
+        mediaEl.style.height = `${Math.round(baseH * zoom)}px`;
+      } else {
+        mediaEl.style.width = `${Math.round(baseW * zoom)}px`;
+        mediaEl.style.height = 'auto';
+      }
+    };
+
+    const openRaster = (img) => {
+      stageEl.innerHTML = '';
+      isSvg = false;
+      const clone = document.createElement('img');
+      clone.src = img.currentSrc || img.src;
+      clone.alt = img.alt || '';
+      clone.className = 'lightbox-img';
+      stageEl.appendChild(clone);
+      mediaEl = clone;
+      const fig = img.closest('figure');
+      const cap = fig?.querySelector('figcaption')?.textContent?.trim() || img.alt || 'معاينة الصورة';
+      if (capEl) capEl.textContent = cap;
+      baseW = Math.min(Math.max(window.innerWidth - 40, 320), 960);
+      if (!dlg.open) dlg.showModal();
+      applyZoom(window.innerWidth < 640 ? 1.5 : 1.0);
+    };
+
+    const openSvg = (svg, titleText) => {
+      stageEl.innerHTML = '';
+      isSvg = true;
+      const clone = svg.cloneNode(true);
+      clone.classList.add('lightbox-svg');
+      const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+      const rect = svg.getBoundingClientRect();
+      const aspect = vb.length === 4 && vb[2] > 0 && vb[3] > 0
+        ? vb[3] / vb[2]
+        : (rect.width > 0 ? rect.height / rect.width : 0.6);
+      baseW = Math.min(Math.max(window.innerWidth - 40, 320), 900);
+      baseH = Math.round(baseW * aspect);
+      clone.removeAttribute('style');
+      stageEl.appendChild(clone);
+      mediaEl = clone;
+      if (capEl) capEl.textContent = titleText || 'معاينة الشكل التوضيحي';
+      if (!dlg.open) dlg.showModal();
+      applyZoom(window.innerWidth < 640 ? 1.65 : 1.15);
+    };
+
+    // Inject subtle zoom button on SVG diagram captions
+    document.querySelectorAll('.figure-block figcaption, .info-card-toggle .tab-strip').forEach((hdr) => {
+      if (hdr.querySelector('.fig-zoom-btn')) return;
+      const wrap = hdr.closest('.figure-block, .info-card-toggle');
+      const svg = wrap && wrap.querySelector('svg');
+      if (!svg) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fig-zoom-btn';
+      btn.setAttribute('aria-label', 'تكبير الشكل التوضيحي');
+      btn.textContent = 'تكبير';
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const curSvg = wrap.querySelector('svg');
+        const cap = wrap.querySelector('figcaption')?.textContent?.replace('تكبير', '').trim() || 'شكل توضيحي';
+        if (curSvg) openSvg(curSvg, cap);
+      });
+      hdr.appendChild(btn);
+    });
+
+    // Click any photo, editorial illustration, screenshot, unit hero, or cover art to inspect & zoom
+    const RASTER_SEL = '.editorial-figure img, .photo-figure img, .screenshot-figure img, .unit-hero img, .cover-art-frame img';
+    document.getElementById('book-stage')?.addEventListener('click', (e) => {
+      const img = e.target.closest(RASTER_SEL);
+      if (img) {
+        e.preventDefault();
+        openRaster(img);
+      }
+    });
+
+    btnIn?.addEventListener('click', () => applyZoom(zoom + 0.35));
+    btnOut?.addEventListener('click', () => applyZoom(zoom - 0.35));
+    btnReset?.addEventListener('click', () => applyZoom(1));
+    btnClose?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -10425,6 +10885,7 @@ window.BOOKLET_DATA = {
     setupMedalsDialog();
     wireNavigationEvents();
     setupPageTurnGestures();
+    setupMediaLightbox();
     setupSpreadToggle();
 
     /* Auto-hide header fallback for engines without scroll-state container queries */

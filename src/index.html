@@ -173,6 +173,23 @@
     <div id="medals-dialog-body"></div>
   </dialog>
 
+  <!-- Native Image & SVG Diagram Zoom Lightbox -->
+  <dialog id="media-lightbox" class="media-lightbox" aria-labelledby="lightbox-caption">
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <div class="lightbox-controls">
+        <button type="button" class="btn btn-sm" id="lb-zoom-out" aria-label="تصغير">−</button>
+        <span id="lb-zoom-pct" class="lightbox-pct">١٠٠٪</span>
+        <button type="button" class="btn btn-sm" id="lb-zoom-in" aria-label="تكبير">+</button>
+        <button type="button" class="btn btn-sm" id="lb-zoom-reset" aria-label="إعادة الضبط">ضبط</button>
+        <button type="button" class="btn btn-sm btn-primary" id="lb-close" aria-label="إغلاق المعاينة">إغلاق</button>
+      </div>
+    </div>
+    <div class="lightbox-viewport" id="lb-viewport">
+      <div class="lightbox-stage" id="lb-stage"></div>
+    </div>
+  </dialog>
+
   <!-- Reserved mount anchor for AI Study Assistant -->
   <div data-ai-assistant-slot></div>
 

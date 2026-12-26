@@ -75,6 +75,8 @@
   .page-note-drawer,
   .page-corner-ear,
   .game-hud,
+  .fig-zoom-btn,
+  .media-lightbox,
   #book-scrubber,
   #btn-spread-toggle,
   #btn-medals-open,
@@ -357,7 +359,9 @@
   [data-book-page="2"] .legend-card { padding: 0.8rem 0.65rem !important; }
   [data-book-page="2"] .chapter-grid { gap: 0.6rem !important; }
   [data-book-page="2"] .chapter-card { padding: 0.9rem 0.85rem !important; }
-  [data-book-page="3"] .data-table td, [data-book-page="3"] .data-table th { padding: 0.42rem 0.52rem !important; line-height: 1.44 !important; }
+  [data-book-page="3"] .objectives-list { gap: 0.42rem !important; margin: 0.3rem 0 0.65rem !important; }
+  [data-book-page="3"] .objectives-list li { padding: 0.52rem 0.7rem !important; font-size: 0.85rem !important; line-height: 1.44 !important; }
+  [data-book-page="3"] .obj-num { min-inline-size: 23px !important; block-size: 23px !important; font-size: 0.76rem !important; }
   [data-book-page="4"] { font-size: 92% !important; }
   [data-book-page="4"] .unit-hero img { max-block-size: 28mm !important; }
   [data-book-page="4"] .svg-stage svg { max-block-size: 42mm !important; }
@@ -434,9 +438,13 @@
   [data-book-page="12"] .svg-stage svg {
     max-block-size: 36mm !important;
   }
+  [data-book-page="13"] .quiz-item {
+    padding: 0.24rem 0.45rem !important;
+    margin-block-end: 0.2rem !important;
+  }
   [data-book-page="13"] .lab-textarea {
-    min-block-size: 34px !important;
-    block-size: 36px !important;
+    min-block-size: 28px !important;
+    block-size: 30px !important;
   }
   [data-book-page="14"] .editorial-figure img { max-block-size: 46mm !important; }
   [data-book-page="14"] .lab-textarea {
